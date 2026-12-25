@@ -158,7 +158,7 @@ class StatusWidget : AppWidgetProvider() {
             services = WidgetModel.services(ServerService.supervisor?.daemons.orEmpty()
                 .map { Triple(WidgetModel.label(it.spec.name, apps, deploys), it.state.name.lowercase(), it.restarts) })
             status = WidgetModel.status(running, ServerService.active, services)
-            url = dev.ips.firstOrNull()?.let { "http://$it:${Config(ctx).dashboardPort}" }
+            url = dev.ips.firstOrNull()?.let { ip -> Config(ctx).run { "${if (httpsOnly) "https" else "http"}://$ip:$dashboardPort" } }
         }
     }
 

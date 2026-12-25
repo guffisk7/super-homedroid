@@ -1,0 +1,68 @@
+{
+  "id": "actual",
+  "name": "Actual Budget",
+  "version": "26.12.0",
+  "icon": "coin",
+  "website": "https://actualbudget.org",
+  "description": "Plan your money with envelope budgeting: give every coin a job, see where it goes, sync between devices. Opens over HTTPS, which it needs. It asks only for the password under Connection details.",
+  "port": 5006,
+  "https": true,
+  "size": "≈ 250 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/actualbudget/actual-server:26.12.0-alpine@sha256:a846c0e2696fb80ef7778def4997bdc906a85356148d4a38f62293b16d01b8bd"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-c",
+        "P=\"$FIRST_PASSWORD\"; unset FIRST_PASSWORD; cd /app; (for i in $(seq 1 60); do sleep 1; wget -q -O /dev/null http://127.0.0.1:5006/account/needs-bootstrap || continue; wget -q -O /dev/null --header 'Content-Type: application/json' --post-data \"{\\\"password\\\":\\\"$P\\\"}\" http://127.0.0.1:5006/account/bootstrap; break; done) & exec node app.js"
+      ],
+      "env": {
+        "ACTUAL_HOSTNAME": "127.0.0.1",
+        "ACTUAL_PORT": "5006",
+        "ACTUAL_DATA_DIR": "/data",
+        "FIRST_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/data"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "100–200 MB",
+    "cpu": "low",
+    "note": "The first start sets the password; after that you can change it in the app."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Planeje seu dinheiro com o método dos envelopes: dê um destino a cada centavo, veja para onde ele vai e sincronize entre aparelhos. Abre por HTTPS, de que precisa. Pede apenas a senha em Dados de conexão.",
+      "note": "O primeiro início define a senha; depois você pode mudá-la no app."
+    },
+    "ar": {
+      "description": "خطّط لأموالك بطريقة المظاريف: حدد وجهة لكل مبلغ واعرف أين يذهب وزامن بين الأجهزة. يُفتح عبر HTTPS لأنه يحتاجه. يطلب فقط كلمة المرور الموجودة في بيانات الاتصال.",
+      "note": "يضبط التشغيل الأول كلمة المرور، ويمكنك تغييرها لاحقًا في التطبيق."
+    },
+    "ru": {
+      "description": "Планируйте деньги по методу конвертов: назначьте цель каждому рублю, следите за расходами, синхронизируйте устройства. Открывается по HTTPS, иначе не работает. Спрашивает только пароль из «Данных подключения».",
+      "note": "Пароль задаётся при первом запуске; потом его можно сменить в приложении."
+    },
+    "de": {
+      "description": "Plane dein Geld nach der Umschlagmethode: Gib jedem Betrag eine Aufgabe, sieh, wohin er geht, und synchronisiere zwischen Geräten. Öffnet sich über HTTPS, das es braucht. Fragt nur nach dem Passwort unter „Verbindungsdaten“.",
+      "note": "Der erste Start setzt das Passwort; danach kannst du es in der App ändern."
+    }
+  }
+}

@@ -98,7 +98,7 @@ class Dashboard(private val ctx: Context) {
         if (cfg.webEnabled) wanted.putIfAbsent(cfg.webPort, "Web hosting" to false)
         for ((port, have) in doors.entries.toList()) if (wanted[port]?.second != have.native) { have.door.stop(); doors.remove(port) }
         for ((port, app) in wanted) {
-            if (port in doors) continue
+            if (doors.containsKey(port)) continue
             val at = DoorCore.port(port) ?: continue
             val (name, native) = app
             val door = SecureDoor(name, at, identity.context, DoorCore.Rules(aware = native, hidden = SessionCookie.HIDDEN)) { client ->
@@ -869,7 +869,7 @@ class Dashboard(private val ctx: Context) {
             val m = list.getJSONObject(i)
             resources[m.getString("id")]?.let { m.put("resources", it.json()) }
         }
-        return JSONObject().put("core", core).put("apps", catalog).put("job", job())
+        return JSONObject().put("core", core).put("apps", catalog).put("job", job()).put("securePorts", securePorts())
             .put("updateChecking", AppUpdates.checking || Store.checking)
             .put("store", Store.json(ctx, apps.reservedIds))
             .put("alpineMigration", alpineMigrationJson())

@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
+import {checkSecurity, secure} from './device-security.mjs';
 
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
 if (!out) { console.error('usage: node tools/device-smoke.mjs <out> [id ...]'); process.exit(1); }
@@ -124,7 +125,8 @@ async function api(route, body) {
   const r = await fetch(`http://127.0.0.1:${dashboard}/api/${route}`, {method: body ? 'POST' : 'GET', headers: {cookie, 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: body && JSON.stringify(body)});
   const text = await r.text();
   if (!r.ok) throw new Error(`${route}: HTTP ${r.status} ${text.slice(0, 200)}`);
-  if (route === 'login') cookie = r.headers.get('set-cookie').split(';')[0];
+  // A new session after logging in, and after turning two-step login on.
+  if (r.headers.get('set-cookie')) cookie = r.headers.get('set-cookie').split(';')[0];
   return text ? JSON.parse(text) : null;
 }
 const find = async id => (await api('modules')).apps.find(a => a.id === id);
@@ -189,6 +191,8 @@ try {
   const parts = [...new Set([...page.matchAll(/['"](\/vendor\/[\w.-]+)\?v=/g)].map(x => x[1]))];
   for (const f of parts) { const r = await fetch(`http://127.0.0.1:${dashboard}${f}`); if (!r.ok || !(await r.arrayBuffer()).byteLength) throw new Error(`the dashboard misses ${f} (${r.status})`); }
   console.log(`ok   the dashboard is served, with its ${parts.length} fonts and scripts`);
+  const drift = Number(shell('date +%s')) * 1000 - Date.now();
+  const ca = await checkSecurity({port: dashboard, password, api, clock: () => Date.now() + drift});
 
   for (const m of wanted) {
     try {
@@ -199,6 +203,10 @@ try {
       const x = await find(m.id);
       if (x.state !== 'running' || x.update?.status !== 'current' || x.store.version !== m.version) throw new Error(`unexpected state: ${JSON.stringify({state: x.state, update: x.update, version: x.store?.version})}`);
       console.log(`ok   ${m.id}: installed and answers on ${m.port} after ${Math.round((Date.now() - t) / 1000)} s (${x.restarts || 0} restarts)`);
+      const door = forward(m.port + 20000), safe = await until(`${m.name} over HTTPS`, 30, async () => { const r = await secure(ca, door); return r.status < 400 && r; });
+      const plain = await fetch(`http://127.0.0.1:${door}/x`, {redirect: 'manual'});
+      if (plain.status !== 302 || plain.headers.get('location') !== `https://127.0.0.1:${door}/x`) throw new Error(`plain HTTP on the secure port: ${plain.status}`);
+      console.log(`ok   ${m.id}: also over HTTPS on ${m.port + 20000} (${safe.status}, ${safe.text.length} characters)`);
       if (m.connection) {
         const c = await api(`modules/${m.id}/connection`);
         const at = {...m, port: m.here};

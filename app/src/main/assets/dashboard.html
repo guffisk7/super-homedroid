@@ -275,6 +275,8 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .tile .facts { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; color: var(--muted); font-size: calc(12px * var(--fs)); }
 .tile .facts span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .tile .facts svg.i { width: 13px; height: 13px; }
 .tile > .btn.ghost { justify-self: end; height: 28px; margin-top: 4px; padding: 0 8px; margin-inline-end: -8px; }
+.certstep { border-top: 1px solid var(--line); padding: 10px 0 0; } .certstep summary, #httpsBox details > summary { cursor: pointer; font-weight: 500; } .certstep .hint { margin-top: 6px; }
+#httpsBox h3 { margin: 8px 0 0; font-size: var(--text-base); }
 .mod-res { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: calc(12px * var(--fs)); color: var(--text-2); }
 .mod-res > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 5px; }
 .mod-res .i { width: 14px; height: 14px; opacity: .75; }
@@ -1316,6 +1318,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.500 6.500v5.500c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V6.500M4.500 12v5.500c0 1.700 3.400 3 7.500 3s7.500-1.300 7.500-3V12"/></symbol>
   <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21v-7h-3V8c0-3 1.500-5 3-5z"/></symbol>
   <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m3.500 6.500 1.500 1.500 3-3M3.500 16.500l1.500 1.500 3-3M12 7h8.500M12 17h8.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 7 3 3v2H6v-2l3-3z"/></symbol>
   <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.2 6.7C3.7 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4-.9"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
@@ -1343,8 +1346,13 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     <div class="brand"><img src="/favicon.svg" alt="">Super Homedroid</div>
     <div class="muted">Enter the dashboard password shown in the Super Homedroid app on your phone.</div>
     <label class="field">Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <div id="loginCode" class="hidden" style="display:grid;gap:10px">
+      <label class="field">Code from your authenticator app<input id="loginCodeInput" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20"><span class="hint">No phone at hand? A recovery code works too.</span></label>
+      <label class="check"><input id="loginRemember" type="checkbox" style="width:auto"> Don't ask for a code on this browser for 30 days</label>
+    </div>
     <div id="loginError" class="hint" style="color:var(--bad)"></div>
     <button class="btn primary" type="submit" style="height:38px">Log in</button>
+    <div id="loginInsecure" class="hint hidden">This connection is not encrypted. <a href="#">Use the secure address</a></div>
   </form>
 </div>
 
@@ -1636,6 +1644,10 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <div class="row ipcam-actions"><button class="btn primary" id="saveSettings" type="submit">Save settings</button></div>
         <div id="settingsMessage" role="status"></div>
       </form>
+      <h2>Secure connection</h2>
+      <div class="card pad ipcam-stack" id="httpsBox"><div class="skeleton" style="width:40%"></div></div>
+      <h2>Two-step login</h2>
+      <div class="card pad ipcam-stack" id="twoStepBox"><div class="skeleton" style="width:40%"></div></div>
       <h2 data-viewer-t="title">Viewer password</h2>
       <div class="card pad ipcam-stack" id="viewerBox">
         <div class="hint" data-viewer-t="hint">An optional second password for read-only access. Anyone who logs in with it can look at the dashboard but cannot change anything or see passwords and keys. Use 12–128 characters that differ from the dashboard password. Setting or removing it signs viewers out.</div>
@@ -3146,6 +3158,59 @@ const DASH_ROWS = [
   ['Downloads', 'Downloads', 'التنزيلات', 'Загрузки', 'Downloads'],
   ['Details', 'Detalhes', 'التفاصيل', 'Подробнее', 'Details'],
   ['Install %1', 'Instalar %1', 'تثبيت %1', 'Установить %1', '%1 installieren'],
+  ['Code from your authenticator app', 'Código do seu app autenticador', 'الرمز من تطبيق المصادقة', 'Код из приложения-аутентификатора', 'Code aus deiner Authenticator-App'],
+  ['No phone at hand? A recovery code works too.', 'Sem o celular por perto? Um código de recuperação também serve.', 'هاتفك ليس معك؟ رمز الاسترداد يعمل أيضًا.', 'Нет телефона под рукой? Подойдёт и код восстановления.', 'Handy nicht zur Hand? Ein Wiederherstellungscode geht auch.'],
+  ['Don\'t ask for a code on this browser for 30 days', 'Não pedir código neste navegador por 30 dias', 'لا تطلب رمزًا في هذا المتصفح لمدة 30 يومًا', 'Не спрашивать код в этом браузере 30 дней', 'In diesem Browser 30 Tage lang nicht nach einem Code fragen'],
+  ['This connection is not encrypted. <a>Use the secure address</a>', 'Esta conexão não é criptografada. <a>Use o endereço seguro</a>', 'هذا الاتصال غير مشفّر. <a>استخدم العنوان الآمن</a>', 'Это соединение не зашифровано. <a>Открыть защищённый адрес</a>', 'Diese Verbindung ist nicht verschlüsselt. <a>Sichere Adresse verwenden</a>'],
+  ['Enter the code from your authenticator app', 'Digite o código do seu app autenticador', 'أدخل الرمز من تطبيق المصادقة', 'Введите код из приложения-аутентификатора', 'Gib den Code aus deiner Authenticator-App ein'],
+  ['That code is wrong or was already used', 'Esse código está errado ou já foi usado', 'هذا الرمز خاطئ أو استُخدم من قبل', 'Код неверный или уже использован', 'Der Code ist falsch oder wurde schon benutzt'],
+  ['That code doesn\'t match. Check that the clock of this phone and of your authenticator are right.', 'O código não confere. Verifique se o relógio deste celular e o do autenticador estão certos.', 'الرمز غير مطابق. تأكد من صحة الساعة في هذا الهاتف وفي تطبيق المصادقة.', 'Код не подходит. Проверьте время на этом телефоне и на устройстве с аутентификатором.', 'Der Code passt nicht. Prüfe, ob die Uhren dieses Handys und deines Authenticators stimmen.'],
+  ['Secure connection', 'Conexão segura', 'الاتصال الآمن', 'Защищённое соединение', 'Sichere Verbindung'],
+  ['Two-step login', 'Login em duas etapas', 'تسجيل الدخول بخطوتين', 'Двухэтапный вход', 'Anmeldung in zwei Schritten'],
+  ['HTTPS is not available on this phone.', 'HTTPS não está disponível neste celular.', 'HTTPS غير متاح على هذا الهاتف.', 'HTTPS на этом телефоне недоступен.', 'HTTPS ist auf diesem Handy nicht verfügbar.'],
+  ['Change this on that phone’s own dashboard.', 'Altere isso no painel do próprio celular.', 'غيّر هذا من لوحة تحكم ذلك الهاتف نفسه.', 'Измените это на панели того телефона.', 'Ändere das im Dashboard des anderen Handys.'],
+  ['This connection is not encrypted', 'Esta conexão não é criptografada', 'هذا الاتصال غير مشفّر', 'Это соединение не зашифровано', 'Diese Verbindung ist nicht verschlüsselt'],
+  ['This connection is encrypted', 'Esta conexão é criptografada', 'هذا الاتصال مشفّر', 'Это соединение зашифровано', 'Diese Verbindung ist verschlüsselt'],
+  ['Anyone on this network could read your password. The phone also answers over HTTPS, on the same port.', 'Qualquer pessoa nesta rede poderia ler sua senha. O celular também responde por HTTPS, na mesma porta.', 'يمكن لأي شخص على هذه الشبكة قراءة كلمة مرورك. يستجيب الهاتف أيضًا عبر HTTPS على المنفذ نفسه.', 'Любой в этой сети может прочитать ваш пароль. Телефон отвечает и по HTTPS, на том же порту.', 'Jeder in diesem Netzwerk könnte dein Passwort mitlesen. Das Handy antwortet auf demselben Port auch über HTTPS.'],
+  ['1. Install this phone’s certificate on this device, once', '1. Instale o certificado deste celular neste aparelho, uma única vez', '1. ثبّت شهادة هذا الهاتف على هذا الجهاز مرة واحدة', '1. Установите сертификат телефона на это устройство, один раз', '1. Installiere das Zertifikat dieses Handys einmalig auf diesem Gerät'],
+  ['2. Open the secure address', '2. Abra o endereço seguro', '2. افتح العنوان الآمن', '2. Откройте защищённый адрес', '2. Öffne die sichere Adresse'],
+  ['Download certificate', 'Baixar certificado', 'تنزيل الشهادة', 'Скачать сертификат', 'Zertifikat herunterladen'],
+  ['Open it securely', 'Abrir com segurança', 'افتحه بأمان', 'Открыть защищённо', 'Sicher öffnen'],
+  ['Without the certificate your browser warns you first; you can still go on.', 'Sem o certificado, o navegador mostra um aviso antes; ainda dá para continuar.', 'من دون الشهادة يحذّرك المتصفح أولًا، ويمكنك المتابعة رغم ذلك.', 'Без сертификата браузер сначала предупредит, но продолжить можно.', 'Ohne das Zertifikat warnt dich der Browser zuerst; du kannst trotzdem fortfahren.'],
+  ['In the phone’s Settings, search for “CA certificate”, choose Install anyway and pick the downloaded file.', 'Nas Configurações do celular, procure por “certificado CA”, escolha Instalar mesmo assim e selecione o arquivo baixado.', 'في إعدادات الهاتف ابحث عن «شهادة CA»، واختر التثبيت على أي حال ثم الملف الذي نزّلته.', 'В настройках телефона найдите «Сертификат ЦС», выберите «Всё равно установить» и укажите скачанный файл.', 'Suche in den Einstellungen des Handys nach „CA-Zertifikat“, wähle „Trotzdem installieren“ und dann die heruntergeladene Datei.'],
+  ['Open the file and allow the profile. Install it under Settings → General → VPN & Device Management, then turn it on under General → About → Certificate Trust Settings.', 'Abra o arquivo e permita o perfil. Instale-o em Ajustes → Geral → VPN e Gerenciamento de Dispositivo e ative-o em Geral → Sobre → Certificados Confiáveis.', 'افتح الملف واسمح بملف التعريف. ثبّته من الإعدادات ← عام ← VPN وإدارة الجهاز، ثم فعّله من عام ← حول ← إعدادات الثقة بالشهادات.', 'Откройте файл и разрешите профиль. Установите его в «Настройки → Основные → VPN и управление устройством», затем включите в «Основные → Об этом устройстве → Доверие сертификатам».', 'Öffne die Datei und erlaube das Profil. Installiere es unter Einstellungen → Allgemein → VPN und Geräteverwaltung und aktiviere es unter Allgemein → Info → Zertifikatsvertrauenseinstellungen.'],
+  ['Open the file, choose Install Certificate, then “Place all certificates in the following store” and Trusted Root Certification Authorities.', 'Abra o arquivo, escolha Instalar Certificado, depois “Colocar todos os certificados no repositório a seguir” e Autoridades de Certificação Raiz Confiáveis.', 'افتح الملف واختر تثبيت الشهادة، ثم «وضع كافة الشهادات في المخزن التالي» والمراجع المصدقة الجذر الموثوق بها.', 'Откройте файл, выберите «Установить сертификат», затем «Поместить все сертификаты в следующее хранилище» и «Доверенные корневые центры сертификации».', 'Öffne die Datei, wähle „Zertifikat installieren“, dann „Alle Zertifikate in folgendem Speicher speichern“ und „Vertrauenswürdige Stammzertifizierungsstellen“.'],
+  ['Open the file to add it to Keychain Access, double-click it there and choose Always Trust under Trust.', 'Abra o arquivo para adicioná-lo ao Acesso às Chaves, clique duas vezes nele e escolha Confiar Sempre em Confiar.', 'افتح الملف لإضافته إلى «الوصول إلى سلسلة المفاتيح»، وانقر عليه مرتين ثم اختر «الثقة دائمًا».', 'Откройте файл, чтобы добавить его в «Связку ключей», дважды щёлкните его там и выберите «Всегда доверять».', 'Öffne die Datei, um sie zur Schlüsselbundverwaltung hinzuzufügen, doppelklicke sie dort und wähle unter „Vertrauen“ „Immer vertrauen“.'],
+  ['In the browser’s settings, search for “certificates” and import the file under Authorities.', 'Nas configurações do navegador, procure por “certificados” e importe o arquivo em Autoridades.', 'في إعدادات المتصفح ابحث عن «الشهادات» واستورد الملف ضمن السلطات.', 'В настройках браузера найдите «Сертификаты» и импортируйте файл в раздел «Центры сертификации».', 'Suche in den Einstellungen des Browsers nach „Zertifikate“ und importiere die Datei unter „Zertifizierungsstellen“.'],
+  ['It can only vouch for addresses on home networks, never for a website. To be sure it is the right one, compare its fingerprint with the phone app under Settings → HTTPS certificate:', 'Ele só vale para endereços de redes domésticas, nunca para um site. Para ter certeza de que é o certo, compare a impressão digital com a do app no celular, em Configurações → Certificado HTTPS:', 'لا يمكنها أن تضمن إلا عناوين الشبكات المنزلية، لا أي موقع ويب. للتأكد من أنها الصحيحة، قارن بصمتها بما يظهر في تطبيق الهاتف ضمن الإعدادات ← شهادة HTTPS:', 'Он действует только для адресов домашних сетей, но не для сайтов. Чтобы убедиться, что он тот самый, сравните отпечаток с приложением на телефоне: «Настройки → Сертификат HTTPS»:', 'Es gilt nur für Adressen in Heimnetzwerken, nie für eine Website. Vergleiche zur Sicherheit den Fingerabdruck mit der App auf dem Handy unter Einstellungen → HTTPS-Zertifikat:'],
+  ['HTTPS only: send everyone who uses http:// here', 'Só HTTPS: trazer para cá quem usar http://', 'HTTPS فقط: تحويل كل من يستخدم http:// إلى هنا', 'Только HTTPS: перенаправлять сюда всех с http://', 'Nur HTTPS: alle, die http:// verwenden, hierher leiten'],
+  ['Direct Share and the desktop app still work without it. Your apps open securely as long as you are on the secure address.', 'O Direct Share e o app de computador continuam funcionando sem ele. Seus apps abrem com segurança enquanto você estiver no endereço seguro.', 'يواصل Direct Share وتطبيق سطح المكتب العمل بدونه. تُفتح تطبيقاتك بأمان ما دمت على العنوان الآمن.', 'Direct Share и приложение для компьютера работают и без него. Приложения открываются защищённо, пока вы на защищённом адресе.', 'Direct Share und die Desktop-App funktionieren weiterhin ohne. Deine Apps öffnen sich sicher, solange du die sichere Adresse verwendest.'],
+  ['Install the certificate on another device', 'Instalar o certificado em outro aparelho', 'تثبيت الشهادة على جهاز آخر', 'Установить сертификат на другое устройство', 'Zertifikat auf einem anderen Gerät installieren'],
+  ['Ask for a code from an app like Google Authenticator, Aegis or 1Password after the password, so a stolen password isn’t enough. Viewers and API tokens don’t need one.', 'Pede um código de um app como Google Authenticator, Aegis ou 1Password depois da senha, para que uma senha roubada não baste. Visualizadores e tokens de API não precisam.', 'يطلب رمزًا من تطبيق مثل Google Authenticator أو Aegis أو 1Password بعد كلمة المرور، فلا تكفي كلمة مرور مسروقة. لا يحتاجه المشاهدون ولا رموز API.', 'После пароля спрашивается код из приложения вроде Google Authenticator, Aegis или 1Password, так что украденного пароля мало. Наблюдателям и API-токенам он не нужен.', 'Fragt nach dem Passwort zusätzlich nach einem Code aus einer App wie Google Authenticator, Aegis oder 1Password, damit ein gestohlenes Passwort nicht reicht. Betrachter und API-Tokens brauchen keinen.'],
+  ['Turn on two-step login', 'Ativar o login em duas etapas', 'تفعيل تسجيل الدخول بخطوتين', 'Включить двухэтапный вход', 'Anmeldung in zwei Schritten einschalten'],
+  ['Two-step login is on', 'O login em duas etapas está ativo', 'تسجيل الدخول بخطوتين مفعّل', 'Двухэтапный вход включён', 'Die Anmeldung in zwei Schritten ist an'],
+  ['Recovery codes left: %1', 'Códigos de recuperação restantes: %1', 'رموز الاسترداد المتبقية: %1', 'Осталось кодов восстановления: %1', 'Verbleibende Wiederherstellungscodes: %1'],
+  ['No recovery codes left. Make new ones, or you can only get in with your authenticator app.', 'Não restam códigos de recuperação. Crie novos, ou só será possível entrar com o app autenticador.', 'لم تبقَ رموز استرداد. أنشئ رموزًا جديدة، وإلا فلن تدخل إلا بتطبيق المصادقة.', 'Кодов восстановления не осталось. Создайте новые, иначе войти можно будет только с приложением-аутентификатором.', 'Keine Wiederherstellungscodes mehr. Erstelle neue, sonst kommst du nur mit deiner Authenticator-App hinein.'],
+  ['Browsers that aren’t asked for a code: %1', 'Navegadores que não precisam de código: %1', 'متصفحات لا يُطلب منها رمز: %1', 'Браузеры, где код не спрашивают: %1', 'Browser, die keinen Code brauchen: %1'],
+  ['New recovery codes', 'Novos códigos de recuperação', 'رموز استرداد جديدة', 'Новые коды восстановления', 'Neue Wiederherstellungscodes'],
+  ['Ask every browser again', 'Pedir de novo em todos os navegadores', 'اطلب من كل المتصفحات مجددًا', 'Снова спрашивать во всех браузерах', 'Alle Browser wieder fragen'],
+  ['Lost everything? Turn it off in the phone app, under Settings → Two-step login.', 'Perdeu tudo? Desative no app do celular, em Configurações → Login em duas etapas.', 'فقدت كل شيء؟ أوقفه من تطبيق الهاتف ضمن الإعدادات ← تسجيل الدخول بخطوتين.', 'Потеряли всё? Выключите его в приложении на телефоне: «Настройки → Двухэтапный вход».', 'Alles verloren? Schalte sie in der App auf dem Handy aus, unter Einstellungen → Anmeldung in zwei Schritten.'],
+  ['Save your recovery codes', 'Guarde seus códigos de recuperação', 'احفظ رموز الاسترداد', 'Сохраните коды восстановления', 'Speichere deine Wiederherstellungscodes'],
+  ['I saved them', 'Já guardei', 'حفظتها', 'Я сохранил(а) их', 'Gespeichert'],
+  ['Each one gets you in once if you lose your authenticator. Keep them somewhere other than your phone; they are not shown again.', 'Cada um permite entrar uma vez se você perder o autenticador. Guarde-os fora do celular; eles não aparecem de novo.', 'يتيح لك كل رمز الدخول مرة واحدة إذا فقدت تطبيق المصادقة. احفظها في مكان غير هاتفك، فلن تظهر مجددًا.', 'Каждый код пускает один раз, если аутентификатор потерян. Храните их не на телефоне: больше они не появятся.', 'Mit jedem kommst du einmal hinein, falls du deinen Authenticator verlierst. Bewahre sie nicht nur auf dem Handy auf; sie werden nicht noch einmal angezeigt.'],
+  ['Recovery codes copied', 'Códigos de recuperação copiados', 'تم نسخ رموز الاسترداد', 'Коды восстановления скопированы', 'Wiederherstellungscodes kopiert'],
+  ['Scan this with your authenticator app', 'Escaneie com seu app autenticador', 'امسح هذا بتطبيق المصادقة', 'Отсканируйте приложением-аутентификатором', 'Scanne das mit deiner Authenticator-App'],
+  ['Can’t scan it? Type in this key: %1', 'Não consegue escanear? Digite esta chave: %1', 'لا يمكنك المسح؟ اكتب هذا المفتاح: %1', 'Не получается отсканировать? Введите ключ: %1', 'Scannen geht nicht? Gib diesen Schlüssel ein: %1'],
+  ['Two-step login is on. Other browsers have been signed out.', 'O login em duas etapas está ativo. Os outros navegadores foram desconectados.', 'تسجيل الدخول بخطوتين مفعّل. سُجّل خروج المتصفحات الأخرى.', 'Двухэтапный вход включён. В других браузерах выполнен выход.', 'Die Anmeldung in zwei Schritten ist an. Andere Browser wurden abgemeldet.'],
+  ['Make new codes', 'Criar novos códigos', 'إنشاء رموز جديدة', 'Создать новые коды', 'Neue Codes erstellen'],
+  ['The old ones stop working.', 'Os antigos deixam de funcionar.', 'تتوقف الرموز القديمة عن العمل.', 'Старые перестанут работать.', 'Die alten funktionieren dann nicht mehr.'],
+  ['Turn off two-step login', 'Desativar o login em duas etapas', 'إيقاف تسجيل الدخول بخطوتين', 'Выключить двухэтапный вход', 'Anmeldung in zwei Schritten ausschalten'],
+  ['The password alone is enough then.', 'A senha sozinha passa a bastar.', 'تكفي كلمة المرور وحدها عندئذ.', 'Тогда хватит одного пароля.', 'Dann reicht das Passwort allein.'],
+  ['Two-step login is off', 'O login em duas etapas está desativado', 'تسجيل الدخول بخطوتين متوقف', 'Двухэтапный вход выключен', 'Die Anmeldung in zwei Schritten ist aus'],
+  ['Every browser is asked for a code again', 'Todos os navegadores voltarão a pedir um código', 'سيُطلب رمز من كل المتصفحات مجددًا', 'Код снова спрашивается во всех браузерах', 'Jeder Browser wird wieder nach einem Code gefragt'],
+  ['Open the dashboard over https:// first, then turn this on there', 'Abra primeiro o painel por https:// e ative isto lá', 'افتح لوحة التحكم عبر https:// أولًا ثم فعّل هذا هناك', 'Сначала откройте панель по https:// и включите это там', 'Öffne das Dashboard zuerst über https:// und schalte es dort ein'],
+  ['QR code for your authenticator app', 'Código QR para o app autenticador', 'رمز QR لتطبيق المصادقة', 'QR-код для приложения-аутентификатора', 'QR-Code für deine Authenticator-App'],
+  ['Linux, or a browser with its own list', 'Linux, ou um navegador com lista própria', 'Linux أو متصفح له قائمته الخاصة', 'Linux или браузер со своим списком', 'Linux oder ein Browser mit eigener Liste'],
   ['Kind of app', 'Tipo de app', 'نوع التطبيق', 'Вид приложения', 'Art der App'],
   ['Music, films, books and games', 'Música, filmes, livros e jogos', 'موسيقى وأفلام وكتب وألعاب', 'Музыка, фильмы, книги и игры', 'Musik, Filme, Bücher und Spiele'],
   ['Photos and documents', 'Fotos e documentos', 'صور ومستندات', 'Фото и документы', 'Fotos und Dokumente'],
@@ -3415,7 +3480,26 @@ const apiBase = () => node ? `/api/nodes/${encodeURIComponent(node)}/` : '/api/'
 /** Where the managed phone's own apps are reached from this browser. */
 // The in-app panel is opened as localhost so its cookies stay out of modules, which are linked on 127.0.0.1.
 function hostFor() { return (node && cluster?.members.find(m => m.id === node)?.address) || (location.hostname === 'localhost' ? '127.0.0.1' : location.hostname); }
-const appUrl = port => { const h = hostFor(); return `${location.protocol === 'https:' && !node ? 'https' : 'http'}://${h.includes(':') ? `[${h}]` : h}:${port}`; };
+// Ports where the managed phone serves its apps over HTTPS, by the app's own port (see SecureDoor.kt). Kept per phone.
+const securePorts = {};
+const notePorts = (at, ports) => { if (ports) securePorts[at || ''] = ports; };
+const urlHost = h => h.includes(':') ? `[${h}]` : h;
+/** This page reached the phone itself, not through a tunnel with a certificate of its own. */
+const directHost = h => /^(\d+\.){3}\d+$|:|^localhost$|^super-homedroid(\.|$)/.test(h);
+/**
+ * Where an app opens. Securely when this page is secure too, so its cookies and passwords stay encrypted, and always
+ * for apps that need it ([https]); the phone's own panel talks to itself and needs neither.
+ */
+function appUrl(port, https = false) {
+  const h = hostFor(), secure = securePorts[node || '']?.[port], page = location.protocol === 'https:' && !node;
+  if (secure && location.hostname !== 'localhost' && (https || page && directHost(h))) return `https://${urlHost(h)}:${secure}`;
+  return `${page && !directHost(h) ? 'https' : 'http'}://${urlHost(h)}:${port}`;
+}
+/** This dashboard's secure address, when the page came over plain HTTP from the phone itself; else null. */
+function secureSelf() {
+  const {protocol, hostname, host} = location;
+  return protocol === 'http:' && directHost(hostname) && !/^(localhost|127\.|\[::1\])/.test(hostname) ? `https://${host}/` : null;
+}
 function ago(sec) {
   if (sec < 3600) return Math.max(1, Math.floor(sec / 60)) + ' min';
   if (sec < 86400) return Math.floor(sec / 3600) + ' h ' + Math.floor(sec % 3600 / 60) + ' min';
@@ -3446,6 +3530,7 @@ async function api(path, {method = 'GET', body, local = false, at} = {}) {
   if (res.status === 401 && path !== 'login') { showLogin(); throw new Error('Log in first'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), {status: res.status, code: data.code, data});
+  notePorts(at !== undefined ? at : local ? null : node, data.securePorts || data.https?.ports || data.status?.https?.ports);
   return data;
 }
 function toast(msg, bad = false) {
@@ -4019,6 +4104,9 @@ function showLogin() {
   ['#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => $(id).value = '');
   authed = false; clearTimeout(pollTimer); setRole('admin');
   $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
+  $('#loginCode').classList.add('hidden'); $('#loginCodeInput').value = '';
+  const secure = secureSelf();
+  $('#loginInsecure').classList.toggle('hidden', !secure); if (secure) $('#loginInsecure a').href = secure;
   $('#password').focus();
 }
 function showApp(status) {
@@ -4033,8 +4121,15 @@ function showApp(status) {
 $('#loginForm').onsubmit = async e => {
   e.preventDefault();
   const btn = e.submitter; if (btn) btn.disabled = true;
-  try { const login = await api('login', {method: 'POST', body: {password: $('#password').value}}); setRole(login.role); $('#password').value = ''; $('#loginError').textContent = ''; showApp(); }
-  catch (err) { $('#loginError').textContent = err.message; }
+  const askCode = !$('#loginCode').classList.contains('hidden');
+  try {
+    const login = await api('login', {method: 'POST', body: {password: $('#password').value, ...(askCode ? {code: $('#loginCodeInput').value.trim(), remember: $('#loginRemember').checked} : {})}});
+    setRole(login.role); $('#password').value = ''; $('#loginCodeInput').value = ''; $('#loginError').textContent = ''; showApp();
+  } catch (err) {
+    // The password was right: only now is it known that this phone wants a code as well.
+    if (err.data?.needCode) { $('#loginCode').classList.remove('hidden'); $('#loginCodeInput').focus(); $('#loginCodeInput').select(); }
+    $('#loginError').textContent = err.data?.needCode && !askCode ? '' : err.message;
+  }
   finally { if (btn) btn.disabled = false; }
 };
 
@@ -5476,7 +5571,7 @@ function modCard(x) {
   if (waitsFor.length) chips.push(`<span class="chip" title="Waits for these modules to accept connections before it starts">${icon('port')}Starts after: <span class="ellipsis" translate="no">${esc(waitsFor.join(', '))}</span></span>`);
   if (x.storageLabel) chips.push(`<span class="chip" title="${esc(x.storageDir || 'Inside the app')}">${icon('disk')}<span class="ellipsis">${esc(x.storageLabel)}: ${esc(x.storageDir || 'inside the app')}</span></span>`);
   const needsLogin = x.installed && x.enabled && x.state === 'running' && !!x.loginSetup?.pending;
-  const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false && !needsLogin;
+  const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ssh' && x.id !== 'ai' && (x.openable !== false || x.https && !!securePorts[node || '']?.[x.port]) && !needsLogin;
   return `<div class="card mod">
     <div class="mod-head">
       ${moduleAvatar(x.id, x.store?.icon)}
@@ -5502,7 +5597,7 @@ function modCard(x) {
       ${x.id === 'battery' ? `<a class="btn sm" lang="${locale}" href="#battery">${icon('battery')}${esc(x.enabled ? localized.open : localized.setUp)}</a>` : ''}
       ${x.id === 'solver' && x.enabled ? `<button class="btn ghost sm" data-act="logs" data-svc="solver" data-name="${esc(x.name)}">${icon('logs')}Logs</button>` : ''}
       ${needsLogin ? `<button class="btn primary sm" lang="${locale}" data-act="setupAppLogin" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('key')}${esc(loginCopy.button)}</button>` : ''}
-      ${openable ? `<a class="btn sm" href="${appUrl(x.port)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
+      ${openable ? `<a class="btn sm" href="${appUrl(x.port, x.https)}" target="_blank" rel="noopener">${icon('external')}Open</a>` : ''}
       ${x.installed && x.gate ? `<button class="btn ghost sm" data-act="modGate" data-id="${esc(x.id)}">${icon('shield')}${x.gate.enabled ? 'Turn off Super Homedroid login' : 'Turn on Super Homedroid login'}</button>` : ''}
       ${x.hasLoginNotice ? `<button class="btn sm" lang="${locale}" data-act="modNotice" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
       ${x.hasConnection ? `<button class="btn sm" lang="${locale}" data-act="modConnection" data-id="${esc(x.id)}">${esc(copy.connection)}</button>` : ''}
@@ -5530,7 +5625,7 @@ const MOD_KINDS = {
   downloads: ['Downloads', ['qbittorrent', 'aria2', 'prowlarr', 'radarr', 'sonarr', 'holyarrs', 'ytptube']],
   files: ['Photos and documents', ['immich', 'paperless', 'syncthing', 'filex']],
   home: ['Smart home', ['homeassistant', 'mosquitto', 'node-red']],
-  notes: ['Notes, plans and money', ['memos', 'vikunja', 'radicale', 'ezbookkeeping', 'mealie', 'homebox', 'linkding', 'freshrss', 'brightbean']],
+  notes: ['Notes, plans and money', ['memos', 'vikunja', 'radicale', 'actual', 'ezbookkeeping', 'mealie', 'homebox', 'linkding', 'freshrss', 'brightbean']],
   build: ['Automation and code', ['n8n', 'gitea', 'opencode', 'it-tools']],
   safety: ['Privacy, mail and alerts', ['adguard', 'vaultwarden', 'searxng', 'stalwart', 'ntfy', 'uptime-kuma', 'changedetection']],
 };
@@ -6267,7 +6362,8 @@ const GUIDES = {
   vaultwarden: {title: 'Use Bitwarden with Vaultwarden', steps: [
     {title: 'Why Bitwarden requires HTTPS', html: () => `
       <p>Vaultwarden listens on loopback (<span class="mono">127.0.0.1:8000</span>) so passwords and admin logins never travel over unencrypted LAN HTTP. Bitwarden Web Vault (<span class="mono">2026.10.1</span>) and all Bitwarden apps strictly require <span class="mono">https://</span> — even <span class="mono">http://localhost:8000</span> is rejected with <i>Insecure URL not allowed</i>.</p>
-      <ul><li><b>Option A — Cloudflare Tunnel (recommended):</b> persistent, trusted <span class="mono">https://vault.example.com</span> for Bitwarden mobile, desktop, browser extensions and web vault anywhere.</li>
+      <ul><li><b>At home, with this phone’s own certificate (simplest):</b> install it once on each device under <b>Settings → Secure connection</b>, then use the <b>Open</b> button on the Vaultwarden card. The address is <span class="mono">https://${esc(lanIp())}:28000</span>, also for the Bitwarden apps; nothing leaves your network.</li>
+      <li><b>Option A — Cloudflare Tunnel (from anywhere):</b> persistent, trusted <span class="mono">https://vault.example.com</span> for Bitwarden mobile, desktop, browser extensions and web vault anywhere.</li>
       <li><b>Option B — Tailscale Serve (private, no domain needed):</b> private tailnet <span class="mono">https://</span> address.</li>
       <li><b>Option C — Loopback HTTPS test with Super Homedroid’s Caddy (disposable test credentials only):</b> over SSH or ADB (not the default HTTP web terminal), run:<pre class="mono">caddy reverse-proxy --from https://127.0.0.1:8443 --to http://127.0.0.1:8000 --internal-certs --disable-redirects</pre>then forward via SSH (<span class="mono">ssh -L 8443:127.0.0.1:8443 -p ${sshPort()} ${esc(lanIp())}</span>) or <span class="mono">adb forward tcp:8443 tcp:8443</span> and open <span class="mono">https://127.0.0.1:8443</span>. Never accept an unverified LAN certificate warning for real passwords (verify Caddy’s root CA first or use Option A / B; mobile apps need Option A or B).</li></ul>`},
     {title: 'Option A: HTTPS with Cloudflare Tunnel', html: () => `
@@ -8218,7 +8314,7 @@ function homeWindows(d) {
   const app = x => {
     const services = x.services || [x.id];
     const lit = x.state === 'running', asks = x.server?.eula === false, bad = x.state === 'backoff' && !asks, setup = !!x.loginSetup?.pending; // an app waiting for you is not a broken one
-    return {id: x.id, name: x.name, svc: services.find(v => crashing.has(v)) || services[services.length - 1], glyph: x.store?.icon, lit, bad, asks: asks || setup, port: lit && x.port && x.openable !== false && !setup ? x.port : 0,
+    return {id: x.id, name: x.name, https: !!x.https, svc: services.find(v => crashing.has(v)) || services[services.length - 1], glyph: x.store?.icon, lit, bad, asks: asks || setup, port: lit && x.port && x.openable !== false && !setup ? x.port : 0,
       note: bad ? 'Keeps crashing' : asks ? 'Waiting for you' : !lit ? (x.state === 'starting' ? 'Starting…' : 'Off') : setup ? 'Set up its login' : x.openable === false || !x.port ? 'No web page' : ''};
   };
   const site = x => ({id: x.id, name: x.name, svc: 'deploy-' + x.id, glyph: '', deploy: true, lit: x.state === 'running', bad: x.state === 'backoff', port: x.state === 'running' ? x.port : 0,
@@ -8230,7 +8326,7 @@ function paintApps(el, d) {
   const list = homeWindows(d), viewer = rootEl.dataset.role === 'viewer';
   const face = w => `<span class="pane">${w.deploy ? `<span class="module-avatar" aria-hidden="true">${icon('deploy')}</span>` : moduleAvatar(w.id, w.glyph)}</span><span class="wn" translate="no">${esc(w.name)}</span>${w.note ? `<span class="ws">${w.note}</span>` : ''}`;
   const cls = w => `win${w.lit ? ' lit' : ''}${w.bad ? ' bad' : ''}`;
-  const windows = list.map(w => `<li>${w.port ? `<a class="${cls(w)}" href="${appUrl(w.port)}" target="_blank" rel="noopener">${face(w)}</a>`
+  const windows = list.map(w => `<li>${w.port ? `<a class="${cls(w)}" href="${appUrl(w.port, w.https)}" target="_blank" rel="noopener">${face(w)}</a>`
     : w.deploy ? `<a class="${cls(w)}" href="#deploys">${face(w)}</a>` : `<button type="button" class="${cls(w)}" data-act="showModule" data-name="${esc(w.name)}">${face(w)}</button>`}</li>`).join('');
   setHTML($('#ovApps', el), list.length ? `<ul class="wins">${windows}${viewer ? '' : `<li><button type="button" class="win add" data-act="addApp"><span class="pane">${icon('plus')}</span><span class="wn">Add an app</span></button></li>`}</ul>`
     : `<div class="card empty">${icon('modules')}<div>Nothing installed yet. Pick an app and it runs on this phone.</div><button type="button" class="btn primary" data-act="addApp">Browse apps</button></div>`);
@@ -12712,6 +12808,7 @@ $('#settingsForm').oninput = e => { if (e.target.id) settingsDirty.add(e.target.
 async function renderSettings() {
   renderUpdate();
   renderApiTokens();
+  renderSecurity();
   if (settingsLoaded) return;
   try {
     const data = await api('settings');
@@ -13380,6 +13477,111 @@ setRole('admin');
 // The show-password buttons come from the section below, which runs after this one.
 document.addEventListener('DOMContentLoaded', () => ['#viewerCurrent', '#viewerNew'].forEach(id => addPasswordToggle($(id))));
 // ---- End viewer access -----------------------------------------------------------------
+
+// ---- Security: HTTPS and two-step login --------------------------------------------------
+// Both belong to the phone this page came from, and are changed only from a logged-in browser there.
+const CERT_STEPS = [
+  ['Android', 'In the phone’s Settings, search for “CA certificate”, choose Install anyway and pick the downloaded file.'],
+  ['iPhone and iPad', 'Open the file and allow the profile. Install it under Settings → General → VPN & Device Management, then turn it on under General → About → Certificate Trust Settings.'],
+  ['Windows', 'Open the file, choose Install Certificate, then “Place all certificates in the following store” and Trusted Root Certification Authorities.'],
+  ['Mac', 'Open the file to add it to Keychain Access, double-click it there and choose Always Trust under Trust.'],
+  ['Linux, or a browser with its own list', 'In the browser’s settings, search for “certificates” and import the file under Authorities.'],
+];
+/** Which of the steps fits the device this page is open on. */
+function certDevice(ua = navigator.userAgent, touch = navigator.maxTouchPoints) {
+  return /Android/.test(ua) ? 0 : /iPhone|iPad/.test(ua) || /Macintosh/.test(ua) && touch > 1 ? 1 : /Windows/.test(ua) ? 2 : /Macintosh/.test(ua) ? 3 : 4;
+}
+function httpsHtml(h, secure) {
+  if (!h) return '<div class="hint">HTTPS is not available on this phone.</div>';
+  const mine = certDevice();
+  const steps = CERT_STEPS.map(([name, text], i) => `<details class="certstep"${i === mine ? ' open' : ''}><summary>${esc(name)}</summary><div class="hint">${esc(text)}</div></details>`).join('');
+  const install = `<div class="row" style="flex-wrap:wrap"><a class="btn${h.secure ? '' : ' primary'} sm" href="/ca.crt" download="super-homedroid.crt">${icon('download')}Download certificate</a></div>${steps}
+    <div class="hint">It can only vouch for addresses on home networks, never for a website. To be sure it is the right one, compare its fingerprint with the phone app under Settings → HTTPS certificate:</div>
+    <div class="hint mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(h.fingerprint)}</div>`;
+  if (!h.secure) return `<div class="row">${icon('alert')}<b>This connection is not encrypted</b></div>
+    <div class="hint">Anyone on this network could read your password. The phone also answers over HTTPS, on the same port.</div>
+    <h3>1. Install this phone’s certificate on this device, once</h3>${install}
+    <h3>2. Open the secure address</h3>
+    <div class="row" style="flex-wrap:wrap">${secure ? `<a class="btn primary sm" href="${esc(secure)}#settings">${icon('lock')}Open it securely</a>` : ''}<span class="hint">Without the certificate your browser warns you first; you can still go on.</span></div>`;
+  return `<div class="row">${icon('lock')}<b>This connection is encrypted</b></div>
+    <label class="check"><input type="checkbox" data-act="httpsOnly" style="width:auto"${h.only ? ' checked' : ''}> <span>HTTPS only: send everyone who uses http:// here</span></label>
+    <div class="hint">Direct Share and the desktop app still work without it. Your apps open securely as long as you are on the secure address.</div>
+    <details><summary>Install the certificate on another device</summary><div class="ipcam-stack" style="margin-top:12px">${install}</div></details>`;
+}
+function twoStepHtml(t) {
+  if (!t.on) return `<div class="hint">Ask for a code from an app like Google Authenticator, Aegis or 1Password after the password, so a stolen password isn’t enough. Viewers and API tokens don’t need one.</div>
+    <div class="row"><button class="btn primary" type="button" data-act="twoStepOn">Turn on two-step login</button></div>`;
+  return `<div class="row">${icon('shield')}<b>Two-step login is on</b></div>
+    <div class="hint">${t.recoveryLeft ? `Recovery codes left: ${t.recoveryLeft}` : 'No recovery codes left. Make new ones, or you can only get in with your authenticator app.'}</div>
+    ${t.trusted ? `<div class="hint">Browsers that aren’t asked for a code: ${t.trusted}</div>` : ''}
+    <div class="row" style="flex-wrap:wrap"><button class="btn" type="button" data-act="twoStepRecovery">New recovery codes</button>
+      ${t.trusted ? '<button class="btn" type="button" data-act="twoStepForget">Ask every browser again</button>' : ''}
+      <button class="btn" type="button" data-act="twoStepOff">Turn off</button></div>
+    <div class="hint">Lost everything? Turn it off in the phone app, under Settings → Two-step login.</div>`;
+}
+function paintSecurity(s) { setHTML($('#httpsBox'), httpsHtml(s.https, secureSelf())); setHTML($('#twoStepBox'), twoStepHtml(s.twoStep)); }
+async function renderSecurity() {
+  if (node) {
+    const text = '<div class="hint">Change this on that phone’s own dashboard.</div>';
+    setHTML($('#httpsBox'), text); setHTML($('#twoStepBox'), text); return;
+  }
+  try { paintSecurity(await api('security', {local: true})); }
+  catch (e) { for (const id of ['#httpsBox', '#twoStepBox']) setHTML($(id), `<div class="hint">${esc(e.message)}</div>`); }
+}
+/** A dialog that stays open, with the reason, until [send] accepts what was typed. Resolves its answer, or null. */
+function securityDialog({title, body, confirm, danger = false, send}) {
+  const dlg = $('#modal'), form = $('#modalForm');
+  form.innerHTML = `<div class="dlg-head"><h3 id="modalTitle">${esc(title)}</h3></div><div class="dlg-body">${body}<div class="hint" role="alert" data-error style="color:var(--bad)"></div></div>
+    <div class="dlg-foot"><button class="btn ${danger ? 'danger solid' : 'primary'}" value="ok">${esc(confirm)}</button>${send ? '<button class="btn" value="cancel" formnovalidate>Cancel</button>' : ''}</div>`;
+  return new Promise(resolve => {
+    let answer = null;
+    form.onsubmit = async e => {
+      if (!send || e.submitter?.value === 'cancel') return;
+      e.preventDefault();
+      const button = e.submitter; if (button) button.disabled = true;
+      try { answer = await send(form.elements); dlg.close('ok'); }
+      catch (err) { $('[data-error]', form).textContent = err.message; }
+      finally { if (button) button.disabled = false; }
+    };
+    dlg.onclose = () => { form.onsubmit = null; form.innerHTML = ''; resolve(answer); };
+    dlg.showModal(); (form.querySelector('input') || form.querySelector('.btn')).focus();
+  });
+}
+const twoStepPost = (what, body) => api('security/two-step/' + what, {method: 'POST', body, local: true});
+const passwordField = '<label class="field">Dashboard password<input name="password" type="password" autocomplete="current-password" required></label>';
+const codeField = '<label class="field">Code from your authenticator app<input name="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" required></label>';
+/** The only time these are shown. */
+function showRecovery(codes) {
+  return securityDialog({title: 'Save your recovery codes', confirm: 'I saved them', body: `<div>Each one gets you in once if you lose your authenticator. Keep them somewhere other than your phone; they are not shown again.</div>
+    <pre class="mono" dir="ltr" translate="no" style="columns:2;margin:12px 0;font-size:var(--text-base)">${codes.map(esc).join('\n')}</pre>
+    <div class="row"><button type="button" class="btn sm" data-act="copy" data-text="${esc(codes.join('\n'))}" data-what="Recovery codes copied">${icon('copy')}Copy</button></div>`});
+}
+Object.assign(ACT, {
+  async httpsOnly(box) {
+    try { paintSecurity({https: (await api('security/https', {method: 'POST', body: {only: box.checked}, local: true})).https, twoStep: (await api('security', {local: true})).twoStep}); }
+    catch (e) { box.checked = !box.checked; toast(e.message, true); }
+  },
+  async twoStepOn() {
+    const setup = await securityDialog({title: 'Turn on two-step login', confirm: 'Next', body: passwordField, send: f => twoStepPost('begin', {password: f.password.value})});
+    if (!setup) return;
+    const done = await securityDialog({title: 'Scan this with your authenticator app', confirm: 'Turn on', send: f => twoStepPost('confirm', {code: f.code.value}),
+      body: `<div style="width:200px;margin:0 auto">${qrSvg(qrEncode(setup.uri), 'QR code for your authenticator app')}</div>
+        <div class="hint">Can’t scan it? Type in this key: <span class="mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(setup.secret.match(/.{1,4}/g).join(' '))}</span></div>${codeField}`});
+    if (done) { await showRecovery(done.recovery); toast('Two-step login is on. Other browsers have been signed out.'); }
+    renderSecurity();
+  },
+  async twoStepRecovery() {
+    const done = await securityDialog({title: 'New recovery codes', confirm: 'Make new codes', body: `<div>The old ones stop working.</div>${passwordField}${codeField}`, send: f => twoStepPost('recovery', {password: f.password.value, code: f.code.value})});
+    if (done) await showRecovery(done.recovery);
+    renderSecurity();
+  },
+  async twoStepOff() {
+    if (await securityDialog({title: 'Turn off two-step login', confirm: 'Turn off', danger: true, body: `<div>The password alone is enough then.</div>${passwordField}${codeField}`, send: f => twoStepPost('off', {password: f.password.value, code: f.code.value})})) toast('Two-step login is off');
+    renderSecurity();
+  },
+  async twoStepForget() { await run(twoStepPost('forget', {}), 'Every browser is asked for a code again'); renderSecurity(); },
+});
+// ---- End security ----------------------------------------------------------------------
 
 // ---- Password toggle -------------------------------------------------------------------
 // A real <button> beside a password field so a keyboard, D-pad or TV remote can reveal it

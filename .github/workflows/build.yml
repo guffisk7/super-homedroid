@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # Checks that run elsewhere and are not part of the app.
-    paths-ignore: [tools/*-smoke.mjs, tools/fetch-apk.mjs, tools/connect-phone.cmd, .github/workflows/emulator.yml, .github/workflows/phone.yml]
+    paths-ignore: [tools/*-smoke.mjs, tools/device-security.mjs, tools/fetch-apk.mjs, tools/connect-phone.cmd, .github/workflows/emulator.yml, .github/workflows/phone.yml]
   pull_request:
   workflow_dispatch:
 

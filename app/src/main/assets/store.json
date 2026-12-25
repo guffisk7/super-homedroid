@@ -1,7 +1,76 @@
 {
  "format": 1,
- "serial": 6,
+ "serial": 7,
  "modules": [
+  {
+   "id": "actual",
+   "name": "Actual Budget",
+   "version": "26.12.0",
+   "icon": "coin",
+   "website": "https://actualbudget.org",
+   "description": "Plan your money with envelope budgeting: give every coin a job, see where it goes, sync between devices. Opens over HTTPS, which it needs. It asks only for the password under Connection details.",
+   "port": 5006,
+   "https": true,
+   "size": "≈ 250 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/actualbudget/actual-server:26.12.0-alpine@sha256:a846c0e2696fb80ef7778def4997bdc906a85356148d4a38f62293b16d01b8bd"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-c",
+      "P=\"$FIRST_PASSWORD\"; unset FIRST_PASSWORD; cd /app; (for i in $(seq 1 60); do sleep 1; wget -q -O /dev/null http://127.0.0.1:5006/account/needs-bootstrap || continue; wget -q -O /dev/null --header 'Content-Type: application/json' --post-data \"{\\\"password\\\":\\\"$P\\\"}\" http://127.0.0.1:5006/account/bootstrap; break; done) & exec node app.js"
+     ],
+     "env": {
+      "ACTUAL_HOSTNAME": "127.0.0.1",
+      "ACTUAL_PORT": "5006",
+      "ACTUAL_DATA_DIR": "/data",
+      "FIRST_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/data"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "100–200 MB",
+    "cpu": "low",
+    "note": "The first start sets the password; after that you can change it in the app."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Planeje seu dinheiro com o método dos envelopes: dê um destino a cada centavo, veja para onde ele vai e sincronize entre aparelhos. Abre por HTTPS, de que precisa. Pede apenas a senha em Dados de conexão.",
+     "note": "O primeiro início define a senha; depois você pode mudá-la no app."
+    },
+    "ar": {
+     "description": "خطّط لأموالك بطريقة المظاريف: حدد وجهة لكل مبلغ واعرف أين يذهب وزامن بين الأجهزة. يُفتح عبر HTTPS لأنه يحتاجه. يطلب فقط كلمة المرور الموجودة في بيانات الاتصال.",
+     "note": "يضبط التشغيل الأول كلمة المرور، ويمكنك تغييرها لاحقًا في التطبيق."
+    },
+    "ru": {
+     "description": "Планируйте деньги по методу конвертов: назначьте цель каждому рублю, следите за расходами, синхронизируйте устройства. Открывается по HTTPS, иначе не работает. Спрашивает только пароль из «Данных подключения».",
+     "note": "Пароль задаётся при первом запуске; потом его можно сменить в приложении."
+    },
+    "de": {
+     "description": "Plane dein Geld nach der Umschlagmethode: Gib jedem Betrag eine Aufgabe, sieh, wohin er geht, und synchronisiere zwischen Geräten. Öffnet sich über HTTPS, das es braucht. Fragt nur nach dem Passwort unter „Verbindungsdaten“.",
+     "note": "Der erste Start setzt das Passwort; danach kannst du es in der App ändern."
+    }
+   },
+   "rev": "1f4e201b13c75f3a"
+  },
   {
    "id": "changedetection",
    "name": "changedetection.io",
@@ -68,7 +137,7 @@
      "note": "Seiten, die nur in einem vollständigen Browser etwas anzeigen, lassen sich nicht beobachten."
     }
    },
-   "rev": "6e976ee57cc0d140"
+   "rev": "52f39547f323e129"
   },
   {
    "id": "ezbookkeeping",
@@ -139,7 +208,7 @@
      "note": "Ruft ab und zu Wechselkurse ab, alles andere bleibt auf diesem Handy."
     }
    },
-   "rev": "5c68e18f44d7dde9"
+   "rev": "5f7dbe3aa283fa74"
   },
   {
    "id": "freshrss",
@@ -207,7 +276,7 @@
      "note": "Ruft die Feeds zweimal pro Stunde ab."
     }
    },
-   "rev": "bf221e1e4a4bb733"
+   "rev": "1b44a37429abe001"
   },
   {
    "id": "gitea",
@@ -275,7 +344,7 @@
      "note": "Große Pushes und die Indizierung brauchen zeitweise mehr."
     }
    },
-   "rev": "1400416f5a079d61"
+   "rev": "afb5082ae23d7a3d"
   },
   {
    "id": "homebox",
@@ -337,7 +406,7 @@
      "note": "Fotos und Belege liegen bei den Daten der App."
     }
    },
-   "rev": "3fe94f4dc7dd983d"
+   "rev": "8f52cddc4ea6a665"
   },
   {
    "id": "it-tools",
@@ -390,7 +459,7 @@
      "note": "Das Handy liefert nur die Seite aus."
     }
    },
-   "rev": "b237c6cc1e7d6e91"
+   "rev": "4b788ac1eeab32d1"
   },
   {
    "id": "kavita",
@@ -455,7 +524,7 @@
      "note": "Sendet anonyme Nutzungsstatistiken an die Entwickler, bis du das in den Servereinstellungen ausschaltest."
     }
    },
-   "rev": "7469679377f30e5b"
+   "rev": "fdfa52aecf93aad4"
   },
   {
    "id": "linkding",
@@ -519,7 +588,7 @@
      "note": "Die Lesezeichen liegen in einer einzigen SQLite-Datenbank."
     }
    },
-   "rev": "f33ab54940fdcb33"
+   "rev": "4c6ea4c3514edbf8"
   },
   {
    "id": "mealie",
@@ -587,7 +656,7 @@
      "note": "Zum Importieren eines Rezepts ist Internet nötig, zum Kochen danach nicht."
     }
    },
-   "rev": "55b7ae51f3e18e88"
+   "rev": "f5d07fa81baaf21a"
   },
   {
    "id": "memos",
@@ -651,7 +720,7 @@
      "note": "Die Notizen liegen in einer einzigen SQLite-Datenbank."
     }
    },
-   "rev": "659372b513fd30c7"
+   "rev": "6d73915f832ffc42"
   },
   {
    "id": "ntfy",
@@ -721,7 +790,7 @@
      "note": "Nachrichten werden 12 Stunden für Geräte aufbewahrt, die offline waren."
     }
    },
-   "rev": "3bf6c72fe0d375ea"
+   "rev": "4bf67edf86fef3dd"
   },
   {
    "id": "paperless",
@@ -847,7 +916,7 @@
      "note": "Die Texterkennung eines neuen Dokuments lastet eine Weile alle Kerne aus. Am besten auf einem Handy mit 6 GB Arbeitsspeicher."
     }
    },
-   "rev": "fb6da36d844ef17e"
+   "rev": "dbd88dbe3ab4ca83"
   },
   {
    "id": "radicale",
@@ -912,7 +981,7 @@
      "note": "Termine und Kontakte sind einfache Dateien und leicht zu sichern."
     }
    },
-   "rev": "d9276da8ecbb576c"
+   "rev": "965a114863962334"
   },
   {
    "id": "searxng",
@@ -974,7 +1043,7 @@
      "note": "Die Suchmaschinen sehen die Internetadresse dieses Handys, nicht das Gerät, von dem du suchst."
     }
    },
-   "rev": "b86c0c9ccaa73e92"
+   "rev": "0e4a1eb4ec577844"
   },
   {
    "id": "uptime-kuma",
@@ -1039,7 +1108,7 @@
      "note": "Wächst mit der Zahl der Prüfungen und ihrer Häufigkeit."
     }
    },
-   "rev": "a378de90cddfac9a"
+   "rev": "6e3f837dc1ac4778"
   },
   {
    "id": "vikunja",
@@ -1102,7 +1171,7 @@
      "note": "Aufgaben und Anhänge liegen in einem Ordner bei den Daten der App."
     }
    },
-   "rev": "73f3d7131fd8d606"
+   "rev": "dde0a1388bceef89"
   }
  ]
 }

@@ -75,6 +75,24 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
   };
   // "Bearer <password>" still works, deprecated, as on the phone.
   const authorized = req => cluster.self.sessions.has(session(req)) || req.headers.authorization === 'Bearer ' + cluster.self.password || !!tokenOf(req);
+  // HTTPS and two-step login (Settings), only for the phone this page came from.
+  const security = () => (cluster.self.security ??= {only: false, secure: false, twoStep: {on: false, recovery: [], trusted: 0}});
+  const goodCode = code => { const two = security().twoStep, c = String(code).replace(/[\s-]/g, ''); if (c === '123456') return true; const i = two.recovery.findIndex(r => r.replace('-', '') === c); if (i < 0) return false; two.recovery.splice(i, 1); return true; };
+  const securityJson = () => ({https: {secure: security().secure, only: security().only, name: 'Super Homedroid (Pixel 8 Pro) 3f9a', fingerprint: Array.from({length: 32}, (_, i) => ((i * 41 + 7) % 256).toString(16).padStart(2, '0').toUpperCase()).join(':'), until: Date.now() + 397 * 864e5, port: 8800}, twoStep: {on: security().twoStep.on, recoveryLeft: security().twoStep.recovery.length, trusted: security().twoStep.trusted}});
+  function securityRoute(req, res, method, action, b) {
+    const s = security(), two = s.twoStep, confirmed = () => { if (b.password !== cluster.self.password) fail(403, 'Incorrect password'); if (two.on && !goodCode(b.code)) fail(403, 'That code is wrong or was already used'); };
+    const newCodes = () => (two.recovery = Array.from({length: 10}, () => F.hex(5) + '-' + F.hex(5)));
+    if (!cluster.self.sessions.has(session(req))) fail(403, 'Change this from the dashboard on this phone');
+    if (method === 'GET' && !action) return send(res, securityJson());
+    if (method !== 'POST') fail(404, 'No such security endpoint');
+    if (action === 'https') { if (b.only && !s.secure) fail(409, 'Open the dashboard over https:// first, then turn this on there'); s.only = !!b.only; return send(res, securityJson()); }
+    if (action === 'two-step/begin') { if (two.on) fail(409, 'Two-step login is already on'); confirmed(); two.pending = true; return send(res, {secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', uri: 'otpauth://totp/Super%20Homedroid:Pixel%208%20Pro?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Super%20Homedroid'}); }
+    if (action === 'two-step/confirm') { if (!two.pending || String(b.code).replace(/\s/g, '') !== '123456') fail(400, "That code doesn't match. Check that the clock of this phone and of your authenticator are right."); two.pending = false; two.on = true; return send(res, {recovery: newCodes(), ok: true, role: 'admin'}); }
+    if (action === 'two-step/off') { confirmed(); Object.assign(two, {on: false, recovery: [], trusted: 0}); return send(res, securityJson()); }
+    if (action === 'two-step/recovery') { if (!two.on) fail(409, 'Two-step login is off'); confirmed(); return send(res, {recovery: newCodes()}); }
+    if (action === 'two-step/forget') { two.trusted = 0; return send(res, securityJson()); }
+    fail(404, 'No such security endpoint');
+  }
   const cookie = token => `homedroid_session=${token}; Path=/; HttpOnly; SameSite=Strict${token ? '' : '; Max-Age=0'}`;
   const newSession = (res, role = 'admin') => { const token = F.hex(40); (role === 'viewer' ? cluster.self.viewerSessions : cluster.self.sessions).add(token); send(res, {ok: true, role}, 200, {'Set-Cookie': cookie(token)}); };
   const isViewer = req => cluster.self.viewerSessions.has(session(req)) && !cluster.self.sessions.has(session(req));
@@ -495,6 +513,11 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (url.pathname === '/api/login' && method === 'POST') {
       const viewer = cluster.self.viewerPassword && b.password === cluster.self.viewerPassword;
       if (b.password !== cluster.self.password && !viewer) fail(401, 'Wrong password');
+      // Two-step login, as on the phone: the code is asked for only after the right password. The mock's code is always 123456.
+      const two = security().twoStep;
+      if (!viewer && two.on && !b.code) return send(res, {error: 'Enter the code from your authenticator app', needCode: true}, 401);
+      if (!viewer && two.on && !goodCode(b.code)) return send(res, {error: 'That code is wrong or was already used', needCode: true}, 401);
+      if (!viewer && two.on && b.remember) two.trusted++;
       return newSession(res, b.password === cluster.self.password ? 'admin' : 'viewer');
     }
     // A read API token answers like a viewer login (mirrors Dashboard: same endpoints, same redactions).
@@ -525,6 +548,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (s[0] === 'nodes') { p = phoneById(s[1]); if (!p.online) fail(502, `${p.name} is offline or unreachable`); s = s.slice(2); }
     const action = s.join('/');
     if (method === 'POST' && action === 'logout') { cluster.self.sessions.delete(session(req)); return send(res, ok, 200, {'Set-Cookie': cookie('')}); }
+    if (s[0] === 'security') { if (p !== cluster.self) fail(403, 'Change this from the dashboard on this phone'); return securityRoute(req, res, method, s.slice(1).join('/'), b); }
     if (s[0] === 'tokens') {
       // Like Dashboard.tokensRoute: only a logged-in browser on this phone, never another phone.
       if (p !== cluster.self || !cluster.self.sessions.has(session(req))) fail(403, 'Manage API tokens from the dashboard on this phone');

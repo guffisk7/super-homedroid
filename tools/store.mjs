@@ -42,6 +42,7 @@ export function problems(m, taken = {ids: new Set(), ports: new Map()}) {
   if (!isText(m.description, 400)) bad('description');
   if (!Number.isInteger(m.port) || m.port < 1024 || m.port > 65535) bad('port must be 1024-65535');
   if (taken.ports.has(m.port)) bad(`port ${m.port} is already used by ${taken.ports.get(m.port)}`);
+  if (m.https !== undefined && m.https !== true) bad('https');
   if (!isText(m.size, 20)) bad('size');
   if (!Array.isArray(m.arches) || !m.arches.length || m.arches.some(a => !['arm64', 'arm', 'amd64'].includes(a))) bad('arches');
   const images = Object.entries(m.images || {});

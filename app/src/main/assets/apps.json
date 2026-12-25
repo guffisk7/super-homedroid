@@ -706,6 +706,7 @@
     "description": "Self-hosted Bitwarden password manager. Use with Bitwarden mobile, desktop and browser apps. Open the setup guide for HTTPS access.",
     "port": 8000,
     "openable": false,
+    "https": true,
     "size": "≈ 200 MB",
     "install": "apk add --no-cache vaultwarden vaultwarden-web-vault argon2 ca-certificates\nmkdir -p /var/lib/vaultwarden\n# Only on first install, so the user's own settings and admin token are kept.\nif [ ! -e /var/lib/vaultwarden/.env ]; then\n  (\n    umask 077\n    tok=$(tr -dc A-Za-z0-9 < /dev/urandom 2>/dev/null | head -c 24)\n    salt=$(tr -dc A-Za-z0-9 < /dev/urandom 2>/dev/null | head -c 32)\n    hash=$(printf '%s' \"$tok\" | argon2 \"$salt\" -e -id -k 19456 -t 2 -p 1)\n    printf '%s' \"$tok\" > /var/lib/vaultwarden/.admin-token\n    printf \"ADMIN_TOKEN='%s'\\n\" \"$hash\" > /var/lib/vaultwarden/.env\n    # New installs start with open sign-up off: whoever reaches the address first must not be able to register.\n    # Create the first account by inviting your email in /admin (no mail server needed: the invited address\n    # then registers normally). Existing installs keep their settings.\n    printf 'SIGNUPS_ALLOWED=false\\nINVITATIONS_ALLOWED=true\\n' >> /var/lib/vaultwarden/.env\n  )\nfi",
     "uninstall": "apk del vaultwarden vaultwarden-web-vault argon2",
@@ -726,7 +727,7 @@
     },
     "notice": {
       "pattern": "Rocket has launched from",
-      "text": "HTTPS required (Cloudflare Tunnel or Tailscale). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account"
+      "text": "Opens over HTTPS with this phone's certificate (Settings → Secure connection). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account"
     },
     "update": {
       "kind": "apk",

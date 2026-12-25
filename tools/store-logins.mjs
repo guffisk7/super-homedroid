@@ -15,6 +15,7 @@ export const LOGINS = {
     const token = /name="csrfmiddlewaretoken" value="([^"]+)"/.exec(curl('-c', jar, url))?.[1] || '';
     return status('-b', jar, '-c', jar, '-e', url, '--data-urlencode', `csrfmiddlewaretoken=${token}`, '--data-urlencode', `username=${user}`, '--data-urlencode', `password=${password}`, url) === 302;
   },
+  actual: (m, user, password) => status('-H', 'Content-Type: application/json', '-d', JSON.stringify({loginMethod: 'password', password}), `http://127.0.0.1:${m.port}/account/login`) === 200,
   mealie: (m, user, password) => status('--data-urlencode', `username=${user}`, '--data-urlencode', `password=${password}`, `http://127.0.0.1:${m.port}/api/auth/token`) === 200,
   paperless: (m, user, password) => status('--data-urlencode', `username=${user}`, '--data-urlencode', `password=${password}`, `http://127.0.0.1:${m.port}/api/token/`) === 200,
   radicale: (m, user, password) => status('-u', `${user}:${password}`, '-X', 'PROPFIND', '-H', 'Depth: 0', `http://127.0.0.1:${m.port}/${user}/`) === 207,

@@ -37,6 +37,7 @@ class SettingsActivity : MobileActivity() {
     private lateinit var mcpToken: MobileUi.ListRow
     private lateinit var lock: MobileUi.SwitchRow
     private lateinit var changePin: MobileUi.ListRow
+    private lateinit var twoStep: MobileUi.ListRow
     private var biometric: MobileUi.SwitchRow? = null
     private lateinit var lockAfter: MobileUi.ListRow
     private lateinit var background: MobileUi.ListRow
@@ -179,6 +180,9 @@ class SettingsActivity : MobileActivity() {
         access.item(design.listRow(Icon.Key, getString(R.string.settings_dashboard_password), getString(R.string.settings_dashboard_password_body)) { editPassword() }.view)
         access.item(design.listRow(Icon.Eye, getString(R.string.settings_viewer_password), getString(R.string.settings_viewer_password_body)) { editViewerPassword() }.view)
         access.item(design.listRow(Icon.Trash, getString(R.string.settings_viewer_password_remove), getString(R.string.settings_viewer_password_remove_body)) { removeViewerPassword() }.view)
+        twoStep = design.listRow(Icon.Lock, getString(R.string.settings_two_step), "") { turnOffTwoStep() }
+        access.item(twoStep.view)
+        access.item(design.listRow(Icon.Shield, getString(R.string.settings_https_certificate), getString(R.string.settings_https_certificate_body)) { showCertificate() }.view)
         access.item(design.listRow(Icon.Shield, getString(R.string.settings_ssh_keys), getString(R.string.settings_ssh_keys_body)) { editKeys() }.view)
         access.item(design.listRow(Icon.Terminal, getString(R.string.settings_terminal), getString(R.string.settings_terminal_body), Trailing.External) {
             DashboardActivity.open(this, "ssh")
@@ -273,6 +277,7 @@ class SettingsActivity : MobileActivity() {
         modulesDays.setValue(daysLabel(window.days))
         modulesWindow.setVisible(window.enabled)
         modulesDays.setVisible(window.enabled)
+        twoStep.setSupporting(getString(if (twoStepOn()) R.string.settings_two_step_on else R.string.settings_two_step_is_off))
         ssh.set(cfg.sshEnabled, animate = false)
         ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
         sshPort.setValue(cfg.sshPort.toString())
@@ -651,6 +656,30 @@ class SettingsActivity : MobileActivity() {
             design.snackbar(getString(R.string.settings_viewer_password_removed))
             true
         }
+        s.show()
+    }
+
+    /** Only turned on in the dashboard, where the QR code is; whoever holds the unlocked phone may turn it off. */
+    private fun turnOffTwoStep() {
+        if (!twoStepOn()) return design.snackbar(getString(R.string.settings_two_step_how))
+        val s = design.sheet(getString(R.string.settings_two_step_off), getString(R.string.settings_two_step_off_body))
+        s.actions(getString(R.string.settings_two_step_off), ButtonKind.Danger) {
+            Dashboard.turnOffTwoStepFromPhone(this)
+            design.snackbar(getString(R.string.settings_two_step_off_done))
+            bind()
+            true
+        }
+        s.show()
+    }
+
+    private fun twoStepOn() = cfg.twoStep.isNotEmpty() || cfg.twoStepUnreadable
+
+    /** What to compare the downloaded certificate with. */
+    private fun showCertificate() {
+        val id = runCatching { HttpsIdentity(File(filesDir, "https"), Build.MODEL.orEmpty(), Device::localIps) }.getOrNull()
+            ?: return design.snackbar(getString(R.string.settings_https_certificate_none))
+        val s = design.sheet(getString(R.string.settings_https_certificate), getString(R.string.settings_https_certificate_sheet, id.name))
+        design.field(s.body, getString(R.string.settings_https_fingerprint), id.fingerprint, multiline = true, mono = true)
         s.show()
     }
 

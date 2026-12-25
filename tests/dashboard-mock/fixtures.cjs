@@ -331,6 +331,10 @@ function sampleMetrics(p) {
   return {cpu: round1(m.cpu), cores: m.cores, rxBps: m.rx, txBps: m.tx, cpuTemp: round1(m.cpuTemp), thermal};
 }
 
+/** Where the phone serves its apps over HTTPS: 20000 above their own port, or on it behind a login gate. */
+function securePorts(p) {
+  return Object.fromEntries(p.apps.filter(a => a.installed && a.def.port && (a.def.openable !== false || a.def.https || a.def.gate)).map(a => [a.def.port, a.def.gate ? a.def.port : a.def.port + 20000]));
+}
 function status(p) {
   const metrics = sampleMetrics(p);
   if (Math.random() < 0.05) p.battery = clamp(p.battery + (p.charging ? 1 : -1), 5, 100);
@@ -338,7 +342,7 @@ function status(p) {
     model: p.model, android: p.android, battery: p.battery, batteryTemp: round1(p.metrics.batteryTemp), charging: p.charging,
     hot: metrics.thermal === 'hot', ramFreeMb: Math.round(p.ramTotalMb * rand(0.36, 0.4)), ramTotalMb: p.ramTotalMb,
     storageFreeMb: p.storageFreeMb, storageTotalMb: p.storageTotalMb, ips: p.ips, uptime: Math.floor((now() - p.bootAt) / 1000),
-    running: true, version: p.version, metrics, node: {id: p.id, name: p.name},
+    running: true, version: p.version, metrics, node: {id: p.id, name: p.name}, https: {ports: securePorts(p)},
   };
 }
 
@@ -506,7 +510,7 @@ function modules(p) {
   const apps = p.apps.map(a => {
     const def = a.def;
     const shared = def.storage?.shared ? p.apps.filter(x => x !== a && x.installed && x.def.storage?.shared === def.storage.shared).map(x => x.def.name) : [];
-    const o = {id: def.id, name: def.name, description: def.description, port: def.port, openable: def.openable !== false, size: def.size || '', kind: 'app',
+    const o = {id: def.id, name: def.name, description: def.description, port: def.port, openable: def.openable !== false, https: !!def.https, size: def.size || '', kind: 'app',
       installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection, storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared,
       custom: !!def.custom};
     if (def.custom) o.image = def.images?.server || '';
@@ -523,7 +527,7 @@ function modules(p) {
     }
     // Generated logins are masked in polled status (like Dashboard.modules()); GET /api/modules/<id>/notice has the real text.
     if (a.installed && a.enabled && LOGIN_NOTICES[def.id]) { o.notice = loginNotice(def.id, true); o.hasLoginNotice = true; }
-    if (a.installed && a.enabled && def.id === 'vaultwarden') o.notice = 'HTTPS required (Cloudflare Tunnel or Tailscale). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account';
+    if (a.installed && a.enabled && def.id === 'vaultwarden') o.notice = 'Opens over HTTPS with this phone\'s certificate (Settings → Secure connection). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account';
     if (a.installed && def.id === 'minecraft') {
       o.server = minecraftState(p);
       if (a.enabled && !p.minecraft.eula) o.notice = 'The Minecraft EULA has to be accepted before the server can start. Accept it from this card, or set eula=true in the Minecraft folder under Files.';
@@ -547,7 +551,7 @@ function modules(p) {
   const res = JSON.parse(fs.readFileSync(path.join(ASSETS, 'resources.json'), 'utf8'));
   for (const m of [...core, ...apps]) if (res[m.id]) m.resources = res[m.id];
   for (const m of apps) { const def = p.apps.find(a => a.def.id === m.id).def; if (def.store) m.resources = def.resources; }
-  return {core, apps, store: {...p.store, serial: storeList().serial}, job: job(p), updateChecking: !!p.updateChecking, alpineMigration: alpineMigration(p)};
+  return {core, apps, store: {...p.store, serial: storeList().serial}, job: job(p), updateChecking: !!p.updateChecking, alpineMigration: alpineMigration(p), securePorts: securePorts(p)};
 }
 /** As AlpineBranchCore.bigJumps: the big package jumps worth naming, for installed modules only. */
 function alpineJumps(ids) {

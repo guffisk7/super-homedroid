@@ -218,7 +218,7 @@ class MainActivity : MobileActivity() {
         return hero
     }
 
-    private fun dashboardUrl(): String? = Device.dashboardIpv4(this)?.let { "http://$it:${cfg.dashboardPort}" }
+    private fun dashboardUrl(): String? = Device.dashboardIpv4(this)?.let { "${if (cfg.httpsOnly) "https" else "http"}://$it:${cfg.dashboardPort}" }
 
     private fun share() {
         val address = dashboardUrl() ?: return design.snackbar(getString(R.string.home_connect_wifi_share))

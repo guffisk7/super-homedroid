@@ -52,4 +52,5 @@ Found by running apps on the emulator (`.github/workflows/emulator.yml`), not by
 - An init system. Images built on s6-overlay start with `/init`, which insists on being process 1. Give each of
   its programs a service of its own with `run` instead (see `paperless.json`).
 
-An app whose web page works only over HTTPS (Actual Budget is one) has to wait until Super Homedroid can serve HTTPS.
+Every app is also served over HTTPS, on its port plus 20000. An app whose page works only that way gets `"https": true`:
+it should listen on 127.0.0.1, and the dashboard opens its secure address (see `actual.json`).
