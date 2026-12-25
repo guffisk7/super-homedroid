@@ -79,10 +79,14 @@ export async function checkHttpsOnly({ca, port, password, plain}) {
   console.log('ok   HTTPS only: plain HTTP leads to the secure address, and the certificate can still be downloaded');
 }
 
-/** Vaultwarden works only when it is told that it is reached over HTTPS, and at which address. */
+/** Vaultwarden: the web vault, the first step of a sign-in as its page sends it, and the admin page's own login. */
 export async function checkVaultwarden(ca, port) {
+  const at = `https://127.0.0.1:${port}`, headers = {origin: at, referer: `${at}/`};
   const page = await secure(ca, port), config = JSON.parse((await secure(ca, port, '/api/config')).text);
   if (page.status !== 200 || !/vault|bitwarden/i.test(page.text)) throw new Error(`Vaultwarden's page: ${page.status}`);
-  if (!config.environment.api.startsWith(`https://127.0.0.1:${port}`)) throw new Error(`Vaultwarden thinks it is at ${config.environment.api}`);
-  console.log(`ok   Vaultwarden: opens over HTTPS and knows its secure address (version ${config.version})`);
+  const step = await secure(ca, port, '/identity/accounts/prelogin', {method: 'POST', headers, body: JSON.stringify({email: 'someone@example.com'})});
+  if (step.status !== 200 || !/kdf/i.test(step.text)) throw new Error(`Vaultwarden's sign-in: ${step.status} ${step.text.slice(0, 200)}`);
+  const admin = await secure(ca, port, '/admin', {headers});
+  if (admin.status >= 500 || !/token/i.test(admin.text)) throw new Error(`Vaultwarden's admin page: ${admin.status}`);
+  console.log(`ok   Vaultwarden: its vault, sign-in and admin page answer over HTTPS (version ${config.version})`);
 }
