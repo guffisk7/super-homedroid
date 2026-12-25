@@ -1,0 +1,238 @@
+// Installs the APK on an Android emulator or a test phone, starts the server the way a person does, and installs
+// store apps through the dashboard's API. Unlike tools/store-smoke.mjs this is real Android: its kernel, its
+// seccomp filter, its file permissions. It needs no root and only adb, curl and Node.
+//
+// It REMOVES Super Homedroid with all its data first: never point it at a phone whose copy is in use. Nothing
+// else on the phone is changed, and only the app's own screens and log lines are kept.
+//
+//   node tools/device-smoke.mjs <folder for screenshots and logs> [id ...]
+//
+//   APK          the APK to install; without it, the newest build of main is fetched (tools/fetch-apk.mjs)
+//   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
+//   ANDROID_SERIAL   which device, when several are connected
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import {load} from './store.mjs';
+import {LOGINS} from './store-logins.mjs';
+
+const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
+if (!out) { console.error('usage: node tools/device-smoke.mjs <out> [id ...]'); process.exit(1); }
+const PKG = 'io.github.guffisk7.superhomedroid', IDLE_MIN = Number(process.env.IDLE_MIN || 5);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const adb = (...a) => execFileSync('adb', a, {encoding: 'utf8', maxBuffer: 1 << 26});
+const shell = command => adb('shell', command).replaceAll('\r', '');
+const tryShell = command => { try { return shell(command); } catch (e) { return String(e.stdout || ''); } };
+let password = '', dashboard = 0, cookie = '';
+
+/** Exactly one device, so that nothing is ever installed on a phone nobody meant. */
+function chooseDevice() {
+  const devices = adb('devices').split('\n').slice(1).map(l => l.trim().split('\t')).filter(d => d.length === 2);
+  if (process.env.ANDROID_SERIAL) return process.env.ANDROID_SERIAL;
+  if (!devices.length) throw new Error('no phone found: check the cable and that USB debugging is on');
+  if (devices.some(d => d[1] === 'unauthorized')) throw new Error('the phone does not trust this computer yet: unlock it and allow USB debugging');
+  if (devices.length > 1) throw new Error(`${devices.length} devices are connected: leave only the test phone, or set ANDROID_SERIAL`);
+  if (devices[0][1] !== 'device') throw new Error(`the phone is ${devices[0][1]}`);
+  return devices[0][0];
+}
+
+/** What is on screen, but only when it is the app: another app's or the lock screen's texts are nobody's business. */
+function screen() {
+  const said = shell('rm -f /data/local/tmp/sh-ui.xml; uiautomator dump /data/local/tmp/sh-ui.xml 2>&1; true');
+  const xml = tryShell('cat /data/local/tmp/sh-ui.xml 2>/dev/null; rm -f /data/local/tmp/sh-ui.xml');
+  if (!xml) throw new Error(said.trim());
+  if (!xml.includes(`package="${PKG}"`)) {
+    if (EMULATOR && xml.includes('System UI isn')) shell('am force-stop com.android.systemui; input keyevent KEYCODE_BACK');
+    throw new Error('something else is in front of the app');
+  }
+  return xml;
+}
+const texts = xml => [...xml.matchAll(/text="([^"]+)"/g)].map(m => m[1]).filter(t => !password || t !== password);
+function shot(name) {
+  try { screen(); } catch { return; }
+  const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 1 << 26});
+  fs.writeFileSync(path.join(out, name + '.png'), png);
+  if (process.env.SHOTS_IN_LOG) console.log(`::group::Screenshot ${name}\n${png.toString('base64').replace(/.{8000}/g, '$&\n')}\n::endgroup::`);
+}
+async function until(what, seconds, check) {
+  let last;
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(2000)) {
+    try { const v = await check(); if (v) return v; last = undefined; } catch (e) { last = e; }
+  }
+  throw new Error(`${what}: not within ${seconds} s${last ? ` (${last.message})` : ''}`);
+}
+
+/** Taps the control whose [attribute] is [value], as uiautomator sees the screen. */
+async function tap(value, attribute = 'text') {
+  const node = await until(`"${value}" on screen`, 120, () => {
+    const xml = screen(), found = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes(`${attribute}="${value}"`));
+    if (found) return found;
+    throw new Error('it shows: ' + texts(xml).slice(0, 25).join(' | '));
+  });
+  const [, x1, y1, x2, y2] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).map(Number);
+  shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);
+}
+
+function wake() {
+  shell('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; true');
+  if (/(mDreamingLockscreen|isStatusBarKeyguard|mShowingLockscreen)=true/.test(tryShell('dumpsys window'))) throw new Error('the phone is locked: remove its screen lock for the test, or unlock it and run this again');
+}
+
+/** The generated password, read from the app's own "Dashboard login" sheet. */
+async function readPassword() {
+  await tap('Password');
+  await tap('Show password', 'content-desc');
+  const field = await until('the password', 30, () => /<node [^>]*text="([^"]+)"[^>]*class="android\.widget\.EditText"[^>]*password="false"/.exec(screen()));
+  password = field[1].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&');
+  if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${password}`);
+  shell('input keyevent KEYCODE_BACK'); await sleep(1000);
+}
+
+/** A free port on this computer that leads to [port] on the phone: the computer may use that number itself. */
+const forward = port => Number(adb('forward', 'tcp:0', `tcp:${port}`).trim());
+
+async function api(route, body) {
+  const r = await fetch(`http://127.0.0.1:${dashboard}/api/${route}`, {method: body ? 'POST' : 'GET', headers: {cookie, 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: body && JSON.stringify(body)});
+  const text = await r.text();
+  if (!r.ok) throw new Error(`${route}: HTTP ${r.status} ${text.slice(0, 200)}`);
+  if (route === 'login') cookie = r.headers.get('set-cookie').split(';')[0];
+  return text ? JSON.parse(text) : null;
+}
+const find = async id => (await api('modules')).apps.find(a => a.id === id);
+async function job(what, minutes) {
+  await sleep(1500);
+  const done = await until(what, minutes * 60, async () => { const j = await api('job'); return !j.running && j; });
+  if (done.error) throw new Error(`${what}: ${done.error}\n${(done.log || []).slice(-25).join('\n')}`);
+}
+async function answers(m) {
+  m.here ||= forward(m.port);
+  await until(`${m.name} on port ${m.port}`, EMULATOR ? 240 : 600, async () => (await fetch(`http://127.0.0.1:${m.here}/`)).status < 400);
+}
+async function startServer() {
+  wake();
+  shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`);
+  if (!password) await readPassword();
+  await tap('Start server');
+  dashboard ||= forward(8800);
+  await until('the dashboard', 180, () => api('login', {password}));
+}
+
+/** Memory of everything the app runs, its programs under proot included, and how hot the phone is. */
+async function vitals(when) {
+  const s = await api('status'), rss = tryShell('ps -A -o USER,RSS').split('\n').map(l => l.trim().split(/\s+/)).filter(l => l[0] === user).reduce((n, l) => n + Number(l[1]), 0);
+  console.log(`info ${when}: battery ${s.battery}% at ${s.batteryTemp} C${s.hot ? ' (too hot)' : ''}, ${s.ramFreeMb} of ${s.ramTotalMb} MB memory free, the app uses about ${Math.round(rss / 1024)} MB, ${s.storageFreeMb} MB storage free`);
+}
+
+const wanted = load().filter(m => !ids.length || ids.includes(m.id)), failed = [];
+fs.mkdirSync(out, {recursive: true});
+let EMULATOR = false, user = '', since = '', stayOn = '';
+try {
+  process.env.ANDROID_SERIAL = chooseDevice();
+  EMULATOR = shell('getprop ro.boot.qemu').trim() === '1' || process.env.ANDROID_SERIAL.startsWith('emulator-');
+  const prop = n => shell(`getprop ${n}`).trim(), abi = prop('ro.product.cpu.abi');
+  console.log(`info ${prop('ro.product.manufacturer')} ${prop('ro.product.model')}, Android ${prop('ro.build.version.release')}, ${abi}, kernel ${shell('uname -r').trim()}`);
+  since = shell("date '+%m-%d %H:%M:%S.000'").trim();
+  wake();
+  const apk = process.env.APK || await (await import('./fetch-apk.mjs')).fetchApk(abi);
+  if (tryShell(`pm path ${PKG}`).trim()) { adb('uninstall', PKG); console.log('info removed the copy that was installed'); }
+  try { adb('install', '-g', apk); } catch (e) {
+    const said = `${e.stdout || ''}${e.stderr || ''}`;
+    if (said.includes('USER_RESTRICTED')) throw new Error('the phone refused the install: on Xiaomi, turn on "Install via USB" and "USB debugging (Security settings)" in Developer options');
+    throw new Error(`install: ${said.trim().slice(-300)}`);
+  }
+  user = 'u0_a' + (Number(/uid:(\d+)/.exec(shell(`pm list packages -U ${PKG}`))[1]) - 10000);
+  tryShell(`cmd locale set-app-locales ${PKG} --locales en-US 2>/dev/null`); // this script looks for English texts
+  if (EMULATOR) shell('settings put global hide_error_dialogs 1');
+  stayOn = shell('settings get global stay_on_while_plugged_in').trim();
+  shell('svc power stayon true');
+  await startServer();
+  await sleep(3000); shot('home'); await vitals('server only');
+  const first = await api('modules');
+  console.log(`ok   the server runs: ${first.apps.length} apps, ${first.apps.filter(a => a.store).length} from the store (list ${first.store.serial}, online ${first.store.online})`);
+  if (first.apps.filter(a => a.store).length !== load().length) throw new Error('some store apps are missing');
+
+  for (const m of wanted) {
+    try {
+      const t = Date.now();
+      await api(`modules/${m.id}/install`, {});
+      await job(`installing ${m.name}`, EMULATOR ? 20 : 45);
+      await answers(m);
+      const x = await find(m.id);
+      if (x.state !== 'running' || x.update?.status !== 'current' || x.store.version !== m.version) throw new Error(`unexpected state: ${JSON.stringify({state: x.state, update: x.update, version: x.store?.version})}`);
+      console.log(`ok   ${m.id}: installed and answers on ${m.port} after ${Math.round((Date.now() - t) / 1000)} s (${x.restarts || 0} restarts)`);
+      if (m.connection) {
+        const c = await api(`modules/${m.id}/connection`);
+        const at = {...m, port: m.here};
+        if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${c.password}`);
+        if (!LOGINS[m.id](at, c.username, c.password) || LOGINS[m.id](at, c.username, 'wrong-password')) throw new Error('the login under Connection details does not work, or a wrong one does');
+        console.log(`ok   ${m.id}: signs in with the login under Connection details only`);
+      }
+    } catch (e) {
+      failed.push(m.id);
+      console.log(`FAIL ${m.id}: ${e.message}`);
+      for (const s of m.services) { try { console.log((await api(`services/${m.id}-${s.name}/logs`)).lines.slice(-40).join('\n')); } catch {} }
+    }
+  }
+
+  await vitals(`${wanted.length - failed.length} store apps running`);
+
+  // In a drawer with the screen off is how an old phone spends its life, and when Android likes to stop things.
+  const alive = wanted.filter(m => !failed.includes(m.id));
+  if (IDLE_MIN > 0) {
+    const pid = shell(`pidof ${PKG}`).trim(), counted = async () => Object.fromEntries((await api('modules')).apps.map(a => [a.id, a.restarts || 0]));
+    const before = await counted();
+    shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP');
+    await sleep(IDLE_MIN * 60_000);
+    const now = tryShell(`pidof ${PKG}`).trim();
+    if (now !== pid) { failed.push('screen off'); console.log(`FAIL Android ${now ? 'restarted' : 'stopped'} the app within ${IDLE_MIN} min of the screen going off`); }
+    else {
+      const after = await counted(), died = alive.filter(m => after[m.id] > before[m.id]);
+      for (const m of alive) await answers(m);
+      if (died.length) { failed.push('screen off'); console.log(`FAIL with the screen off these had to be restarted: ${died.map(m => m.id).join(', ')}`); }
+      else console.log(`ok   everything kept running for ${IDLE_MIN} min with the screen off`);
+      await vitals('after that');
+    }
+    wake();
+  }
+
+  // Android can kill the app at any time: everything has to come back, as installed.
+  const kept = wanted.filter(m => !failed.includes(m.id));
+  shell(`am force-stop ${PKG}`); await sleep(3000);
+  await startServer();
+  for (const m of kept) {
+    try {
+      await answers(m);
+      const x = await find(m.id);
+      if (!x.installed || x.update?.status !== 'current') throw new Error('is not as it was installed');
+    } catch (e) { failed.push(m.id); console.log(`FAIL ${m.id} after a restart: ${e.message}`); }
+  }
+  if (kept.every(m => !failed.includes(m.id))) console.log(`ok   ${kept.length} apps come back after the app was killed`);
+
+  if (kept.length) {
+    const m = kept[0];
+    await api(`modules/${m.id}/remove`, {deleteData: true});
+    await job(`removing ${m.name}`, 5);
+    if ((await find(m.id)).installed) throw new Error(`${m.id} is still installed`);
+    console.log(`ok   ${m.id}: removed`);
+  }
+  shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`); await sleep(4000); shot('home-with-apps');
+} catch (e) {
+  failed.push('server');
+  console.log(`FAIL ${e.message}`);
+  try { shot('failure'); } catch {}
+}
+if (stayOn) tryShell(/^\d+$/.test(stayOn) ? `settings put global stay_on_while_plugged_in ${stayOn}` : 'settings delete global stay_on_while_plugged_in');
+if (since) {
+  // Only what concerns the app: the rest of the log is the phone owner's.
+  const log = (...a) => { try { return adb('logcat', '-d', ...a, '-T', since).split('\n').filter(l => !password || !l.includes(password)); } catch { return []; } };
+  const pid = tryShell(`pidof ${PKG}`).trim().split(' ')[0];
+  if (pid) fs.writeFileSync(path.join(out, 'logcat.txt'), log(`--pid=${pid}`).join('\n'));
+  const crash = log('-b', 'crash'), at = crash.findIndex(l => l.includes(`Process: ${PKG}`) || l.includes(`>>> ${PKG}`));
+  if (at >= 0) { failed.push('crash'); console.log(`FAIL the app crashed:\n${crash.slice(at, at + 40).join('\n')}`); }
+  const about = log('-b', 'all').filter(l => l.includes(PKG) || l.includes('dev.homedroid'));
+  const stuck = about.filter(l => l.includes('ANR in'));
+  if (stuck.length) { failed.push('not responding'); console.log(`FAIL the app stopped responding:\n${stuck.join('\n')}`); }
+  const killed = about.filter(l => /am_kill|am_low_memory|lowmemorykiller|Killing \d+/.test(l) && !l.includes('stop ')).slice(-10);
+  if (failed.length && killed.length) console.log(`info Android ended processes of the app:\n${killed.join('\n')}`);
+}
+if (failed.length) { console.error(`Failed: ${[...new Set(failed)].join(', ')}`); process.exit(1); }

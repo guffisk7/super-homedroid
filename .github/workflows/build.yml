@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # Checks that run elsewhere and are not part of the app.
+    paths-ignore: [tools/*-smoke.mjs, tools/fetch-apk.mjs, tools/connect-phone.cmd, .github/workflows/emulator.yml, .github/workflows/phone.yml]
   pull_request:
   workflow_dispatch:
 
@@ -93,5 +95,12 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: super-homedroid-apks
-          path: app/build/outputs/apk/release/*.apk
+          name: apk-arm64-v8a
+          path: app/build/outputs/apk/release/*arm64-v8a*.apk
+          retention-days: 5
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: apk-armeabi-v7a
+          path: app/build/outputs/apk/release/*armeabi-v7a*.apk
+          retention-days: 5

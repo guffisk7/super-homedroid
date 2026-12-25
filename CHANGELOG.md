@@ -16,4 +16,5 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
 - App store: apps that are described by data alone (`store/modules/`) and can reach phones without an app
   update. The first eight: FreshRSS, Gitea, Homebox, IT Tools, linkding, Memos, ntfy and Uptime Kuma.
   Looking for new apps online is off until you turn it on, and only a list signed by this project counts.
+- `tools/device-smoke.mjs`: installs the app on an emulator or a test phone and uses it, without root.
 - `tools/rebrand.py` and `docs/UPSTREAM.md` for taking in new Homedroid releases.

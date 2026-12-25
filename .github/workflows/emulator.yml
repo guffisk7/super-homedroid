@@ -1,6 +1,6 @@
 name: Emulator
 
-# Installs the APK on an Android emulator and runs the store's apps in it (tools/emulator-smoke.mjs).
+# Installs the APK on an Android emulator and runs the store's apps in it (tools/device-smoke.mjs).
 # Started by hand, before a release or after changing how modules run: it takes most of an hour the first time.
 on:
   workflow_dispatch:
@@ -74,6 +74,7 @@ jobs:
         with:
           name: emulator-apk
           path: app/build/outputs/apk/release/*x86_64*.apk
+          retention-days: 5
 
   emulator:
     needs: apk
@@ -119,13 +120,14 @@ jobs:
       - name: Install and use the app
         env:
           APPS: ${{ inputs.apps }}
+          IDLE_MIN: 2
         run: |
-          apk=$(ls "$RUNNER_TEMP"/apk/*.apk)
-          # shellcheck disable=SC2086 -- ids are separated by spaces
-          node tools/emulator-smoke.mjs "$apk" "$RUNNER_TEMP/emulator" $APPS
+          export APK="$(ls "$RUNNER_TEMP"/apk/*.apk)"
+          node tools/device-smoke.mjs "$RUNNER_TEMP/emulator" "$APPS"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: emulator
           path: ${{ runner.temp }}/emulator
+          retention-days: 3

@@ -111,8 +111,11 @@ app](store/README.md).
 
 ## Build it
 
-GitHub Actions builds the APKs on every push to `main` (Build, then the `super-homedroid-apks`
-artifact). They are signed with a throwaway key, so they are for testing only.
+GitHub Actions builds the APKs on every push to `main` (Build, then the `apk-arm64-v8a` or `apk-armeabi-v7a`
+artifact, kept for five days). They are signed with a throwaway key, so they are for testing only.
+
+Two more checks are started by hand: Emulator installs the app in a virtual phone, and Phone does the same on
+a real test phone (`tools/connect-phone.cmd`, `tools/device-smoke.mjs`).
 
 On your own computer, with JDK 21, Go, the Android SDK and the NDK (Linux or WSL):
 
