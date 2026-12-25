@@ -39,7 +39,7 @@
   },
   "setupNotice": true,
   "resources": {
-    "ram": "200–400 MB",
+    "ram": "300–550 MB",
     "cpu": "low",
     "note": "It sends anonymous usage statistics to its developers until you turn that off in its server settings."
   },

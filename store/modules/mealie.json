@@ -42,7 +42,7 @@
     "passwordFile": "@data/.secret"
   },
   "resources": {
-    "ram": "250–400 MB",
+    "ram": "240–400 MB",
     "cpu": "low",
     "note": "Importing a recipe needs the internet; cooking from it doesn't."
   },

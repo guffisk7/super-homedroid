@@ -27,7 +27,7 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 
 1. ~~An app store that loads signed modules without an app update.~~ Done.
 2. ~~A new dashboard.~~ Done: a new Home, Modules page and look.
-3. More integrations.
+3. More integrations. Under way: sixteen store apps so far.
 4. HTTPS and two-factor login.
 
 ## Modules
@@ -91,20 +91,20 @@ app](store/README.md).
 
 | Store app | Memory | CPU |
 | --- | --- | --- |
-| changedetection.io | 150–300 MB | low |
+| changedetection.io | 110–250 MB | low |
 | ezBookkeeping | 30–80 MB | low |
 | FreshRSS | 40–100 MB | low |
 | Gitea | 120–250 MB | low |
 | Homebox | 50–120 MB | low |
 | IT Tools | 10–30 MB | low |
-| Kavita | 200–400 MB | low |
+| Kavita | 300–550 MB | low |
 | linkding | 120–200 MB | low |
-| Mealie | 250–400 MB | low |
+| Mealie | 240–400 MB | low |
 | Memos | 40–100 MB | low |
 | ntfy | 30–60 MB | low |
 | Paperless-ngx | 600–1100 MB | high |
 | Radicale | 40–80 MB | low |
-| SearXNG | 120–250 MB | low |
+| SearXNG | 100–250 MB | low |
 | Uptime Kuma | 120–200 MB | low |
 | Vikunja | 40–100 MB | low |
 

@@ -1,6 +1,6 @@
 {
  "format": 1,
- "serial": 4,
+ "serial": 6,
  "modules": [
   {
    "id": "changedetection",
@@ -46,7 +46,7 @@
     "passwordFile": "@data/.secret"
    },
    "resources": {
-    "ram": "150–300 MB",
+    "ram": "110–250 MB",
     "cpu": "low",
     "note": "Pages that need a full browser to show anything can't be watched."
    },
@@ -433,7 +433,7 @@
    },
    "setupNotice": true,
    "resources": {
-    "ram": "200–400 MB",
+    "ram": "300–550 MB",
     "cpu": "low",
     "note": "It sends anonymous usage statistics to its developers until you turn that off in its server settings."
    },
@@ -565,7 +565,7 @@
     "passwordFile": "@data/.secret"
    },
    "resources": {
-    "ram": "250–400 MB",
+    "ram": "240–400 MB",
     "cpu": "low",
     "note": "Importing a recipe needs the internet; cooking from it doesn't."
    },
@@ -827,24 +827,24 @@
    "resources": {
     "ram": "600–1100 MB",
     "cpu": "high",
-    "note": "Reading the text of a new document uses all cores for a while. Works well with 4 GB of memory or more."
+    "note": "Reading the text of a new document uses all cores for a while. Best on a phone with 6 GB of memory."
    },
    "translations": {
     "pt-BR": {
      "description": "Digitalize ou envie cartas, contas e PDFs e encontre-os depois por qualquer palavra. Entre como admin com a senha em Dados de conexão. O primeiro início leva alguns minutos.",
-     "note": "Ler o texto de um documento novo usa todos os núcleos por um tempo. Recomendado com 4 GB de memória ou mais."
+     "note": "Ler o texto de um documento novo usa todos os núcleos por um tempo. Melhor em um celular com 6 GB de memória."
     },
     "ar": {
      "description": "امسح الرسائل والفواتير وملفات PDF أو ارفعها، ثم اعثر عليها بأي كلمة فيها. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال. يستغرق التشغيل الأول بضع دقائق.",
-     "note": "تستخدم قراءة نص مستند جديد كل الأنوية لبعض الوقت. يُفضّل توفر ذاكرة 4 GB أو أكثر."
+     "note": "تستخدم قراءة نص مستند جديد كل الأنوية لبعض الوقت. يُفضّل هاتف بذاكرة 6 GB."
     },
     "ru": {
      "description": "Сканируйте или загружайте письма, счета и PDF и находите их по любому слову. Войдите как admin с паролем из «Данных подключения». Первый запуск занимает несколько минут.",
-     "note": "Распознавание текста нового документа на время занимает все ядра. Рекомендуется от 4 ГБ памяти."
+     "note": "Распознавание текста нового документа на время занимает все ядра. Лучше всего на телефоне с 6 ГБ памяти."
     },
     "de": {
      "description": "Scanne Briefe, Rechnungen und PDFs oder lade sie hoch und finde sie über jedes Wort darin wieder. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an. Der erste Start dauert einige Minuten.",
-     "note": "Die Texterkennung eines neuen Dokuments lastet eine Weile alle Kerne aus. Empfohlen ab 4 GB Arbeitsspeicher."
+     "note": "Die Texterkennung eines neuen Dokuments lastet eine Weile alle Kerne aus. Am besten auf einem Handy mit 6 GB Arbeitsspeicher."
     }
    },
    "rev": "fb6da36d844ef17e"
@@ -952,7 +952,7 @@
     }
    ],
    "resources": {
-    "ram": "120–250 MB",
+    "ram": "100–250 MB",
     "cpu": "low",
     "note": "The search engines see this phone's internet address, not the device you search from."
    },

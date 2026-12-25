@@ -49,3 +49,7 @@ Found by running apps on the emulator (`.github/workflows/emulator.yml`), not by
 - Robust mutexes. uWSGI stops with "unable to make the mutex 'robust'"; `UWSGI_LOCK_ENGINE=ipcsem` with
   `"sysvipc": true` on the service avoids them.
 - `sudo` and `service`. An image that starts helpers with them can hang: look for a setting that skips it.
+- An init system. Images built on s6-overlay start with `/init`, which insists on being process 1. Give each of
+  its programs a service of its own with `run` instead (see `paperless.json`).
+
+An app whose web page works only over HTTPS (Actual Budget is one) has to wait until Super Homedroid can serve HTTPS.

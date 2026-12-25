@@ -42,7 +42,7 @@
     "passwordFile": "@data/.secret"
   },
   "resources": {
-    "ram": "150–300 MB",
+    "ram": "110–250 MB",
     "cpu": "low",
     "note": "Pages that need a full browser to show anything can't be watched."
   },
