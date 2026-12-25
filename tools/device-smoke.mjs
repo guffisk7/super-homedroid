@@ -87,7 +87,13 @@ async function readPassword() {
   await tap('Password');
   await until('the password dialog', 30, () => screen().includes('text="Dashboard login"'));
   await tap('Show password', 'content-desc');
-  const field = await until('the password', 30, () => /<node [^>]*text="([^"]+)"[^>]*class="android\.widget\.EditText"[^>]*password="false"/.exec(screen()));
+  const field = await until('the password', 30, () => {
+    const nodes = [...screen().matchAll(/<node [^>]*>/g)].map(m => m[0]), edit = nodes.find(n => n.includes('class="android.widget.EditText"')) || '';
+    const text = /text="([^"]*)"/.exec(edit);
+    if (text?.[1] && !/^\u2022+$/.test(text[1]) && edit.includes('password="false"')) return text;
+    // Never the text itself: this is printed.
+    throw new Error(`field: ${edit.replace(/text="([^"]*)"/, (_, t) => `text=(${t.length} characters)`)}; buttons: ${nodes.map(n => /content-desc="([^"]+)"/.exec(n)?.[1]).filter(Boolean).join(' | ')}`);
+  });
   password = field[1].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&');
   if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${password}`);
   shell('input keyevent KEYCODE_BACK'); await sleep(1000);
