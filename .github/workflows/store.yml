@@ -8,6 +8,13 @@ on:
   pull_request:
     paths: [store/**, tools/store*.mjs, tools/build-host-proot.sh, native/patches/proot-*.patch, app/src/main/assets/store.json, .github/workflows/store.yml]
   workflow_dispatch:
+    inputs:
+      look:
+        description: Only look up these images (space separated, "image:?" lists tags) and stop
+        default: ''
+      apps:
+        description: Only run these apps (space separated; empty for all)
+        default: ''
 
 concurrency:
   group: store-${{ github.ref }}
@@ -16,7 +23,17 @@ permissions:
   contents: read
 
 jobs:
+  look:
+    if: inputs.look
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - env:
+          IMAGES: ${{ inputs.look }}
+        run: set -f; sh tools/store-look.sh $IMAGES
+
   smoke:
+    if: ${{ !inputs.look }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -32,7 +49,9 @@ jobs:
           tools/build-host-proot.sh "$RUNNER_TEMP/bin"
 
       - name: Run every app the way a phone does
-        run: PROOT="$RUNNER_TEMP/bin/proot" node tools/store-smoke.mjs
+        env:
+          APPS: ${{ inputs.apps }}
+        run: set -f; PROOT="$RUNNER_TEMP/bin/proot" node tools/store-smoke.mjs $APPS
 
   publish:
     needs: smoke

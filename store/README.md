@@ -27,7 +27,7 @@ key with `sh tools/make-store-key.sh`. Several public keys can be in the file, s
 ## Adding or updating an app
 
 1. Copy a file in `modules/`. Name the registry, the version tag and the digest of the multi-platform image:
-   `skopeo inspect --raw docker://docker.io/owner/app:1.2 | sha256sum`.
+   `sh tools/store-look.sh docker.io/owner/app:1.2`, or the Store workflow's "look" field.
 2. Listen on a port above 1023 that no other app uses, on all addresses.
 3. Do not leave the app open on first start. If it can take an admin password from a variable, use
    `{{secret}}` (24 random characters, made per phone) and add a `connection` with
