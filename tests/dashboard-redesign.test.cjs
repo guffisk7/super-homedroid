@@ -617,7 +617,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
   assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
   assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
   assert.doesNotMatch(form.innerHTML, /route_camera/, 'a route needs an app with a port');
-  assert.match(form.innerHTML, /SuperHomedroid restores these routes after every restart and update/);
+  assert.match(form.innerHTML, /Super Homedroid restores these routes after every restart and update/);
   // The optional login server (Headscale) is shown with its re-login warning and its saved value.
   assert.match(form.innerHTML, /<input name="loginServer" type="url" maxlength="255"/);
   assert.match(form.innerHTML, /Login server \(optional\)/);
@@ -1075,7 +1075,7 @@ test('start order: the card names what a module waits for, and the dialog saves 
   const rows = JSON.parse(vm.runInContext(`JSON.stringify(startOrderRows(modules.apps[0], modules.apps))`, ctx));
   assert.deepEqual(rows.map(r => [r.id, r.fixed, r.blocked, r.on]), [['mosquitto', true, false, true], ['jellyfin', false, false, true], ['adguard', false, true, false]]);
   const pending = vm.runInContext(`startOrderEdit('homeassistant')`, ctx);
-  assert.match(form.innerHTML, /Set by SuperHomedroid/);
+  assert.match(form.innerHTML, /Set by Super Homedroid/);
   assert.match(form.innerHTML, /Already starts after this module/);
   assert.match(form.innerHTML, /name="after" value="adguard" disabled/);
   boxes.push({value: 'mosquitto', checked: true}, {value: 'jellyfin', checked: true});

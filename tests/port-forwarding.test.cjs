@@ -37,7 +37,7 @@ test('field problems: ports, reserved ports and duplicates per protocol', () => 
   assert.equal(H.pfProblems(ok).valid, true);
   assert.match(H.pfProblems({...ok, listenPort: 1023}).errors.listenPort, /1024/);
   assert.match(H.pfProblems({...ok, listenPort: 70000}).errors.listenPort, /65535/);
-  assert.match(H.pfProblems({...ok, listenPort: 8096}, [], [8096]).errors.listenPort, /SuperHomedroid/);
+  assert.match(H.pfProblems({...ok, listenPort: 8096}, [], [8096]).errors.listenPort, /Super Homedroid/);
   assert.match(H.pfProblems({...ok, port: 0}).errors.port, /destination port/);
   assert.match(H.pfProblems({...ok, host: '8.8.8.8'}).errors.host, /own network/);
   const rules = [{id: 'a', listenPort: 12345, protocol: 'tcp'}];
