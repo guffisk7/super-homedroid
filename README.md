@@ -1,0 +1,123 @@
+<p align="center"><img src="docs/logo/super-homedroid-mark.svg" width="120" alt=""></p>
+
+# Super Homedroid
+
+Turn an old Android phone into a home server. One app, no root, no Termux, no Docker.
+
+Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by
+Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its own way from there.
+It is unofficial and not affiliated with Homedroid.
+
+> **Status: early.** There is no release to download yet. So far this is Homedroid 2.1.0 with a new
+> identity; the changes under [Plan](#plan) are still to come.
+
+## What it does
+
+- Runs 27 self-hosted apps from a catalog, plus your own container images, on Alpine Linux inside the app.
+- Restarts what crashes, starts on boot, and keeps running with the screen off.
+- Gives you a web dashboard for apps, files, terminal, backups, domains, logs and Git deployments.
+- Reaches you anywhere through Tailscale or a Cloudflare Tunnel.
+- Uses the phone itself: camera, on-phone AI, Wi-Fi repeater, IR blaster, MacroPads.
+- Joins several phones into a cluster.
+
+Needs Android 8 or newer. Some apps need a 64-bit phone.
+
+## Plan
+
+1. An app store that loads signed modules without an app update.
+2. A new dashboard.
+3. More integrations.
+4. HTTPS and two-factor login.
+
+## Modules
+
+Memory is typical idle use. CPU is what to expect while the module is busy.
+
+### Built in
+
+| Module | Memory | CPU |
+| --- | --- | --- |
+| SSH & SFTP | about 10 MB | low |
+| Web hosting | 40–60 MB | low |
+| Cloudflare Tunnel | 30–60 MB | low |
+| Tailscale | 40–80 MB | medium |
+| IPCam | 50–120 MB | medium |
+| On-phone AI | model size + 0.3–1 GB | high |
+| Wake on LAN | under 1 MB | low |
+| IR blaster | under 1 MB | low |
+| Battery guard | under 1 MB | low |
+| Wi-Fi repeater | 10–30 MB | medium |
+| Network tools | about 5 MB | low |
+| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium |
+
+### Apps
+
+| App | Memory | CPU |
+| --- | --- | --- |
+| Jellyfin | 200–450 MB | high |
+| Navidrome | 45–60 MB | low |
+| Audiobookshelf | 115–125 MB | low |
+| qBittorrent | 40–150 MB | medium |
+| aria2 | 10–30 MB | low |
+| Prowlarr | 150–200 MB | low |
+| Radarr | 180–300 MB | low |
+| Sonarr | 200–300 MB | low |
+| Jellyseerr (Seerr) | 190–300 MB | low |
+| HolyArrs | 90–200 MB | low |
+| Home Assistant | 300–500 MB | medium |
+| Eclipse Mosquitto | 5–15 MB | low |
+| Immich | 0.8–1.5 GB | high |
+| AdGuard Home | 40–100 MB | low |
+| Mail server (Stalwart) | 80–200 MB | low |
+| Syncthing | 40–150 MB | medium |
+| Vaultwarden | 30–90 MB | low |
+| Minecraft (Paper) | up to 1 GB heap + Java overhead | high |
+| filex | 70–200 MB | medium |
+| n8n | 400–650 MB | medium |
+| Node-RED | 110–150 MB | low |
+| Romm | 450–800 MB | medium |
+| Fireshare | 200–400 MB | medium |
+| OpenTubeX Sync | 20–40 MB | low |
+| YTPTube | 135–400 MB | medium |
+| opencode | 340–600 MB | medium |
+| BrightBean Studio | 220–450 MB | medium |
+
+## Good to know
+
+- **It is a separate app from Homedroid.** It has its own ID and signing key, so it does not replace
+  Homedroid or read its data. Both use the same ports: run only one of the two servers at a time.
+- **Modules are not isolated from each other.** They all run as the same Android app, so install only
+  what you trust.
+- **The dashboard is plain HTTP on your network.** Use Tailscale or a Cloudflare Tunnel from outside.
+- [What each permission is for](docs/permissions.md) and [why Play Protect may warn](docs/guides/play-protect.md).
+
+## Build it
+
+GitHub Actions builds the APKs on every push to `main` (Build, then the `super-homedroid-apks`
+artifact). They are signed with a throwaway key, so they are for testing only.
+
+On your own computer, with JDK 21, Go, the Android SDK and the NDK (Linux or WSL):
+
+```sh
+native/build-all.sh arm64-v8a
+./gradlew assembleRelease
+node tools/test.mjs
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the details, including a mock server for working on the
+dashboard without a phone.
+
+### Release
+
+1. Once: make a signing key with `sh tools/make-signing-key.sh` and add the four secrets it prints.
+2. Set the version in `app/build.gradle.kts`, and write `docs/releases/v<version>.md`.
+3. Push the tag `v<version>`. GitHub Actions builds, signs and publishes the release.
+
+[docs/UPSTREAM.md](docs/UPSTREAM.md) explains how new Homedroid releases are merged.
+
+## Credits and licence
+
+Built on **Homedroid** by **Sudipta Goswami** and its contributors; see [NOTICE.md](NOTICE.md) and
+[their changelog](docs/CHANGELOG-homedroid.md). Super Homedroid is free software under the
+[GNU General Public License v3.0](LICENSE). Bundled components keep their own licences, listed in
+[THIRD_PARTY.md](THIRD_PARTY.md).

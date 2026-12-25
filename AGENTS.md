@@ -2,6 +2,12 @@
 
 Repository guidelines for contributors and coding agents working in Super Homedroid.
 
+## Fork rules
+
+- This is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid). Keep `LICENSE`, `NOTICE.md`, `THIRD_PARTY.md` and the in-app credit.
+- Keep the Kotlin namespace `dev.homedroid` and internal names such as `.homedroid-password`; renaming them breaks upstream merges.
+- Bring in upstream releases only through the `rebranded` branch, as described in [`docs/UPSTREAM.md`](docs/UPSTREAM.md).
+
 ## Core Architecture & Constraints
 
 - **Minimal dependencies:** The Android app (`app/src/main/java/dev/homedroid/`) uses only the Android SDK and Kotlin standard library. Do not add third-party Android/Kotlin libraries (only `junit` and `org.json` are used for JVM `testImplementation`).
@@ -124,7 +130,7 @@ to translate it later.
 ## Sync & Verification Checklist
 
 When changing `apps.json`, `media-stack.sh`, or module endpoints:
-- Keep `app/src/main/assets/resources.json`, `README.md`, `site/index.html`, and `tests/dashboard-mock/` in sync.
+- Keep `app/src/main/assets/resources.json`, `README.md`, and `tests/dashboard-mock/` in sync.
 - Run every suite this machine can run (Node, JVM, desktop), on any OS; it reports skipped suites with the reason and fetches a pinned, checksum-verified `jq` into `.tools/` if needed (see CONTRIBUTING.md):
   ```sh
   node tools/test.mjs
