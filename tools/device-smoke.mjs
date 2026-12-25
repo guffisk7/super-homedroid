@@ -62,11 +62,15 @@ async function until(what, seconds, check) {
   throw new Error(`${what}: not within ${seconds} s${last ? ` (${last.message})` : ''}`);
 }
 
-/** Taps the control whose [attribute] is [value], as uiautomator sees the screen. */
+/** Taps the control whose [attribute] is [value], once it has stopped moving: screens slide in. */
 async function tap(value, attribute = 'text') {
+  let last = '';
   const node = await until(`"${value}" on screen`, 120, () => {
     const xml = screen(), found = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes(`${attribute}="${value}"`));
-    if (found) return found;
+    const still = found && found === last;
+    last = found;
+    if (still) return found;
+    if (found) throw new Error('it keeps moving');
     throw new Error('it shows: ' + texts(xml).slice(0, 25).join(' | '));
   });
   const [, x1, y1, x2, y2] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node).map(Number);
@@ -81,6 +85,7 @@ function wake() {
 /** The generated password, read from the app's own "Dashboard login" sheet. */
 async function readPassword() {
   await tap('Password');
+  await until('the password dialog', 30, () => screen().includes('text="Dashboard login"'));
   await tap('Show password', 'content-desc');
   const field = await until('the password', 30, () => /<node [^>]*text="([^"]+)"[^>]*class="android\.widget\.EditText"[^>]*password="false"/.exec(screen()));
   password = field[1].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&');
