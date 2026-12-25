@@ -1,6 +1,7 @@
 // Runs store apps the way a phone does, on a Linux PC or CI runner: the image is unpacked into a folder and
 // started under proot as fake root, with the mounts and variables from store/modules/<id>.json. Needs docker
-// (only to download and unpack), proot and curl; must not run as root, because the app doesn't on a phone.
+// (only to download and unpack), curl and the app's own proot ($PROOT, built by tools/build-host-proot.sh);
+// must not run as root, because the app doesn't on a phone.
 // It checks the definitions, not Android: a phone's kernel and seccomp filter can still differ.
 //
 //   node tools/store-smoke.mjs [id ...]     all apps when no id is given
@@ -9,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {load} from './store.mjs';
+import {LOGINS} from './store-logins.mjs';
 
 const START_MS = 240_000, HOST_ARCH = {x64: 'amd64', arm64: 'arm64'}[process.arch];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -66,20 +68,6 @@ async function stop(procs) {
   for (const p of procs) { try { process.kill(-p.pid, 'SIGKILL'); } catch {} }
   await sleep(1000);
 }
-
-const curl = (...args) => { try { return execFileSync('curl', ['-sS', '-m', '20', ...args], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}); } catch { return ''; } };
-const status = (...args) => Number(curl('-o', '/dev/null', '-w', '%{http_code}', ...args));
-/** For each app with a generated login: whether [user] and [password] get in. */
-const LOGINS = {
-  ntfy: (m, user, password) => status('-u', `${user}:${password}`, `http://127.0.0.1:${m.port}/smoke/auth`) === 200,
-  gitea: (m, user, password) => status('-u', `${user}:${password}`, `http://127.0.0.1:${m.port}/api/v1/user`) === 200,
-  linkding: (m, user, password) => {
-    const jar = fs.mkdtempSync(path.join(os.tmpdir(), 'jar-')) + '/c', url = `http://127.0.0.1:${m.port}/login/`;
-    const token = /name="csrfmiddlewaretoken" value="([^"]+)"/.exec(curl('-c', jar, url))?.[1] || '';
-    return status('-b', jar, '-c', jar, '-e', url, '--data-urlencode', `csrfmiddlewaretoken=${token}`, '--data-urlencode', `username=${user}`, '--data-urlencode', `password=${password}`, url) === 302;
-  },
-  freshrss: (m, user, password) => curl(`http://127.0.0.1:${m.port}/api/greader.php/accounts/ClientLogin?Email=${user}&Passwd=${password}`).includes('Auth='),
-};
 
 if (process.getuid() === 0) { console.error('Run this as a normal user: apps never run as root on a phone.'); process.exit(1); }
 const wanted = new Set(process.argv.slice(2)), failed = [];

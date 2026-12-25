@@ -36,7 +36,8 @@ key with `sh tools/make-store-key.sh`. Several public keys can be in the file, s
 4. Turn off telemetry and update checks where the app has them.
 5. Translate the description and note (pt-BR, ar, ru, de). `icon` is a name from the dashboard's own icons;
    do not add project logos.
-6. `node tools/store.mjs build`, then `node tools/store-smoke.mjs <id>` on Linux with docker and proot.
+6. `node tools/store.mjs build`, then on Linux with docker, `tools/build-host-proot.sh <dir>` once and
+   `PROOT=<dir>/proot node tools/store-smoke.mjs <id>`.
    The smoke test starts the app twice with the same data, as a normal user under proot, and checks that the
    generated login works and a wrong one does not. It cannot show how an app behaves on Android: try it on a
    phone too.
