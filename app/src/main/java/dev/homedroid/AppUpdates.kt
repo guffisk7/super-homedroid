@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Resolves update status for installed catalog apps without blocking dashboard polling.
  *
- * Pinned apps (`oci`, `stamp`) and `manual` apps are evaluated locally in memory; online apps
+ * Pinned apps (`oci`, `stamp`, `store`) and `manual` apps are evaluated locally in memory; online apps
  * (`apk`, `pypi`) are checked asynchronously and cached for [CHECK_EVERY_MS].
  */
 object AppUpdates {
@@ -31,6 +31,12 @@ object AppUpdates {
             "oci" -> {
                 val refs = app.images.keys.associateWith { key -> Oci.installedRef(apps.imageDir(app, key)) }
                 AppUpdatesCore.checkOci(app.images, refs, nowSec)
+            }
+            StoreCore.KIND -> {
+                val info = app.store ?: return null
+                val refs = app.images.keys.associateWith { key -> Oci.installedRef(apps.imageDir(app, key)) }
+                val images = AppUpdatesCore.checkOci(app.images, refs, nowSec)
+                StoreCore.update(info, Store.offered(ctx, apps.reservedIds, app.id)?.store, images.status != AppUpdatesCore.STATUS_OUTDATED, nowSec)
             }
             "oci-remote" -> {
                 val refs = app.images.keys.associateWith { key -> Oci.installedRef(apps.imageDir(app, key)) }

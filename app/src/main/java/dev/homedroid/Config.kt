@@ -165,6 +165,20 @@ class Config(ctx: Context) {
         set(v) = prefs.edit().putBoolean("modules_auto", v.enabled).putString("modules_auto_start", AutoUpdateCore.formatTime(v.startMinute))
             .putInt("modules_auto_hours", v.hours).putString("modules_auto_days", AutoUpdateCore.formatDays(v.days)).apply()
 
+    /** Whether to look for newer app lists on the internet ([Store]); off until the user turns it on. */
+    var storeOnline: Boolean
+        get() = prefs.getBoolean("store_online", false)
+        set(v) = prefs.edit().putBoolean("store_online", v).apply()
+
+    /** When the app list was last looked for (ms), and why that failed, or "". */
+    var storeCheckedAt: Long
+        get() = prefs.getLong("store_checked_at", 0)
+        set(v) = prefs.edit().putLong("store_checked_at", v).apply()
+
+    var storeError: String
+        get() = prefs.getString("store_error", "").orEmpty()
+        set(v) = prefs.edit().putString("store_error", v).apply()
+
     var modulesAutoLastDay: String
         get() = prefs.getString("modules_auto_last_day", "").orEmpty()
         set(v) = prefs.edit().putString("modules_auto_last_day", v).apply()

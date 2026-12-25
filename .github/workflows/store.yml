@@ -1,0 +1,68 @@
+name: Store
+
+# Runs the store's apps, then signs the list and publishes it on the "store" branch. See store/README.md.
+on:
+  push:
+    branches: [main]
+    paths: [store/**, tools/store*.mjs, app/src/main/assets/store.json, app/src/main/assets/store-keys.pem, .github/workflows/store.yml]
+  pull_request:
+    paths: [store/**, tools/store*.mjs, app/src/main/assets/store.json, .github/workflows/store.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: store-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the definitions
+        run: node tools/store.mjs check
+
+      - name: Install proot
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq proot
+
+      - name: Run every app the way a phone does
+        run: node tools/store-smoke.mjs
+
+  publish:
+    needs: smoke
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Sign the list
+        id: sign
+        env:
+          STORE_KEY: ${{ secrets.STORE_KEY }}
+        run: |
+          if [ -z "$STORE_KEY" ] || [ ! -f app/src/main/assets/store-keys.pem ]; then
+            echo "::notice::No store key yet, so nothing is published (store/README.md)"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/store"
+          node tools/store.mjs sign "$RUNNER_TEMP/store/index.json"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      # The branch holds only the generated file, in one commit.
+      - name: Publish it
+        if: steps.sign.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/store"
+          git init -q -b store
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -q -m "App list from $GITHUB_SHA"
+          gh auth setup-git
+          git push -q --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" store

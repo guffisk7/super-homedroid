@@ -1,0 +1,61 @@
+{
+  "id": "homebox",
+  "name": "Homebox",
+  "version": "0.27.1",
+  "icon": "archive",
+  "website": "https://homebox.software",
+  "description": "Keep track of what you own: where it is, receipts, warranties and photos, with printable labels. Anyone who can open it can register an account, so keep it on a network you trust.",
+  "port": 7745,
+  "size": "≈ 160 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "ghcr.io/sysadminsmedia/homebox:0.27.1@sha256:9d0b64776c694f018c0ca06faf52105a33ca376024f46bb58e6ab0e2b728bb61"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "env": {
+        "HBOX_MODE": "production",
+        "HBOX_WEB_HOST": "0.0.0.0",
+        "HBOX_WEB_PORT": "7745",
+        "HBOX_OPTIONS_ALLOW_ANALYTICS": "false",
+        "HBOX_OPTIONS_GITHUB_RELEASE_CHECK": "false",
+        "HBOX_AUTH_API_KEY_PEPPER": "{{secret}}{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/homebox",
+          "/data"
+        ]
+      ]
+    }
+  ],
+  "setupNotice": true,
+  "resources": {
+    "ram": "50–120 MB",
+    "cpu": "low",
+    "note": "Photos and receipts are stored with the app's data."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Controle o que você tem: onde está, notas fiscais, garantias e fotos, com etiquetas para imprimir. Quem conseguir abri-lo pode criar uma conta, então mantenha-o em uma rede de confiança.",
+      "note": "Fotos e notas fiscais ficam junto dos dados do app."
+    },
+    "ar": {
+      "description": "تابع ما تملكه: مكانه وفواتيره وضماناته وصوره، مع ملصقات قابلة للطباعة. يستطيع كل من يفتحه إنشاء حساب، لذا أبقه على شبكة تثق بها.",
+      "note": "تُحفظ الصور والفواتير مع بيانات التطبيق."
+    },
+    "ru": {
+      "description": "Учитывайте свои вещи: где они лежат, чеки, гарантии и фотографии, а также печатайте этикетки. Любой, кто может открыть приложение, может создать учётную запись, поэтому держите его в доверенной сети.",
+      "note": "Фотографии и чеки хранятся вместе с данными приложения."
+    },
+    "de": {
+      "description": "Behalte den Überblick über deinen Besitz: Ort, Belege, Garantien und Fotos, dazu druckbare Etiketten. Wer die App öffnen kann, kann ein Konto anlegen, lass sie also in einem vertrauenswürdigen Netzwerk.",
+      "note": "Fotos und Belege liegen bei den Daten der App."
+    }
+  }
+}

@@ -641,11 +641,21 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       }, lines);
       return send(res, {ok: true, ids: targets.map(a => a.def.id)});
     }
+    // The app store's switch (Dashboard.storeRoute); turning it on also looks for a newer list, which here finds none.
+    if (method === 'POST' && action === 'modules/store') {
+      if (typeof b.online !== 'boolean') fail(400, 'Send online: true or false');
+      Object.assign(p.store, {online: b.online, error: null});
+      if (b.online && !p.store.checking) {
+        p.store.checking = true;
+        later(() => Object.assign(p.store, {checking: false, checkedAt: Math.floor(Date.now() / 1000)}));
+      }
+      return send(res, F.modules(p));
+    }
     // Custom OCI containers: CRUD + docker run / compose import (mirrors CustomAppsCore + Dashboard.customModulesRoute).
     if (s[0] === 'modules' && s[1] === 'custom') {
       const customList = () => p.apps.filter(a => a.def.custom);
       const slugify = v => String(v || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
-      const reserved = new Set(['ssh', 'web', 'tunnel', 'tailscale', 'camera', 'ai', 'wol', 'ir', 'battery', 'solver', 'repeater', 'network', 'custom', 'check-updates', 'update-all', 'minecraft', ...p.apps.filter(a => !a.def.custom).map(a => a.def.id)]);
+      const reserved = new Set(['ssh', 'web', 'tunnel', 'tailscale', 'camera', 'ai', 'wol', 'ir', 'battery', 'solver', 'repeater', 'network', 'custom', 'store', 'check-updates', 'update-all', 'minecraft', ...p.apps.filter(a => !a.def.custom).map(a => a.def.id)]);
       const splitArgs = raw => Array.isArray(raw) ? raw.map(String).filter(Boolean) : String(raw || '').trim().split(/\s+/).filter(Boolean);
       const normalize = (body, existingId = null) => {
         const name = String(body.name || '').trim();

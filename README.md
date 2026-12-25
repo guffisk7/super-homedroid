@@ -9,11 +9,12 @@ Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its ow
 It is unofficial and not affiliated with Homedroid.
 
 > **Status: early.** There is no release to download yet. So far this is Homedroid 2.1.0 with a new
-> identity; the changes under [Plan](#plan) are still to come.
+> identity and an app store; the rest of the [plan](#plan) is still to come.
 
 ## What it does
 
-- Runs 27 self-hosted apps from a catalog, plus your own container images, on Alpine Linux inside the app.
+- Runs 27 built-in self-hosted apps, more from its [app store](#from-the-app-store), and your own container
+  images, on Alpine Linux inside the app.
 - Restarts what crashes, starts on boot, and keeps running with the screen off.
 - Gives you a web dashboard for apps, files, terminal, backups, domains, logs and Git deployments.
 - Reaches you anywhere through Tailscale or a Cloudflare Tunnel.
@@ -24,7 +25,7 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 
 ## Plan
 
-1. An app store that loads signed modules without an app update.
+1. ~~An app store that loads signed modules without an app update.~~ Done.
 2. A new dashboard.
 3. More integrations.
 4. HTTPS and two-factor login.
@@ -81,6 +82,23 @@ Memory is typical idle use. CPU is what to expect while the module is busy.
 | YTPTube | 135–400 MB | medium |
 | opencode | 340–600 MB | medium |
 | BrightBean Studio | 220–450 MB | medium |
+
+### From the app store
+
+These come with the app too. If you turn on "Look for new apps online" on the Modules page, the phone also
+gets new ones between updates, from a list signed by this project. [How the store works, and how to add an
+app](store/README.md).
+
+| Store app | Memory | CPU |
+| --- | --- | --- |
+| FreshRSS | 40–100 MB | low |
+| Gitea | 120–250 MB | low |
+| Homebox | 50–120 MB | low |
+| IT Tools | 10–30 MB | low |
+| linkding | 120–200 MB | low |
+| Memos | 40–100 MB | low |
+| ntfy | 30–60 MB | low |
+| Uptime Kuma | 120–200 MB | low |
 
 ## Good to know
 

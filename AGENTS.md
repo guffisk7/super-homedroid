@@ -69,6 +69,14 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
    - Ids of user containers start with `custom-`; no catalog id may. They run with Super Homedroid's own
      access (proot is not a security boundary), and the UI must keep saying so.
 
+### Store apps (`store/modules/*.json`)
+
+New apps that are only pinned container images belong in the app store, not in `apps.json`: see
+[`store/README.md`](store/README.md). After any change there run `node tools/store.mjs build` and commit
+`app/src/main/assets/store.json` with it. The rules exist twice on purpose, in `tools/store.mjs` and in
+`StoreCore.kt`: change both, with tests on both sides. Changing what the signed list looks like needs a new
+`FORMAT`, because phones already in use read the old one.
+
 ### When an app cannot be standardized under existing drivers
 
 1. **Never** add per-app `if (app.id == ...)` branches in `AppUpdates.kt`, `Dashboard.kt`, or `ServerService.kt`.

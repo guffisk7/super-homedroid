@@ -256,7 +256,7 @@ class AppsActivity : MobileActivity() {
             design.lp(top = Space.SM))
         if (app.custom) box.addView(design.text(getString(R.string.apps_custom_not_isolated), TypeStyle.BodySmall, p.onSurfaceVariant),
             design.lp(top = Space.XS))
-        ModuleResources.of(this, app.id)?.let { resources ->
+        (app.store?.resources ?: ModuleResources.of(this, app.id))?.let { resources ->
             box.addView(design.text(resources.summary, TypeStyle.BodySmall, p.onSurfaceVariant).apply {
                 maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
                 tooltipText = resources.summary
@@ -717,7 +717,7 @@ class AppsActivity : MobileActivity() {
                 }, design.lp(bottom = Space.MD))
             }
         }
-        ModuleResources.of(this, app.id)?.let { resources ->
+        (app.store?.resources ?: ModuleResources.of(this, app.id))?.let { resources ->
             s.body.addView(design.text(resources.summary, TypeStyle.BodyMedium, p.onSurfaceVariant), design.lp(bottom = Space.XS))
             val note = when (app.id) {
                 "navidrome" -> getString(R.string.module_navidrome_resources)

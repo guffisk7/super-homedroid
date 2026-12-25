@@ -42,7 +42,7 @@ class GateSpec(
     val rewriteHost: Boolean = false,
 )
 
-/** How an app's updates are detected: "apk", "oci", "stamp", "pypi", or "manual". */
+/** How an app's updates are detected: "apk", "oci", "stamp", "pypi", "store" (see [StoreCore.update]) or "manual". */
 class UpdateSpec(
     val kind: String,
     val packages: List<String> = emptyList(),
@@ -99,31 +99,33 @@ class AppDef(
     val custom: Boolean = false,
     /** Homedroid's login in front of the app's web page; null when the app is reached directly. */
     val gate: GateSpec? = null,
+    /** Set for apps from the store list instead of assets/apps.json. */
+    val store: StoreInfo? = null,
 ) {
     /** Supervisor names of this app's processes. */
     val serviceNames get() = if (services.isEmpty()) listOf(id) else services.map { "$id-${it.name}" }
 
     /** Settings key and folder name for this app's data location. */
     val storageKey get() = storageShared ?: id
-    /** A custom container's name is free text, so its library folder is named by id instead. */
-    val storageFolder get() = storageShared ?: if (custom) id else name
+    /** A custom container's name is free text and a store app's can change, so their library folders are named by id instead. */
+    val storageFolder get() = storageShared ?: if (custom || store != null) id else name
 }
 
-/** The app directory: built-in catalog apps plus user-defined custom OCI containers. */
+/** The app directory: built-in catalog apps, apps from the store list and user-defined custom OCI containers. */
 class Apps(ctx: Context, private val paths: Paths) {
     private val appCtx: Context = ctx.applicationContext
     val builtInCatalog: List<AppDef> = appCtx.assets.open("apps.json").bufferedReader().use { parse(it.readText()) }
     private val customApps = CustomApps(appCtx)
 
-    /** Built-in catalog merged with current user-defined containers (re-read when custom-apps.json changes). */
-    val catalog: List<AppDef>
-        get() {
-            val custom = customApps.all()
-            return if (custom.isEmpty()) builtInCatalog else builtInCatalog + custom.map(CustomAppsCore::toAppDef)
-        }
-
     /** IDs reserved by built-in catalog apps and built-in non-catalog modules. */
-    val reservedIds: Set<String> get() = CustomAppsCore.RESERVED_IDS + builtInCatalog.map { it.id }
+    val reservedIds: Set<String> = CustomAppsCore.RESERVED_IDS + builtInCatalog.map { it.id }
+
+    /** Built-in catalog, store apps and current user-defined containers (both re-read when their files change). */
+    val catalog: List<AppDef>
+        get() = builtInCatalog + Store.apps(appCtx, reservedIds) + customApps.all().map(CustomAppsCore::toAppDef)
+
+    /** What installing or updating [app] installs: for a store app, the definition the store has now. */
+    fun offered(app: AppDef): AppDef = if (app.store == null) app else Store.offered(appCtx, reservedIds, app.id) ?: app
 
     private val dir = File(paths.root, "apps").also { it.mkdirs() }
 
@@ -181,11 +183,14 @@ class Apps(ctx: Context, private val paths: Paths) {
 
     fun markInstalled(app: AppDef, on: Boolean) {
         val marker = File(dir, app.id)
+        if (on && app.store != null) Store.remember(appCtx, reservedIds, app)
         if (on) marker.writeText("") else marker.delete()
+        if (!on && app.store != null) Store.forget(appCtx, app)
     }
 
     companion object {
-        fun parse(json: String): List<AppDef> {
+        /** [store] gives a store app's extra details; built-in apps have none. */
+        fun parse(json: String, store: (JSONObject) -> StoreInfo? = { null }): List<AppDef> {
             val arr = JSONArray(json)
             return (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
@@ -226,6 +231,7 @@ class Apps(ctx: Context, private val paths: Paths) {
                         require(auth in GateAuthCore.KINDS && file.startsWith("/") && ".." !in file.split('/')) { "${o.getString("id")}: unknown gate.auth or gate.authFile" }
                         GateSpec(internal, auth, file, g.optBoolean("rewriteHost", false))
                     },
+                    store = store(o),
                 )
             }
         }

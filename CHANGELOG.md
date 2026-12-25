@@ -13,4 +13,7 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
   `Super Homedroid backups`), tailnet host name, Wi-Fi network, cluster discovery, the desktop
   companion and its virtual camera.
 - Credits to Homedroid in the phone's Settings and the dashboard's Settings.
+- App store: apps that are described by data alone (`store/modules/`) and can reach phones without an app
+  update. The first eight: FreshRSS, Gitea, Homebox, IT Tools, linkding, Memos, ntfy and Uptime Kuma.
+  Looking for new apps online is off until you turn it on, and only a list signed by this project counts.
 - `tools/rebrand.py` and `docs/UPSTREAM.md` for taking in new Homedroid releases.

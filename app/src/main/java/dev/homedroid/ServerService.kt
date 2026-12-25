@@ -511,6 +511,7 @@ class ServerService : Service() {
             .onFailure { Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
         runCatching { autoUpdateModules() }
             .onFailure { autoModulesChecking = false; Jobs.line("Module auto-update: ${it.message ?: it.javaClass.simpleName}") }
+        runCatching { Store.tick(this) }.onFailure { Jobs.line("App store: ${it.message ?: it.javaClass.simpleName}") }
     }
 
     /**
@@ -526,9 +527,10 @@ class ServerService : Service() {
         if (!running || Jobs.running) return
         if (!autoModulesChecking) {
             AppUpdates.maybeCheckAsync(this, force = true)
+            Store.checkAsync(this)
             autoModulesChecking = true
         }
-        if (AppUpdates.checking) return
+        if (AppUpdates.checking || Store.checking) return
         autoModulesChecking = false
         cfg.modulesAutoLastDay = day.toString()
         val paths = Paths(this)
@@ -807,7 +809,9 @@ class ServerService : Service() {
     }
 
     /** Pulls [app]'s images and runs its install script; returns an error, or null. */
-    private fun installApp(app: AppDef, apps: Apps, alpine: Alpine, paths: Paths): String? {
+    private fun installApp(current: AppDef, apps: Apps, alpine: Alpine, paths: Paths): String? {
+        // An installed store app keeps the definition it was installed with until here.
+        val app = apps.offered(current)
         // A user's tag can move, and an image left by a failed install may predate a digest pin.
         val checkRemoteDigest = app.update.kind == "oci-remote"
         val arch = Oci.archFor(paths.libDir)
@@ -839,7 +843,10 @@ class ServerService : Service() {
             if (app.custom) checkCustomImage(app, dir)?.let { return it }
         }
         val rc = alpine.run(app.install, Jobs::line, progress = true)
-        if (rc == 0) apps.markInstalled(app, true)
+        if (rc == 0) {
+            apps.markInstalled(app, true)
+            for (key in current.images.keys - app.images.keys) alpine.removeGuestHost(apps.imageDir(current, key))
+        }
         return if (rc == 0) null else "install script exited with $rc"
     }
 

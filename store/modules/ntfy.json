@@ -1,0 +1,69 @@
+{
+  "id": "ntfy",
+  "name": "ntfy",
+  "version": "2.39.0",
+  "icon": "speaker",
+  "website": "https://ntfy.sh",
+  "description": "Send notifications to your phone and computer from scripts, with one web request. Only accounts can read or send: sign in as admin with the password under Connection details, also in the ntfy app.",
+  "port": 2586,
+  "size": "≈ 100 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/binwiederhier/ntfy:v2.39.0@sha256:0d9454429e6ae94723076da75068319e9ad6a9a0d1a4cf73004ba9f21a48e16d"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-ec",
+        "umask 077\n# The user tool only opens a database that exists; an empty file is an empty SQLite database.\n[ -e \"$NTFY_AUTH_FILE\" ] || : > \"$NTFY_AUTH_FILE\"\nntfy user add --role=admin --ignore-exists admin\nunset NTFY_PASSWORD\nexec ntfy serve"
+      ],
+      "env": {
+        "NTFY_LISTEN_HTTP": ":2586",
+        "NTFY_CACHE_FILE": "/var/lib/ntfy/cache.db",
+        "NTFY_AUTH_FILE": "/var/lib/ntfy/user.db",
+        "NTFY_AUTH_DEFAULT_ACCESS": "deny-all",
+        "NTFY_ENABLE_LOGIN": "true",
+        "NTFY_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/ntfy",
+          "/var/lib/ntfy"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "30–60 MB",
+    "cpu": "low",
+    "note": "Messages are kept for 12 hours for devices that were offline."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Envie notificações para o telefone e o computador a partir de scripts, com uma única requisição web. Só contas podem ler ou enviar: entre como admin com a senha em Dados de conexão, também no app ntfy.",
+      "note": "As mensagens ficam guardadas por 12 horas para dispositivos que estavam offline."
+    },
+    "ar": {
+      "description": "أرسل إشعارات إلى هاتفك وحاسوبك من السكربتات بطلب ويب واحد. القراءة والإرسال للحسابات فقط: سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، وفي تطبيق ntfy أيضًا.",
+      "note": "تُحفظ الرسائل 12 ساعة للأجهزة التي كانت غير متصلة."
+    },
+    "ru": {
+      "description": "Отправляйте уведомления на телефон и компьютер из скриптов одним веб-запросом. Читать и отправлять могут только учётные записи: войдите как admin с паролем из «Данных подключения», в том числе в приложении ntfy.",
+      "note": "Сообщения хранятся 12 часов для устройств, которые были не в сети."
+    },
+    "de": {
+      "description": "Sende Benachrichtigungen aus Skripten mit einer einzigen Webanfrage an Handy und Computer. Nur Konten können lesen oder senden: Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an, auch in der ntfy-App.",
+      "note": "Nachrichten werden 12 Stunden für Geräte aufbewahrt, die offline waren."
+    }
+  }
+}

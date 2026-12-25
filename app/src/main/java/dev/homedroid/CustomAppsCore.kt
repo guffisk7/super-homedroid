@@ -24,10 +24,10 @@ object CustomAppsCore {
     /** Built-in non-catalog module IDs and route segments that a custom app ID must never collide with. */
     val RESERVED_IDS = setOf(
         "ssh", "web", "tunnel", "tailscale", "camera", "ai", "wol", "ir", "battery", "solver",
-        "repeater", "network", "custom", "check-updates", "update-all", "minecraft",
+        "repeater", "network", "custom", "store", "check-updates", "update-all", "minecraft",
     )
 
-    private val RESERVED_PORTS = setOf(8080, 8800, 8801)
+    val RESERVED_PORTS = setOf(8080, 8800, 8801)
     private val ID_RE = Regex("^[a-z0-9][a-z0-9-]{1,39}$")
     private val VOL_NAME_RE = Regex("^[a-z0-9][a-z0-9_-]{0,31}$")
     private val ENV_KEY_RE = Regex("^[A-Za-z_][A-Za-z0-9_]{0,127}$")

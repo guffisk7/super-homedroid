@@ -1,0 +1,52 @@
+{
+  "id": "it-tools",
+  "name": "IT Tools",
+  "version": "2024.10.22",
+  "icon": "sliders",
+  "website": "https://it-tools.tech",
+  "description": "Handy tools for developers in one page: converters, generators, formatters and calculators. Everything runs in your browser and needs no account.",
+  "port": 8087,
+  "size": "≈ 60 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/corentinth/it-tools:2024.10.22-7ca5933@sha256:8b8128748339583ca951af03dfe02a9a4d7363f61a216226fc28030731a5a61f"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-ec",
+        "cat > /etc/nginx/conf.d/default.conf <<'EOF'\nserver {\n  listen 8087;\n  root /usr/share/nginx/html;\n  location / { try_files $uri $uri/ /index.html; }\n}\nEOF\nexec nginx -g 'daemon off;'"
+      ],
+      "binds": []
+    }
+  ],
+  "resources": {
+    "ram": "10–30 MB",
+    "cpu": "low",
+    "note": "The phone only serves the page."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Ferramentas úteis para desenvolvedores em uma só página: conversores, geradores, formatadores e calculadoras. Tudo roda no navegador e não precisa de conta.",
+      "note": "O telefone apenas entrega a página."
+    },
+    "ar": {
+      "description": "أدوات مفيدة للمطورين في صفحة واحدة: محوّلات ومولّدات ومنسّقات وحاسبات. يعمل كل شيء في متصفحك ولا يحتاج إلى حساب.",
+      "note": "يقتصر دور الهاتف على تقديم الصفحة."
+    },
+    "ru": {
+      "description": "Полезные инструменты для разработчиков на одной странице: конвертеры, генераторы, форматирование и калькуляторы. Всё работает в браузере, учётная запись не нужна.",
+      "note": "Телефон только отдаёт страницу."
+    },
+    "de": {
+      "description": "Praktische Werkzeuge für Entwickler auf einer Seite: Umrechner, Generatoren, Formatierer und Rechner. Alles läuft im Browser und braucht kein Konto.",
+      "note": "Das Handy liefert nur die Seite aus."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "memos",
+  "name": "Memos",
+  "version": "26.11.3",
+  "icon": "edit",
+  "website": "https://usememos.com",
+  "description": "Quick notes in Markdown, kept on your phone. The first account you create becomes the administrator, so open it once on a network you trust.",
+  "port": 5230,
+  "size": "≈ 100 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/usr/local/memos/memos"
+      ],
+      "env": {
+        "MEMOS_MODE": "prod",
+        "MEMOS_ADDR": "0.0.0.0",
+        "MEMOS_PORT": "5230",
+        "MEMOS_DATA": "/var/opt/memos",
+        "MEMOS_DRIVER": "sqlite"
+      },
+      "binds": [
+        [
+          "@data/memos",
+          "/var/opt/memos"
+        ]
+      ]
+    }
+  ],
+  "setupNotice": true,
+  "resources": {
+    "ram": "40–100 MB",
+    "cpu": "low",
+    "note": "Notes are stored in one SQLite database."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Notas rápidas em Markdown, guardadas no seu telefone. A primeira conta criada vira a administradora, então abra-o uma vez em uma rede de confiança.",
+      "note": "As notas ficam em um único banco SQLite."
+    },
+    "ar": {
+      "description": "ملاحظات سريعة بصيغة Markdown محفوظة على هاتفك. أول حساب تنشئه يصبح المسؤول، لذا افتحه أول مرة على شبكة تثق بها.",
+      "note": "تُحفظ الملاحظات في قاعدة بيانات SQLite واحدة."
+    },
+    "ru": {
+      "description": "Быстрые заметки в Markdown, которые хранятся на вашем телефоне. Первая созданная учётная запись становится администратором, поэтому откройте приложение впервые в доверенной сети.",
+      "note": "Заметки хранятся в одной базе SQLite."
+    },
+    "de": {
+      "description": "Schnelle Notizen in Markdown, gespeichert auf deinem Handy. Das erste Konto wird Administrator, öffne die App also zuerst in einem vertrauenswürdigen Netzwerk.",
+      "note": "Die Notizen liegen in einer einzigen SQLite-Datenbank."
+    }
+  }
+}

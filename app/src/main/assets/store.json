@@ -1,0 +1,517 @@
+{
+ "format": 1,
+ "serial": 1,
+ "modules": [
+  {
+   "id": "freshrss",
+   "name": "FreshRSS",
+   "version": "1.31.1",
+   "icon": "docs",
+   "website": "https://freshrss.org",
+   "description": "Read news and blogs from their feeds in one place, in the browser or a phone app that supports the Google Reader API. Sign in as admin with the password under Connection details.",
+   "port": 8086,
+   "size": "≈ 100 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/freshrss/freshrss:1.31.1-alpine@sha256:9226e89686219663712bdb40d1b1ed8045a439eec08ddebfaf69bd2c13f07b55"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "LISTEN": "0.0.0.0:8086",
+      "CRON_MIN": "7,37",
+      "FRESHRSS_ENV": "production",
+      "FRESHRSS_INSTALL": "--api-enabled --db-type sqlite --default-user admin --language en",
+      "FRESHRSS_USER": "--user admin --password {{secret}} --api-password {{secret}} --language en"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/var/www/FreshRSS/data"
+      ],
+      [
+       "@data/extensions",
+       "/var/www/FreshRSS/extensions"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "40–100 MB",
+    "cpu": "low",
+    "note": "Fetches feeds twice an hour."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Leia notícias e blogs pelos feeds em um só lugar, no navegador ou em um app compatível com a API do Google Reader. Entre como admin com a senha em Dados de conexão.",
+     "note": "Busca os feeds duas vezes por hora."
+    },
+    "ar": {
+     "description": "اقرأ الأخبار والمدونات من خلاصاتها في مكان واحد، في المتصفح أو في تطبيق يدعم واجهة Google Reader. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال.",
+     "note": "يجلب الخلاصات مرتين في الساعة."
+    },
+    "ru": {
+     "description": "Читайте новости и блоги из лент в одном месте: в браузере или в приложении с поддержкой Google Reader API. Войдите как admin с паролем из «Данных подключения».",
+     "note": "Загружает ленты два раза в час."
+    },
+    "de": {
+     "description": "Lies Nachrichten und Blogs aus ihren Feeds an einem Ort, im Browser oder in einer App mit Google-Reader-API. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an.",
+     "note": "Ruft die Feeds zweimal pro Stunde ab."
+    }
+   },
+   "rev": "bf221e1e4a4bb733"
+  },
+  {
+   "id": "gitea",
+   "name": "Gitea",
+   "version": "28.5.0",
+   "icon": "git",
+   "website": "https://about.gitea.com",
+   "description": "Your own Git server with a web interface: repositories, issues, pull requests and packages. Sign in as owner with the password under Connection details. Git over SSH is on port 3122.",
+   "port": 3180,
+   "size": "≈ 180 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-ec",
+      "mkdir -p /var/lib/gitea/custom/conf\numask 077\nini=/var/lib/gitea/custom/conf/app.ini\nsecret() { [ -s \"/var/lib/gitea/.$1\" ] || gitea generate secret \"$1\" > \"/var/lib/gitea/.$1\"; cat \"/var/lib/gitea/.$1\"; }\n# Written once: changes made to it later are kept.\nif [ ! -s \"$ini\" ]; then\n  key=$(secret SECRET_KEY); token=$(secret INTERNAL_TOKEN); jwt=$(secret JWT_SECRET)\n  cat > \"$ini.new\" <<EOF\nAPP_NAME = Gitea\nRUN_USER = root\nRUN_MODE = prod\nWORK_PATH = /var/lib/gitea\nI_AM_BEING_UNSAFE_RUNNING_AS_ROOT = true\n[server]\nHTTP_PORT = 3180\nSTART_SSH_SERVER = true\nSSH_PORT = 3122\nSSH_LISTEN_PORT = 3122\nBUILTIN_SSH_SERVER_USER = git\n[database]\nDB_TYPE = sqlite3\nPATH = /var/lib/gitea/data/gitea.db\n[repository]\nROOT = /var/lib/gitea/git/repositories\n[security]\nINSTALL_LOCK = true\nSECRET_KEY = $key\nINTERNAL_TOKEN = $token\n[oauth2]\nJWT_SECRET = $jwt\n[service]\nDISABLE_REGISTRATION = true\n[packages]\nENABLED = true\n[actions]\nENABLED = false\n[cron.update_checker]\nENABLED = false\nEOF\n  mv \"$ini.new\" \"$ini\"\nfi\nif [ ! -f /var/lib/gitea/.owner-created ]; then\n  gitea --config \"$ini\" migrate\n  gitea --config \"$ini\" admin user create --admin --username owner --password \"$OWNER_PASSWORD\" --email owner@homedroid.local --must-change-password=false\n  touch /var/lib/gitea/.owner-created\nfi\nunset OWNER_PASSWORD\nexec gitea --config \"$ini\" web"
+     ],
+     "env": {
+      "GITEA_WORK_DIR": "/var/lib/gitea",
+      "GITEA_CUSTOM": "/var/lib/gitea/custom",
+      "HOME": "/var/lib/gitea/git",
+      "OWNER_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/gitea",
+       "/var/lib/gitea"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "owner",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "120–250 MB",
+    "cpu": "low",
+    "note": "Large pushes and indexing use more for a while."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Seu próprio servidor Git com interface web: repositórios, issues, pull requests e pacotes. Entre como owner com a senha em Dados de conexão. O Git por SSH fica na porta 3122.",
+     "note": "Envios grandes e a indexação usam mais por um tempo."
+    },
+    "ar": {
+     "description": "خادم Git خاص بك مع واجهة ويب: مستودعات ومشكلات وطلبات دمج وحزم. سجّل الدخول باسم owner بكلمة المرور في بيانات الاتصال. يعمل Git عبر SSH على المنفذ 3122.",
+     "note": "تستهلك عمليات الدفع الكبيرة والفهرسة موارد أكثر لبعض الوقت."
+    },
+    "ru": {
+     "description": "Собственный Git-сервер с веб-интерфейсом: репозитории, задачи, запросы на слияние и пакеты. Войдите как owner с паролем из «Данных подключения». Git по SSH работает на порту 3122.",
+     "note": "Большие отправки и индексация временно нагружают сильнее."
+    },
+    "de": {
+     "description": "Dein eigener Git-Server mit Weboberfläche: Repositorys, Issues, Pull Requests und Pakete. Melde dich als owner mit dem Passwort unter „Verbindungsdaten“ an. Git über SSH läuft auf Port 3122.",
+     "note": "Große Pushes und die Indizierung brauchen zeitweise mehr."
+    }
+   },
+   "rev": "1400416f5a079d61"
+  },
+  {
+   "id": "homebox",
+   "name": "Homebox",
+   "version": "0.27.1",
+   "icon": "archive",
+   "website": "https://homebox.software",
+   "description": "Keep track of what you own: where it is, receipts, warranties and photos, with printable labels. Anyone who can open it can register an account, so keep it on a network you trust.",
+   "port": 7745,
+   "size": "≈ 160 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "ghcr.io/sysadminsmedia/homebox:0.27.1@sha256:9d0b64776c694f018c0ca06faf52105a33ca376024f46bb58e6ab0e2b728bb61"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "HBOX_MODE": "production",
+      "HBOX_WEB_HOST": "0.0.0.0",
+      "HBOX_WEB_PORT": "7745",
+      "HBOX_OPTIONS_ALLOW_ANALYTICS": "false",
+      "HBOX_OPTIONS_GITHUB_RELEASE_CHECK": "false",
+      "HBOX_AUTH_API_KEY_PEPPER": "{{secret}}{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/homebox",
+       "/data"
+      ]
+     ]
+    }
+   ],
+   "setupNotice": true,
+   "resources": {
+    "ram": "50–120 MB",
+    "cpu": "low",
+    "note": "Photos and receipts are stored with the app's data."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Controle o que você tem: onde está, notas fiscais, garantias e fotos, com etiquetas para imprimir. Quem conseguir abri-lo pode criar uma conta, então mantenha-o em uma rede de confiança.",
+     "note": "Fotos e notas fiscais ficam junto dos dados do app."
+    },
+    "ar": {
+     "description": "تابع ما تملكه: مكانه وفواتيره وضماناته وصوره، مع ملصقات قابلة للطباعة. يستطيع كل من يفتحه إنشاء حساب، لذا أبقه على شبكة تثق بها.",
+     "note": "تُحفظ الصور والفواتير مع بيانات التطبيق."
+    },
+    "ru": {
+     "description": "Учитывайте свои вещи: где они лежат, чеки, гарантии и фотографии, а также печатайте этикетки. Любой, кто может открыть приложение, может создать учётную запись, поэтому держите его в доверенной сети.",
+     "note": "Фотографии и чеки хранятся вместе с данными приложения."
+    },
+    "de": {
+     "description": "Behalte den Überblick über deinen Besitz: Ort, Belege, Garantien und Fotos, dazu druckbare Etiketten. Wer die App öffnen kann, kann ein Konto anlegen, lass sie also in einem vertrauenswürdigen Netzwerk.",
+     "note": "Fotos und Belege liegen bei den Daten der App."
+    }
+   },
+   "rev": "3fe94f4dc7dd983d"
+  },
+  {
+   "id": "it-tools",
+   "name": "IT Tools",
+   "version": "2024.10.22",
+   "icon": "sliders",
+   "website": "https://it-tools.tech",
+   "description": "Handy tools for developers in one page: converters, generators, formatters and calculators. Everything runs in your browser and needs no account.",
+   "port": 8087,
+   "size": "≈ 60 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/corentinth/it-tools:2024.10.22-7ca5933@sha256:8b8128748339583ca951af03dfe02a9a4d7363f61a216226fc28030731a5a61f"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-ec",
+      "cat > /etc/nginx/conf.d/default.conf <<'EOF'\nserver {\n  listen 8087;\n  root /usr/share/nginx/html;\n  location / { try_files $uri $uri/ /index.html; }\n}\nEOF\nexec nginx -g 'daemon off;'"
+     ],
+     "binds": []
+    }
+   ],
+   "resources": {
+    "ram": "10–30 MB",
+    "cpu": "low",
+    "note": "The phone only serves the page."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Ferramentas úteis para desenvolvedores em uma só página: conversores, geradores, formatadores e calculadoras. Tudo roda no navegador e não precisa de conta.",
+     "note": "O telefone apenas entrega a página."
+    },
+    "ar": {
+     "description": "أدوات مفيدة للمطورين في صفحة واحدة: محوّلات ومولّدات ومنسّقات وحاسبات. يعمل كل شيء في متصفحك ولا يحتاج إلى حساب.",
+     "note": "يقتصر دور الهاتف على تقديم الصفحة."
+    },
+    "ru": {
+     "description": "Полезные инструменты для разработчиков на одной странице: конвертеры, генераторы, форматирование и калькуляторы. Всё работает в браузере, учётная запись не нужна.",
+     "note": "Телефон только отдаёт страницу."
+    },
+    "de": {
+     "description": "Praktische Werkzeuge für Entwickler auf einer Seite: Umrechner, Generatoren, Formatierer und Rechner. Alles läuft im Browser und braucht kein Konto.",
+     "note": "Das Handy liefert nur die Seite aus."
+    }
+   },
+   "rev": "b237c6cc1e7d6e91"
+  },
+  {
+   "id": "linkding",
+   "name": "linkding",
+   "version": "1.47.0",
+   "icon": "pin",
+   "website": "https://linkding.link",
+   "description": "A fast bookmark manager with tags, search and browser extensions. Sign in as admin with the password under Connection details.",
+   "port": 9090,
+   "size": "≈ 190 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/sissbruecker/linkding:1.47.0-alpine@sha256:04e67acd04f1f1b3edd1bdd36fcf0dd5efaf8cdd99444e14be92c608575fa87a"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "LD_SERVER_PORT": "9090",
+      "LD_SUPERUSER_NAME": "admin",
+      "LD_SUPERUSER_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/linkding",
+       "/etc/linkding/data"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "120–200 MB",
+    "cpu": "low",
+    "note": "Bookmarks are stored in one SQLite database."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Um gerenciador de favoritos rápido, com etiquetas, busca e extensões para o navegador. Entre como admin com a senha em Dados de conexão.",
+     "note": "Os favoritos ficam em um único banco SQLite."
+    },
+    "ar": {
+     "description": "مدير إشارات مرجعية سريع مع وسوم وبحث وإضافات للمتصفح. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال.",
+     "note": "تُحفظ الإشارات المرجعية في قاعدة بيانات SQLite واحدة."
+    },
+    "ru": {
+     "description": "Быстрый менеджер закладок с метками, поиском и расширениями для браузера. Войдите как admin с паролем из «Данных подключения».",
+     "note": "Закладки хранятся в одной базе SQLite."
+    },
+    "de": {
+     "description": "Eine schnelle Lesezeichenverwaltung mit Tags, Suche und Browser-Erweiterungen. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an.",
+     "note": "Die Lesezeichen liegen in einer einzigen SQLite-Datenbank."
+    }
+   },
+   "rev": "13e0239c6a26bcf3"
+  },
+  {
+   "id": "memos",
+   "name": "Memos",
+   "version": "26.11.3",
+   "icon": "edit",
+   "website": "https://usememos.com",
+   "description": "Quick notes in Markdown, kept on your phone. The first account you create becomes the administrator, so open it once on a network you trust.",
+   "port": 5230,
+   "size": "≈ 100 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/neosmemo/memos:26.11.3@sha256:544d36b5f2a0747addb16e320bd601fddf626e29d71ddcbd371c3443c2636274"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/usr/local/memos/memos"
+     ],
+     "env": {
+      "MEMOS_MODE": "prod",
+      "MEMOS_ADDR": "0.0.0.0",
+      "MEMOS_PORT": "5230",
+      "MEMOS_DATA": "/var/opt/memos",
+      "MEMOS_DRIVER": "sqlite"
+     },
+     "binds": [
+      [
+       "@data/memos",
+       "/var/opt/memos"
+      ]
+     ]
+    }
+   ],
+   "setupNotice": true,
+   "resources": {
+    "ram": "40–100 MB",
+    "cpu": "low",
+    "note": "Notes are stored in one SQLite database."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Notas rápidas em Markdown, guardadas no seu telefone. A primeira conta criada vira a administradora, então abra-o uma vez em uma rede de confiança.",
+     "note": "As notas ficam em um único banco SQLite."
+    },
+    "ar": {
+     "description": "ملاحظات سريعة بصيغة Markdown محفوظة على هاتفك. أول حساب تنشئه يصبح المسؤول، لذا افتحه أول مرة على شبكة تثق بها.",
+     "note": "تُحفظ الملاحظات في قاعدة بيانات SQLite واحدة."
+    },
+    "ru": {
+     "description": "Быстрые заметки в Markdown, которые хранятся на вашем телефоне. Первая созданная учётная запись становится администратором, поэтому откройте приложение впервые в доверенной сети.",
+     "note": "Заметки хранятся в одной базе SQLite."
+    },
+    "de": {
+     "description": "Schnelle Notizen in Markdown, gespeichert auf deinem Handy. Das erste Konto wird Administrator, öffne die App also zuerst in einem vertrauenswürdigen Netzwerk.",
+     "note": "Die Notizen liegen in einer einzigen SQLite-Datenbank."
+    }
+   },
+   "rev": "659372b513fd30c7"
+  },
+  {
+   "id": "ntfy",
+   "name": "ntfy",
+   "version": "2.39.0",
+   "icon": "speaker",
+   "website": "https://ntfy.sh",
+   "description": "Send notifications to your phone and computer from scripts, with one web request. Only accounts can read or send: sign in as admin with the password under Connection details, also in the ntfy app.",
+   "port": 2586,
+   "size": "≈ 100 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/binwiederhier/ntfy:v2.39.0@sha256:0d9454429e6ae94723076da75068319e9ad6a9a0d1a4cf73004ba9f21a48e16d"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-ec",
+      "umask 077\n# The user tool only opens a database that exists; an empty file is an empty SQLite database.\n[ -e \"$NTFY_AUTH_FILE\" ] || : > \"$NTFY_AUTH_FILE\"\nntfy user add --role=admin --ignore-exists admin\nunset NTFY_PASSWORD\nexec ntfy serve"
+     ],
+     "env": {
+      "NTFY_LISTEN_HTTP": ":2586",
+      "NTFY_CACHE_FILE": "/var/lib/ntfy/cache.db",
+      "NTFY_AUTH_FILE": "/var/lib/ntfy/user.db",
+      "NTFY_AUTH_DEFAULT_ACCESS": "deny-all",
+      "NTFY_ENABLE_LOGIN": "true",
+      "NTFY_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/ntfy",
+       "/var/lib/ntfy"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "30–60 MB",
+    "cpu": "low",
+    "note": "Messages are kept for 12 hours for devices that were offline."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Envie notificações para o telefone e o computador a partir de scripts, com uma única requisição web. Só contas podem ler ou enviar: entre como admin com a senha em Dados de conexão, também no app ntfy.",
+     "note": "As mensagens ficam guardadas por 12 horas para dispositivos que estavam offline."
+    },
+    "ar": {
+     "description": "أرسل إشعارات إلى هاتفك وحاسوبك من السكربتات بطلب ويب واحد. القراءة والإرسال للحسابات فقط: سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، وفي تطبيق ntfy أيضًا.",
+     "note": "تُحفظ الرسائل 12 ساعة للأجهزة التي كانت غير متصلة."
+    },
+    "ru": {
+     "description": "Отправляйте уведомления на телефон и компьютер из скриптов одним веб-запросом. Читать и отправлять могут только учётные записи: войдите как admin с паролем из «Данных подключения», в том числе в приложении ntfy.",
+     "note": "Сообщения хранятся 12 часов для устройств, которые были не в сети."
+    },
+    "de": {
+     "description": "Sende Benachrichtigungen aus Skripten mit einer einzigen Webanfrage an Handy und Computer. Nur Konten können lesen oder senden: Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an, auch in der ntfy-App.",
+     "note": "Nachrichten werden 12 Stunden für Geräte aufbewahrt, die offline waren."
+    }
+   },
+   "rev": "3bf6c72fe0d375ea"
+  },
+  {
+   "id": "uptime-kuma",
+   "name": "Uptime Kuma",
+   "version": "2.5.13",
+   "icon": "pulse",
+   "website": "https://uptimekuma.org",
+   "description": "Watches your websites and services and tells you when one goes down. The first visit creates your administrator account. Ping monitors may not work on every phone; HTTP and TCP ones do not need them.",
+   "port": 3001,
+   "size": "≈ 650 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-ec",
+      "cd /app\nexec node server/server.js"
+     ],
+     "env": {
+      "UPTIME_KUMA_HOST": "0.0.0.0",
+      "UPTIME_KUMA_PORT": "3001",
+      "UPTIME_KUMA_DB_TYPE": "sqlite"
+     },
+     "binds": [
+      [
+       "@data/uptime-kuma",
+       "/app/data"
+      ]
+     ]
+    }
+   ],
+   "setupNotice": true,
+   "resources": {
+    "ram": "120–200 MB",
+    "cpu": "low",
+    "note": "Grows with the number of monitors and how often they check."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Vigia seus sites e serviços e avisa quando algum cai. A primeira visita cria sua conta de administrador. Monitores de ping podem não funcionar em todos os telefones; os de HTTP e TCP não dependem deles.",
+     "note": "Cresce com o número de monitores e a frequência das verificações."
+    },
+    "ar": {
+     "description": "يراقب مواقعك وخدماتك ويخبرك عند توقف أحدها. تنشئ الزيارة الأولى حساب المسؤول. قد لا تعمل مراقبة ping على كل الهواتف، أما HTTP وTCP فلا تحتاجان إليها.",
+     "note": "يزداد مع عدد المراقبات وتكرار الفحص."
+    },
+    "ru": {
+     "description": "Следит за вашими сайтами и службами и сообщает, если что-то перестало работать. При первом входе создаётся учётная запись администратора. Проверки ping работают не на каждом телефоне; проверкам HTTP и TCP они не нужны.",
+     "note": "Растёт с числом проверок и их частотой."
+    },
+    "de": {
+     "description": "Überwacht deine Websites und Dienste und meldet, wenn etwas ausfällt. Beim ersten Besuch legst du dein Administratorkonto an. Ping-Prüfungen funktionieren eventuell nicht auf jedem Handy; HTTP- und TCP-Prüfungen brauchen sie nicht.",
+     "note": "Wächst mit der Zahl der Prüfungen und ihrer Häufigkeit."
+    }
+   },
+   "rev": "cf1289b39540c293"
+  }
+ ]
+}

@@ -353,6 +353,7 @@ class Dashboard(private val ctx: Context) {
             r.method == "POST" && seg == listOf("modules", "check-updates") -> checkModuleUpdates()
             r.method == "POST" && seg == listOf("modules", "update-all") -> updateAllModules(r)
             seg.size >= 2 && seg[0] == "modules" && seg[1] == "custom" -> customModulesRoute(r, seg.drop(2))
+            r.method == "POST" && seg == listOf("modules", "store") -> storeRoute(r)
             r.method == "GET" && seg.size == 3 && seg[0] == "modules" && seg[2] == "export" -> exportApp(seg[1], r, peer)
             r.method == "GET" && seg.size == 3 && seg[0] == "modules" && seg[2] == "connection" -> moduleConnection(seg[1])
             r.method == "GET" && seg.size == 3 && seg[0] == "modules" && seg[2] == "notice" -> moduleNotice(seg[1])
@@ -638,6 +639,10 @@ class Dashboard(private val ctx: Context) {
                 .put("setupNotice", SetupNoticeCore.visible(a.setupNotice, installed, apps.dataDir(a)))
                 .put("custom", a.custom)
             if (a.custom) o.put("image", a.images["server"] ?: "")
+            a.store?.let { s ->
+                o.put("store", JSONObject().put("version", s.version).put("website", s.website).put("icon", s.icon).put("translations", s.translations))
+                    .put("resources", s.resources.json())
+            }
             var mcState: MinecraftCore.State? = null
             if (installed) {
                 AppUpdates.statusFor(ctx, apps, alpine, a)?.let { o.put("update", it.toJson()) }
@@ -704,7 +709,8 @@ class Dashboard(private val ctx: Context) {
             resources[m.getString("id")]?.let { m.put("resources", it.json()) }
         }
         return JSONObject().put("core", core).put("apps", catalog).put("job", job())
-            .put("updateChecking", AppUpdates.checking)
+            .put("updateChecking", AppUpdates.checking || Store.checking)
+            .put("store", Store.json(ctx, apps.reservedIds))
             .put("alpineMigration", alpineMigrationJson())
     }
 
@@ -799,6 +805,15 @@ class Dashboard(private val ctx: Context) {
     private fun checkModuleUpdates(): Response {
         if (Jobs.running) return Response.error(409, "another install is running")
         AppUpdates.maybeCheckAsync(ctx, force = true)
+        Store.checkAsync(ctx)
+        return Response.json(modules())
+    }
+
+    /** `{"online": true|false}`: whether to look for newer app lists on the internet; true also looks now. */
+    private fun storeRoute(r: Request): Response {
+        val online = r.json().opt("online") as? Boolean ?: return Response.error(400, "Send online: true or false")
+        cfg.storeOnline = online
+        if (online) Store.checkAsync(ctx) else cfg.storeError = ""
         return Response.json(modules())
     }
 
@@ -1084,7 +1099,7 @@ class Dashboard(private val ctx: Context) {
 
     /** Ports a custom container may not take: Homedroid's own, deployments and installed catalog apps. */
     private fun takenPorts(): Map<Int, String> = buildMap {
-        for (a in apps.builtInCatalog) if (apps.isInstalled(a)) {
+        for (a in apps.catalog) if (!a.custom && apps.isInstalled(a)) {
             if (a.port > 0) put(a.port, a.name)
             // Where the app itself listens behind its login gate.
             a.gate?.let { put(it.internalPort, a.name) }
@@ -1304,6 +1319,8 @@ class Dashboard(private val ctx: Context) {
             val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
             // The other phone may define this id differently, so its data and library can't be matched safely.
             if (app.custom) return Response.error(409, "Custom containers can’t be moved between phones yet")
+            // The other phone's store list may define another version of it.
+            if (app.store != null) return Response.error(409, "Apps from the store can’t be moved between phones yet")
             val arch = Oci.archFor(paths.libDir)
             if (app.arches.isNotEmpty() && arch !in app.arches) return Response.error(409, "${app.name} isn't available for ${cluster.name}'s CPU ($arch)")
         } else {

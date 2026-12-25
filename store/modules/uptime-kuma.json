@@ -1,0 +1,63 @@
+{
+  "id": "uptime-kuma",
+  "name": "Uptime Kuma",
+  "version": "2.5.13",
+  "icon": "pulse",
+  "website": "https://uptimekuma.org",
+  "description": "Watches your websites and services and tells you when one goes down. The first visit creates your administrator account. Ping monitors may not work on every phone; HTTP and TCP ones do not need them.",
+  "port": 3001,
+  "size": "≈ 650 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/louislam/uptime-kuma:2.5.13-slim@sha256:4028be66c425621731407e992343d486f7b74e4e28956de032ce85552285beaa"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-ec",
+        "cd /app\nexec node server/server.js"
+      ],
+      "env": {
+        "UPTIME_KUMA_HOST": "0.0.0.0",
+        "UPTIME_KUMA_PORT": "3001",
+        "UPTIME_KUMA_DB_TYPE": "sqlite"
+      },
+      "binds": [
+        [
+          "@data/uptime-kuma",
+          "/app/data"
+        ]
+      ]
+    }
+  ],
+  "setupNotice": true,
+  "resources": {
+    "ram": "120–200 MB",
+    "cpu": "low",
+    "note": "Grows with the number of monitors and how often they check."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Vigia seus sites e serviços e avisa quando algum cai. A primeira visita cria sua conta de administrador. Monitores de ping podem não funcionar em todos os telefones; os de HTTP e TCP não dependem deles.",
+      "note": "Cresce com o número de monitores e a frequência das verificações."
+    },
+    "ar": {
+      "description": "يراقب مواقعك وخدماتك ويخبرك عند توقف أحدها. تنشئ الزيارة الأولى حساب المسؤول. قد لا تعمل مراقبة ping على كل الهواتف، أما HTTP وTCP فلا تحتاجان إليها.",
+      "note": "يزداد مع عدد المراقبات وتكرار الفحص."
+    },
+    "ru": {
+      "description": "Следит за вашими сайтами и службами и сообщает, если что-то перестало работать. При первом входе создаётся учётная запись администратора. Проверки ping работают не на каждом телефоне; проверкам HTTP и TCP они не нужны.",
+      "note": "Растёт с числом проверок и их частотой."
+    },
+    "de": {
+      "description": "Überwacht deine Websites und Dienste und meldet, wenn etwas ausfällt. Beim ersten Besuch legst du dein Administratorkonto an. Ping-Prüfungen funktionieren eventuell nicht auf jedem Handy; HTTP- und TCP-Prüfungen brauchen sie nicht.",
+      "note": "Wächst mit der Zahl der Prüfungen und ihrer Häufigkeit."
+    }
+  }
+}

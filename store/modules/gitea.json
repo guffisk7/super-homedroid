@@ -1,0 +1,67 @@
+{
+  "id": "gitea",
+  "name": "Gitea",
+  "version": "28.5.0",
+  "icon": "git",
+  "website": "https://about.gitea.com",
+  "description": "Your own Git server with a web interface: repositories, issues, pull requests and packages. Sign in as owner with the password under Connection details. Git over SSH is on port 3122.",
+  "port": 3180,
+  "size": "≈ 180 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/gitea/gitea:28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-ec",
+        "mkdir -p /var/lib/gitea/custom/conf\numask 077\nini=/var/lib/gitea/custom/conf/app.ini\nsecret() { [ -s \"/var/lib/gitea/.$1\" ] || gitea generate secret \"$1\" > \"/var/lib/gitea/.$1\"; cat \"/var/lib/gitea/.$1\"; }\n# Written once: changes made to it later are kept.\nif [ ! -s \"$ini\" ]; then\n  key=$(secret SECRET_KEY); token=$(secret INTERNAL_TOKEN); jwt=$(secret JWT_SECRET)\n  cat > \"$ini.new\" <<EOF\nAPP_NAME = Gitea\nRUN_USER = root\nRUN_MODE = prod\nWORK_PATH = /var/lib/gitea\nI_AM_BEING_UNSAFE_RUNNING_AS_ROOT = true\n[server]\nHTTP_PORT = 3180\nSTART_SSH_SERVER = true\nSSH_PORT = 3122\nSSH_LISTEN_PORT = 3122\nBUILTIN_SSH_SERVER_USER = git\n[database]\nDB_TYPE = sqlite3\nPATH = /var/lib/gitea/data/gitea.db\n[repository]\nROOT = /var/lib/gitea/git/repositories\n[security]\nINSTALL_LOCK = true\nSECRET_KEY = $key\nINTERNAL_TOKEN = $token\n[oauth2]\nJWT_SECRET = $jwt\n[service]\nDISABLE_REGISTRATION = true\n[packages]\nENABLED = true\n[actions]\nENABLED = false\n[cron.update_checker]\nENABLED = false\nEOF\n  mv \"$ini.new\" \"$ini\"\nfi\nif [ ! -f /var/lib/gitea/.owner-created ]; then\n  gitea --config \"$ini\" migrate\n  gitea --config \"$ini\" admin user create --admin --username owner --password \"$OWNER_PASSWORD\" --email owner@homedroid.local --must-change-password=false\n  touch /var/lib/gitea/.owner-created\nfi\nunset OWNER_PASSWORD\nexec gitea --config \"$ini\" web"
+      ],
+      "env": {
+        "GITEA_WORK_DIR": "/var/lib/gitea",
+        "GITEA_CUSTOM": "/var/lib/gitea/custom",
+        "HOME": "/var/lib/gitea/git",
+        "OWNER_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/gitea",
+          "/var/lib/gitea"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "owner",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "120–250 MB",
+    "cpu": "low",
+    "note": "Large pushes and indexing use more for a while."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Seu próprio servidor Git com interface web: repositórios, issues, pull requests e pacotes. Entre como owner com a senha em Dados de conexão. O Git por SSH fica na porta 3122.",
+      "note": "Envios grandes e a indexação usam mais por um tempo."
+    },
+    "ar": {
+      "description": "خادم Git خاص بك مع واجهة ويب: مستودعات ومشكلات وطلبات دمج وحزم. سجّل الدخول باسم owner بكلمة المرور في بيانات الاتصال. يعمل Git عبر SSH على المنفذ 3122.",
+      "note": "تستهلك عمليات الدفع الكبيرة والفهرسة موارد أكثر لبعض الوقت."
+    },
+    "ru": {
+      "description": "Собственный Git-сервер с веб-интерфейсом: репозитории, задачи, запросы на слияние и пакеты. Войдите как owner с паролем из «Данных подключения». Git по SSH работает на порту 3122.",
+      "note": "Большие отправки и индексация временно нагружают сильнее."
+    },
+    "de": {
+      "description": "Dein eigener Git-Server mit Weboberfläche: Repositorys, Issues, Pull Requests und Pakete. Melde dich als owner mit dem Passwort unter „Verbindungsdaten“ an. Git über SSH läuft auf Port 3122.",
+      "note": "Große Pushes und die Indizierung brauchen zeitweise mehr."
+    }
+  }
+}

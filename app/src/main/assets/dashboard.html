@@ -1523,6 +1523,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <div class="acts" id="modAppsActs"></div>
       </div>
       <div class="grid" id="modApps"></div>
+      <div class="mod-tools" id="modStore" style="margin-top:16px"></div>
     </section>
 
     <section data-view="settings" class="hidden">
@@ -3049,6 +3050,19 @@ const DASH_ROWS = [
   ['Only addresses on your own network are allowed', 'Somente endereços da sua própria rede são permitidos', 'يُسمح فقط بعناوين شبكتك الخاصة', 'Разрешены только адреса вашей собственной сети', 'Es sind nur Adressen in deinem eigenen Netzwerk erlaubt'],
   ['That isn’t a valid IP address', 'Esse não é um endereço IP válido', 'هذا ليس عنوان IP صالحًا', 'Это не похоже на IP-адрес', 'Das ist keine gültige IP-Adresse'],
   ['That isn’t a valid hostname', 'Esse não é um nome de host válido', 'هذا ليس اسم مضيف صالحًا', 'Это не похоже на имя хоста', 'Das ist kein gültiger Hostname'],
+  ['Version %1', 'Versão %1', 'الإصدار %1', 'Версия %1', 'Version %1'],
+  ['Website', 'Site', 'الموقع الإلكتروني', 'Сайт', 'Website'],
+  ['New apps arrive with Super Homedroid updates. To get them sooner, let this phone look for them once a day.', 'Novos apps chegam com as atualizações do Super Homedroid. Para recebê-los antes, deixe este telefone procurá-los uma vez por dia.', 'تصل التطبيقات الجديدة مع تحديثات Super Homedroid. للحصول عليها قبل ذلك، دع هذا الهاتف يبحث عنها مرة في اليوم.', 'Новые приложения появляются с обновлениями Super Homedroid. Чтобы получать их раньше, разрешите телефону искать их раз в день.', 'Neue Apps kommen mit Super-Homedroid-Updates. Um sie früher zu bekommen, lass dieses Handy einmal am Tag danach suchen.'],
+  ['Look for new apps online', 'Procurar novos apps on-line', 'البحث عن تطبيقات جديدة عبر الإنترنت', 'Искать новые приложения в интернете', 'Online nach neuen Apps suchen'],
+  ['Look for new apps online?', 'Procurar novos apps on-line?', 'هل تريد البحث عن تطبيقات جديدة عبر الإنترنت؟', 'Искать новые приложения в интернете?', 'Online nach neuen Apps suchen?'],
+  ['Look for new apps', 'Procurar novos apps', 'البحث عن تطبيقات جديدة', 'Искать новые приложения', 'Nach neuen Apps suchen'],
+  ['Once a day this phone downloads the list of store apps from GitHub, which sees its internet address. Only a list signed by Super Homedroid is used, and nothing is installed or updated without you.', 'Uma vez por dia, este telefone baixa do GitHub a lista de apps da loja, e o GitHub vê o endereço de internet dele. Só é usada uma lista assinada pelo Super Homedroid, e nada é instalado nem atualizado sem você.', 'ينزّل هذا الهاتف مرة في اليوم قائمة تطبيقات المتجر من GitHub الذي يرى عنوانه على الإنترنت. لا تُستخدم إلا قائمة موقّعة من Super Homedroid، ولا يُثبَّت شيء أو يُحدَّث من دونك.', 'Раз в день телефон загружает список приложений магазина с GitHub, который видит его интернет-адрес. Используется только список с подписью Super Homedroid, и ничего не устанавливается и не обновляется без вас.', 'Einmal am Tag lädt dieses Handy die Liste der Store-Apps von GitHub, das dabei seine Internetadresse sieht. Nur eine von Super Homedroid signierte Liste wird verwendet, und ohne dich wird nichts installiert oder aktualisiert.'],
+  ['Looking for new apps…', 'Procurando novos apps…', 'جارٍ البحث عن تطبيقات جديدة…', 'Поиск новых приложений…', 'Suche nach neuen Apps…'],
+  ["Couldn't look for new apps: %1", 'Não foi possível procurar novos apps: %1', 'تعذّر البحث عن تطبيقات جديدة: %1', 'Не удалось найти новые приложения: %1', 'Suche nach neuen Apps fehlgeschlagen: %1'],
+  ['Last looked for new apps: %1', 'Última busca por novos apps: %1', 'آخر بحث عن تطبيقات جديدة: %1', 'Последний поиск новых приложений: %1', 'Zuletzt nach neuen Apps gesucht: %1'],
+  ['This phone looks for new apps once a day.', 'Este telefone procura novos apps uma vez por dia.', 'يبحث هذا الهاتف عن تطبيقات جديدة مرة في اليوم.', 'Этот телефон ищет новые приложения раз в день.', 'Dieses Handy sucht einmal am Tag nach neuen Apps.'],
+  ['Stop looking', 'Parar de procurar', 'إيقاف البحث', 'Больше не искать', 'Nicht mehr suchen'],
+  ['Some store apps need a newer Super Homedroid.', 'Alguns apps da loja precisam de um Super Homedroid mais novo.', 'تحتاج بعض تطبيقات المتجر إلى إصدار أحدث من Super Homedroid.', 'Некоторым приложениям магазина нужен более новый Super Homedroid.', 'Einige Store-Apps brauchen ein neueres Super Homedroid.'],
   ['Add container', 'Adicionar contêiner', 'إضافة حاوية', 'Добавить контейнер', "Container hinzufügen"],
   ['Custom', 'Personalizado', 'مخصّص', 'Свой', "Eigener"],
   ['Save & install', 'Salvar e instalar', 'حفظ وتثبيت', 'Сохранить и установить', "Speichern & installieren"],
@@ -3996,6 +4010,11 @@ const MODULE_GLYPHS = new Map([
   ['ir', 'ir'], ['repeater', 'wifi'], ['solver', 'shield'], ['ssh', 'terminal'], ['tunnel', 'cloud'],
   ['web', 'globe'], ['wol', 'power'],
 ]);
+const STORE_GLYPHS = new Set([
+  'archive', 'audio', 'battery', 'book', 'camera', 'cloud', 'cpu', 'db', 'desktop', 'disk', 'docs', 'download', 'edit', 'eye', 'file', 'flow',
+  'folder', 'git', 'globe', 'history', 'image', 'key', 'logs', 'mail', 'memory', 'net', 'pin', 'play', 'plug', 'power', 'pulse', 'shield',
+  'sliders', 'sparkle', 'speaker', 'sync', 'terminal', 'upload', 'video', 'wifi',
+]);
 const videoGuideLink = () => ''; // no video guides yet
 let modules = null, modCheckedNode = Symbol();
 function modUpdateTip(u) {
@@ -4035,12 +4054,13 @@ function renderModAppsActsMarkup(m) {
   return `<button class="btn sm" data-act="checkModUpdates" ${busy || checking ? 'disabled' : ''}>${checking ? '<span class="spinner" aria-hidden="true"></span>Checking…' : `${icon('sync')}Check for updates`}</button>
     <button class="btn ${outdated.length ? 'primary ' : ''}sm" data-act="updateAllMods" ${busy || !outdated.length ? 'disabled' : ''}>${icon(allIcon)}${allLabel}</button>`;
 }
-function moduleAvatar(id) {
+/** [glyph]: the icon a store app names; it may come from a list newer than this page, so an unknown one is ignored. */
+function moduleAvatar(id, glyph = '') {
   if (MODULE_LOGOS.has(id)) {
     const style = id === 'homeassistant' ? 'module-logo-bare' : 'module-logo';
     return `<span class="avatar module-avatar ${style}" aria-hidden="true"><img src="/module-icons/${id}.png" alt="" width="28" height="28"></span>`;
   }
-  return `<span class="avatar module-avatar" aria-hidden="true">${icon(MODULE_GLYPHS.get(id) || 'modules')}</span>`;
+  return `<span class="avatar module-avatar" aria-hidden="true">${icon(MODULE_GLYPHS.get(id) || (STORE_GLYPHS.has(glyph) ? glyph : 'modules'))}</span>`;
 }
 const localizedModules = {
   ir: {
@@ -5282,16 +5302,40 @@ function startAfterNames(x) {
     .filter(id => id !== x.id).map(id => apps.find(a => a.id === id)?.name).filter(Boolean);
 }
 // ---- End start order: card chip ----
+// ---- App store ----
+/** A store app's own texts in [locale], shaped like an entry of localizedModules; undefined falls back to English. */
+function storeText(x, locale) {
+  const text = x.store?.translations?.[locale];
+  return text?.description && text.note ? {description: text.description, note: text.note} : undefined;
+}
+/** The line under the apps: whether newer app lists are looked for on the internet. Empty in a build that can't check them. */
+function storeBar(s) {
+  if (!s?.available) return '';
+  const newer = s.newer ? `<p class="hint">Some store apps need a newer Super Homedroid.</p>` : '';
+  if (!s.online) return `<p class="hint">New apps arrive with Super Homedroid updates. To get them sooner, let this phone look for them once a day.</p>
+    <button class="btn sm" data-act="storeOnline">${icon('cloud')}Look for new apps online</button>${newer}`;
+  const at = s.checkedAt ? new Date(s.checkedAt * 1000).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'}) : '';
+  const line = s.checking ? 'Looking for new apps…' : s.error ? `Couldn't look for new apps: ${esc(s.error)}` : at ? `Last looked for new apps: ${esc(at)}` : 'This phone looks for new apps once a day.';
+  return `<p class="hint">${line}</p>
+    <button class="btn sm" data-act="storeCheck" ${s.checking ? 'disabled' : ''}>${icon('sync')}Check now</button>
+    <button class="btn ghost sm" data-act="storeOffline">Stop looking</button>${newer}`;
+}
+async function setStoreOnline(online) {
+  try { modules = await api('modules/store', {method: 'POST', body: {online}}); drawModuleList(); }
+  catch (e) { toast(e.message, true); }
+}
+// ---- End app store ----
 function modCard(x) {
   const busy = modules.job.running;
   const locale = moduleConnectionLocale(), copy = moduleConnectionCopy[locale], mcCopy = minecraftServerCopy[locale];
-  const localized = localizedModules[x.id]?.[locale];
+  const localized = localizedModules[x.id]?.[locale] || storeText(x, locale);
   const loginCopy = APP_LOGIN_COPY[locale] || APP_LOGIN_COPY.en;
   const notice = localizeModuleNotice(x, locale);
   const state = !x.installed ? '<span class="badge plain">Not installed</span>' : x.state === 'stopping' ? badge(x.state, x.restarts) : !x.enabled ? '<span class="badge">off</span>' : badge(x.state, x.restarts);
   const chips = [];
   if (x.custom) chips.push(`<span class="chip">${icon('modules')}Custom</span>`);
   if (x.custom && x.image) chips.push(`<span class="chip" title="${esc(x.image)}"><span class="ellipsis mono" translate="no">${esc(x.image)}</span></span>`);
+  if (x.store) chips.push(`<span class="chip">${icon('archive')}Version ${esc(x.store.version)}</span>`);
   if (x.port) chips.push(`<span class="chip">${icon('port')}Port ${x.port}</span>`);
   if (x.id === 'minecraft' && x.installed && x.server?.version) chips.push(`<span class="chip">${icon('sparkle')}Paper ${esc(x.server.version)} · Java ${esc(x.server.javaMajor ?? 25)}</span>`);
   if (x.size) chips.push(`<span class="chip">${icon('download')}${esc(x.size)}</span>`);
@@ -5302,7 +5346,7 @@ function modCard(x) {
   const openable = x.installed && x.enabled && x.state === 'running' && x.port && x.id !== 'ssh' && x.id !== 'ai' && x.openable !== false && !needsLogin;
   return `<div class="card mod">
     <div class="mod-head">
-      ${moduleAvatar(x.id)}
+      ${moduleAvatar(x.id, x.store?.icon)}
       <div class="grow"><div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>${state}</div>
       ${x.installed ? `<button class="switch" role="switch" aria-checked="${x.enabled}" aria-label="${esc(x.name)} on" title="Turn ${x.enabled ? 'off' : 'on'}" data-act="toggleMod" data-id="${esc(x.id)}"${x.available === false ? ' disabled' : ''}></button>` : ''}
     </div>
@@ -5335,6 +5379,7 @@ function modCard(x) {
       ${x.id === 'tailscale' && x.tailscale?.status?.state === 'Running' ? `<button class="btn ghost sm" data-act="tsLogout">Log out</button>` : ''}
       ${GUIDES[x.id] ? `<button class="btn ghost sm" data-act="guide" data-id="${esc(x.id)}">${icon('book')}Setup guide</button>` : ''}
       ${videoGuideLink(x.id)}
+      ${x.store && /^https:\/\//.test(x.store.website) ? `<a class="btn ghost sm" href="${esc(x.store.website)}" target="_blank" rel="noopener noreferrer">${icon('globe')}Website</a>` : ''}
       ${x.kind === 'app' && x.installed ? `
         ${x.id === 'minecraft' ? '' : modUpdateBtn(x, busy)}
         ${x.custom ? `<button class="btn ghost sm" data-act="editCustomMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('edit')}Edit</button>` : ''}
@@ -5392,6 +5437,7 @@ function drawModuleList() {
   $('#modNoneRunning').classList.toggle('hidden', !!query || count > 0 || modFilter !== 'running');
   $('#modShowAll').classList.toggle('hidden', count > 0 || modFilter === 'all');
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
+  setHTML($('#modStore'), query || modFilter !== 'all' ? '' : storeBar(modules.store));
   $('#modAdd').disabled = !!modules.job?.running;
 }
 async function renderModules() {
@@ -6874,8 +6920,8 @@ async function renderPlacement(c) {
   const where = (p, find) => !p.online ? '<span class="muted">offline</span>' : (x => !x ? '<span class="muted">—</span>' : x)(find(p));
   const appCell = id => p => { const a = p.modules?.apps.find(x => x.id === id); return a?.installed ? (a.enabled ? badge(a.state) : '<span class="badge">off</span>') : null; };
   const depCell = id => p => { const d = p.deploys?.find(x => x.id === id); return d ? badge(d.error ? 'failed' : d.state) : null; };
-  // Custom containers are defined per phone, so they can't be moved or installed from here.
-  const catalog = (phones.find(p => p.modules)?.modules.apps || []).filter(a => !a.custom);
+  // Custom containers and store lists differ per phone, so those apps can't be moved or installed from here.
+  const catalog = (phones.find(p => p.modules)?.modules.apps || []).filter(a => !a.custom && !a.store);
   const deployIds = [...new Map(phones.flatMap(p => p.deploys || []).map(d => [d.id, d])).values()];
   const rows = catalog.map(a => ({kind: 'app', id: a.id, name: a.name, cell: appCell(a.id), library: a.storageLabel}))
     .concat(deployIds.map(d => ({kind: 'deploy', id: d.id, name: d.name, cell: depCell(d.id)})));
@@ -7392,6 +7438,12 @@ const ACT = {
     finally { b.disabled = false; }
   },
   toggleMod,
+  async storeOnline() {
+    if (await ask({title: 'Look for new apps online?', confirm: 'Look for new apps',
+      text: 'Once a day this phone downloads the list of store apps from GitHub, which sees its internet address. Only a list signed by Super Homedroid is used, and nothing is installed or updated without you.'})) await setStoreOnline(true);
+  },
+  storeCheck: () => setStoreOnline(true),
+  storeOffline: () => setStoreOnline(false),
   modFilter: b => {
     store('hd.modFilter', b.dataset.filter); setModFilter(b.dataset.filter);
     if (b.id === 'modShowAll') $('#modFilter [data-filter="all"]').focus(); // it has just hidden itself

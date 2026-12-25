@@ -25,6 +25,12 @@ function catalog() {
   try { return JSON.parse(fs.readFileSync(path.join(ASSETS, 'apps.json'), 'utf8')); }
   catch (e) { return []; }
 }
+/** The store apps that come with the app, as Store.kt adds them to the catalog. */
+function storeList() {
+  try { return JSON.parse(fs.readFileSync(path.join(ASSETS, 'store.json'), 'utf8')); }
+  catch (e) { return {serial: 0, modules: []}; }
+}
+const storeApps = () => storeList().modules.map(m => ({...m, install: 'true', uninstall: 'true', data: [], run: [], update: {kind: 'store'}, store: true}));
 const serviceNames = a => a.services?.length ? a.services.map(s => `${a.id}-${s.name}`) : [a.id];
 
 // The core modules from Dashboard.CORE, with their supervisor service names.
@@ -112,7 +118,7 @@ const treeSize = n => n.dir ? n.children.reduce((s, c) => s + treeSize(c), 0) : 
  * variant 'self' is the phone serving the dashboard; 'member' a phone in its cluster.
  */
 function createPhone({id, name, model, ips, variant = 'self', online = true, android = '15', ramTotalMb = 11_811}) {
-  const apps = catalog();
+  const apps = [...catalog(), ...storeApps()];
   const self = variant === 'self';
   const p = {
     id, name, model, ips, variant, online, android, ramTotalMb,
@@ -157,6 +163,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       resourcePack: '', resourcePackSha1: '', requireResourcePack: false, resourcePackPrompt: '',
       plugins: [{name: 'EssentialsX.jar', enabled: true, sizeBytes: 2048}, {name: 'WorldEdit.jar', enabled: false, sizeBytes: 1024}]},
     updateChecking: false,
+    store: {newer: 0, available: true, online: false, checking: false, checkedAt: 0, error: null},
     alpineMigrationPending: self,
     // Per-service runtime state: {state, restarts, startingUntil}
     svc: {},
@@ -503,6 +510,7 @@ function modules(p) {
       installed: a.installed, enabled: a.enabled, hasConnection: a.installed && !!def.connection, storageLabel: def.storage?.label ?? null, storageDir: a.storageDir, sharedWith: shared,
       custom: !!def.custom};
     if (def.custom) o.image = def.images?.server || '';
+    if (def.store) o.store = {version: def.version, website: def.website, icon: def.icon, translations: def.translations};
     o.setupNotice = a.installed && !!def.setupNotice && !a.setupNoticeDismissed;
     o.startAfterCatalog = def.after || [];
     o.startAfterUser = a.startAfter || [];
@@ -538,7 +546,8 @@ function modules(p) {
   // Typical memory and CPU use, as Dashboard.kt adds it from assets/resources.json.
   const res = JSON.parse(fs.readFileSync(path.join(ASSETS, 'resources.json'), 'utf8'));
   for (const m of [...core, ...apps]) if (res[m.id]) m.resources = res[m.id];
-  return {core, apps, job: job(p), updateChecking: !!p.updateChecking, alpineMigration: alpineMigration(p)};
+  for (const m of apps) { const def = p.apps.find(a => a.def.id === m.id).def; if (def.store) m.resources = def.resources; }
+  return {core, apps, store: {...p.store, serial: storeList().serial}, job: job(p), updateChecking: !!p.updateChecking, alpineMigration: alpineMigration(p)};
 }
 /** As AlpineBranchCore.bigJumps: the big package jumps worth naming, for installed modules only. */
 function alpineJumps(ids) {
