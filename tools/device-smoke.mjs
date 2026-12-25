@@ -182,6 +182,12 @@ try {
   console.log(`ok   the server runs: ${first.apps.length} apps, ${first.apps.filter(a => a.store).length} from the store (list ${first.store.serial}, online ${first.store.online})`);
   if (first.apps.filter(a => a.store).length !== load().length) throw new Error('some store apps are missing');
 
+  // The page itself, and every font and script it asks for: the server only hands out files it knows.
+  const page = await (await fetch(`http://127.0.0.1:${dashboard}/`)).text();
+  const parts = [...new Set([...page.matchAll(/['"](\/vendor\/[\w.-]+)\?v=/g)].map(x => x[1]))];
+  for (const f of parts) { const r = await fetch(`http://127.0.0.1:${dashboard}${f}`); if (!r.ok || !(await r.arrayBuffer()).byteLength) throw new Error(`the dashboard misses ${f} (${r.status})`); }
+  console.log(`ok   the dashboard is served, with its ${parts.length} fonts and scripts`);
+
   for (const m of wanted) {
     try {
       const t = Date.now();
