@@ -85,7 +85,10 @@ async function wake() {
     shell('wm dismiss-keyguard; true'); await sleep(1500);
     if (!locked()) return;
   }
-  throw new Error('the phone is locked: turn its screen lock off for the tests, or unlock it and run this again');
+  // Why, without anything personal: only Android's own flags.
+  const flags = [...new Set((tryShell('dumpsys window') + tryShell('dumpsys trust') + tryShell('dumpsys power'))
+    .match(/\b(mDreamingLockscreen|isStatusBarKeyguard|mShowingLockscreen|mShowing|isKeyguardShowing|showing|occluded|secure|mIsShowing|mOccluded|deviceLocked|strongAuthRequired|mWakefulness)=\w+/g) || [])];
+  throw new Error(`the phone is locked: turn its screen lock off for the tests, or unlock it and run this again (${flags.join(', ')})`);
 }
 
 /** The generated password, read from the app's own "Dashboard login" sheet. */
