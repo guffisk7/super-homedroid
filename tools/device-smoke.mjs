@@ -45,7 +45,8 @@ function screen() {
   if (!xml) throw new Error(said.trim());
   if (!xml.includes(`package="${PKG}"`)) {
     if (EMULATOR && xml.includes('System UI isn')) shell('am force-stop com.android.systemui; input keyevent KEYCODE_BACK');
-    throw new Error('something else is in front of the app');
+    const front = /mCurrentFocus=.*?([\w.]+)(?:\/[\w.$]+)?\}/.exec(tryShell('dumpsys window | grep mCurrentFocus'))?.[1] || 'nothing';
+    throw new Error(`something else is in front of the app: ${front}, screen ${/mWakefulness=(\w+)/.exec(tryShell('dumpsys power | grep mWakefulness='))?.[1] || '?'}`);
   }
   return xml;
 }
