@@ -128,7 +128,7 @@ object StoreCore {
     }
 
     private val KEYS = setOf(
-        "id", "name", "version", "icon", "website", "description", "port", "openable", "size", "arches", "images",
+        "id", "name", "version", "icon", "website", "description", "port", "openable", "https", "size", "arches", "images",
         "services", "storage", "connection", "setupNotice", "resources", "translations", "minApp", "rev",
     )
     private val SERVICE_KEYS = setOf("name", "image", "run", "args", "env", "binds", "sysvipc")

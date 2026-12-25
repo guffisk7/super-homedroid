@@ -189,6 +189,9 @@ class DirectShareCoreTest {
         val lan = listOf(FirewallCore.parseCidr("192.168.10.12/24")!!)
         val http = mapOf("origin" to "http://192.168.10.12:8800", "host" to "192.168.10.12:8800", "x-homedroid-request" to "1")
         assertEquals("http://192.168.10.12:8800@192.168.10.0/24", DirectShareNetworkCore.scope("192.168.10.120", http, lan))
+        assertEquals("the same page over HTTPS shares its list", DirectShareNetworkCore.scope("192.168.10.120", http, lan),
+            DirectShareNetworkCore.scope("192.168.10.120", http + ("origin" to "https://192.168.10.12:8800"), lan))
+        assertNull(DirectShareNetworkCore.scope("192.168.10.120", http + mapOf("origin" to "https://rebound.test", "host" to "rebound.test"), lan))
         assertNull(DirectShareNetworkCore.scope("192.168.11.120", http, lan))
         assertNull(DirectShareNetworkCore.scope("8.8.8.8", http + ("x-forwarded-for" to "192.168.10.120"), lan))
         assertNull(DirectShareNetworkCore.scope("192.168.10.120", http + ("origin" to "https://other.test"), lan))

@@ -32,6 +32,8 @@ class Request(
     /** The request target as sent (path and query, not decoded), for proxies that pass it on. */
     val target: String = path,
     val version: String = "HTTP/1.1",
+    /** The client reached this server itself over HTTPS (not through a tunnel that did). */
+    val tls: Boolean = false,
 ) {
     /** True when this is the phone's own control panel; see [LoopbackTrustCore]. */
     val panel: Boolean by lazy { LoopbackTrustCore.isPanel(remote, cookie(LoopbackTrustCore.PANEL_COOKIE)) }
@@ -146,6 +148,8 @@ class Http(
     threads: Int = 16,
     /** The address to listen on; every interface when null. */
     private val bindAddress: java.net.InetAddress? = null,
+    /** Speak HTTPS as well, on the same port, with this phone's certificate; see [TlsSocket]. */
+    private val https: javax.net.ssl.SSLContext? = null,
     private val handler: (Request) -> Response,
 ) {
     private val pool = ThreadPoolExecutor(threads, threads, 30, TimeUnit.SECONDS, ArrayBlockingQueue(32))
@@ -196,18 +200,24 @@ class Http(
         clients.clear()
     }
 
-    private fun serve(client: Socket) = client.use {
-        client.soTimeout = 8_000
+    private fun serve(raw: Socket) = raw.use {
+        raw.soTimeout = 8_000
+        if (https == null) return@use serve(raw, null, false)
+        val client = try { TlsSocket.accept(raw, https) } catch (_: Exception) { null } ?: return@use
+        client.socket.use { serve(it, client.input, client.tls) }
+    }
+
+    private fun serve(client: Socket, read: InputStream?, secure: Boolean) {
         val peer = (client as? javax.net.ssl.SSLSocket)?.let {
             // Android's TLS socket throws java.lang.Error, not only IOException, when a handshake fails
             // (plain HTTP sent to a TLS port, a client that gives up mid-handshake).
-            try { it.startHandshake() } catch (_: Exception) { return@use }
+            try { it.startHandshake() } catch (_: Exception) { return }
             ClusterTls.clientFingerprint(it)
         }
-        val input = BufferedInputStream(client.getInputStream())
+        val input = BufferedInputStream(read ?: client.getInputStream())
         val response = try {
-            val request = read(input, client.inetAddress.hostAddress.orEmpty(), peer)
-                ?: return@use
+            val request = this.read(input, client.inetAddress.hostAddress.orEmpty(), peer, secure)
+                ?: return
             client.soTimeout = 30_000
             try {
                 handler(request)
@@ -248,7 +258,7 @@ class Http(
         }
     }
 
-    internal fun read(input: InputStream, remote: String, peer: String? = null): Request? {
+    internal fun read(input: InputStream, remote: String, peer: String? = null, secure: Boolean = false): Request? {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
         val requestLine = readLine(input, deadline) ?: return null
         val parts = requestLine.split(' ')
@@ -278,7 +288,7 @@ class Http(
         val query = target.substringAfter('?', "").split('&').filter { it.isNotEmpty() }.associate {
             decode(it.substringBefore('=')) to decode(it.substringAfter('=', ""))
         }
-        return Request(parts[0], path, query, headers, input, length, remote, peer, target = target, version = parts[2])
+        return Request(parts[0], path, query, headers, input, length, remote, peer, target = target, version = parts[2], tls = secure)
     }
 
     private fun readLine(input: InputStream, deadline: Long): String? {

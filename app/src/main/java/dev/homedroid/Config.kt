@@ -288,6 +288,18 @@ class Config(ctx: Context) {
             ?: if (secrets.unreadable("dashboard_password")) "" else randomPassword().also { secrets.put("dashboard_password", it) }
         set(value) = secrets.put("dashboard_password", value)
 
+    /** Two-step login (see [TwoStep]): its secret and recovery codes; empty when it is off. */
+    var twoStep: String
+        get() = secrets.get("two_step").orEmpty()
+        set(value) = if (value.isEmpty()) secrets.remove("two_step") else secrets.put("two_step", value)
+    /** It is on, but the keystore can't read it now: only the phone can let anyone in. */
+    val twoStepUnreadable: Boolean get() = secrets.unreadable("two_step")
+
+    /** Send other devices to HTTPS instead of answering them over plain HTTP. */
+    var httpsOnly: Boolean
+        get() = prefs.getBoolean("https_only", false)
+        set(v) = prefs.edit().putBoolean("https_only", v).apply()
+
     /**
      * Salted hash of the optional read-only viewer password (see [ViewerAccessCore]); empty when
      * there is none. Only the hash is stored, so the phone cannot show the viewer password again.

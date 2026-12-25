@@ -76,13 +76,17 @@ object GateCore {
      */
     fun requestHead(
         method: String, target: String, headers: Map<String, String>, host: String, cookieName: String, remote: String,
-        upgrade: Boolean = false, version: String = "HTTP/1.1",
+        upgrade: Boolean = false, version: String = "HTTP/1.1", tls: Boolean = false,
     ): String {
         val sb = StringBuilder("$method $target $version\r\nHost: $host\r\n")
-        for ((k, v) in headers) if (k !in HOP_BY_HOP && !forwardingHeader(k)) sb.append(k).append(": ").append(v).append("\r\n")
+        for ((k, v) in headers) if (k !in HOP_BY_HOP && !forwardingHeader(k)) {
+            // The app is spoken to over plain HTTP: a page address that says otherwise would look foreign to it.
+            val plain = tls && (k == "origin" || k == "referer") && v.startsWith("https://")
+            sb.append(k).append(": ").append(if (plain) "http://" + v.substring("https://".length) else v).append("\r\n")
+        }
         // An IPv6 zone id means nothing to the app.
         sb.append("x-forwarded-for: ").append(remote.substringBefore('%')).append("\r\n")
-        stripCookie(stripCookie(headers["cookie"], cookieName), LoopbackTrustCore.PANEL_COOKIE)
+        (SessionCookie.HIDDEN + cookieName).fold(headers["cookie"]) { v, c -> stripCookie(v, c) }
             ?.let { sb.append("cookie: ").append(it).append("\r\n") }
         if (upgrade) sb.append("connection: Upgrade\r\nupgrade: ").append(headers["upgrade"]).append("\r\n")
         else sb.append("connection: close\r\n")
@@ -110,24 +114,32 @@ object GateCore {
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
     /** The login page's words, chosen from the browser's Accept-Language header. */
-    class Copy(val lang: String, val lead: String, val password: String, val logIn: String, val wrong: String, val locked: String)
+    class Copy(val lang: String, val lead: String, val password: String, val logIn: String, val wrong: String, val locked: String, val code: String, val wrongCode: String)
     val COPY = listOf(
         Copy("en", "Log in with the Super Homedroid dashboard password, shown in the Super Homedroid app on the phone.", "Password", "Log in",
-            "Incorrect password", "Too many password attempts. Try again in %1 seconds."),
+            "Incorrect password", "Too many password attempts. Try again in %1 seconds.",
+            "Code from your authenticator app", "That code is wrong or was already used"),
         Copy("pt-BR", "Entre com a senha do painel do Super Homedroid, exibida no app Super Homedroid do celular.", "Senha", "Entrar",
-            "Senha incorreta", "Muitas tentativas de senha. Tente de novo em %1 segundos."),
+            "Senha incorreta", "Muitas tentativas de senha. Tente de novo em %1 segundos.",
+            "Código do seu app autenticador", "Esse código está errado ou já foi usado"),
         Copy("ar", "سجّل الدخول بكلمة مرور لوحة تحكم Super Homedroid الظاهرة في تطبيق Super Homedroid على الهاتف.", "كلمة المرور", "تسجيل الدخول",
-            "كلمة المرور غير صحيحة", "محاولات كثيرة لكلمة المرور. حاول مجددًا بعد %1 ثانية."),
+            "كلمة المرور غير صحيحة", "محاولات كثيرة لكلمة المرور. حاول مجددًا بعد %1 ثانية.",
+            "الرمز من تطبيق المصادقة", "هذا الرمز خاطئ أو استُخدم من قبل"),
         Copy("ru", "Войдите с паролем панели Super Homedroid — он показан в приложении Super Homedroid на телефоне.", "Пароль", "Войти",
-            "Неверный пароль", "Слишком много попыток ввода пароля. Повторите через %1 с."),
+            "Неверный пароль", "Слишком много попыток ввода пароля. Повторите через %1 с.",
+            "Код из приложения-аутентификатора", "Код неверный или уже использован"),
         Copy("de", "Melde dich mit dem Super-Homedroid-Dashboard-Passwort an, das in der Super-Homedroid-App auf dem Handy angezeigt wird.", "Passwort", "Anmelden",
-            "Falsches Passwort", "Zu viele Passwortversuche. Versuche es in %1 Sekunden erneut."),
+            "Falsches Passwort", "Zu viele Passwortversuche. Versuche es in %1 Sekunden erneut.",
+            "Code aus deiner Authenticator-App", "Der Code ist falsch oder wurde schon benutzt"),
         Copy("es", "Inicia sesión con la contraseña del panel de Super Homedroid, que aparece en la app Super Homedroid del teléfono.", "Contraseña", "Iniciar sesión",
-            "Contraseña incorrecta", "Demasiados intentos de contraseña. Vuelve a intentarlo en %1 segundos."),
+            "Contraseña incorrecta", "Demasiados intentos de contraseña. Vuelve a intentarlo en %1 segundos.",
+            "Código de tu app de autenticación", "Ese código es incorrecto o ya se usó"),
         Copy("zh-TW", "請使用 Super Homedroid 控制台密碼登入，密碼顯示在手機上的 Super Homedroid 應用程式中。", "密碼", "登入",
-            "密碼錯誤", "密碼嘗試次數過多。請在 %1 秒後再試。"),
+            "密碼錯誤", "密碼嘗試次數過多。請在 %1 秒後再試。",
+            "驗證器應用程式中的驗證碼", "驗證碼錯誤或已使用過"),
         Copy("zh-CN", "请使用 Super Homedroid 控制台密码登录，密码显示在手机上的 Super Homedroid 应用中。", "密码", "登录",
-            "密码错误", "密码尝试次数过多。请在 %1 秒后再试。"),
+            "密码错误", "密码尝试次数过多。请在 %1 秒后再试。",
+            "身份验证器应用中的验证码", "验证码错误或已使用过"),
     )
 
     /** The first of the browser's languages the page is translated into; English otherwise. */
@@ -151,11 +163,12 @@ object GateCore {
     /** The login error in [c]'s language: the dashboard's English messages are known; anything else stays as it is. */
     fun error(c: Copy, message: String): String = when {
         message == "Incorrect password" -> c.wrong
+        message == COPY[0].wrongCode -> c.wrongCode
         else -> Regex("Try again in (\\d+) seconds").find(message)?.let { c.locked.replace("%1", it.groupValues[1]) } ?: message
     }
 
     /** A self-contained page (no scripts, no outside resources) with the login form. */
-    fun loginPage(app: String, next: String, error: String?, c: Copy = COPY[0]): String = """<!doctype html>
+    fun loginPage(app: String, next: String, error: String?, c: Copy = COPY[0], code: Boolean = false): String = """<!doctype html>
 <html lang="${c.lang}" dir="${if (c.lang == "ar") "rtl" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>${esc(app)} · Super Homedroid</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:Canvas;color:CanvasText}
@@ -166,6 +179,7 @@ input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #
 ${if (error != null) "<p class=\"bad\" role=\"alert\">${esc(error(c, error))}</p>" else ""}
 <input type="hidden" name="next" value="${esc(next)}">
 <label>${esc(c.password)} <input type="password" name="password" autocomplete="current-password" required autofocus style="width:100%;box-sizing:border-box"></label>
+${if (code) "<label>${esc(c.code)} <input name=\"code\" autocomplete=\"one-time-code\" autocapitalize=\"none\" spellcheck=\"false\" required style=\"width:100%;box-sizing:border-box\"></label>" else ""}
 <button type="submit">${esc(c.logIn)}</button></form></body></html>"""
 }
 
@@ -176,8 +190,10 @@ ${if (error != null) "<p class=\"bad\" role=\"alert\">${esc(error(c, error))}</p
  * after its first request only reach the app once the app itself has switched to WebSocket (101),
  * so a second request can never ride along unchecked.
  *
- * [session] says whether a request carries a dashboard session; [login] checks a password
- * (with the dashboard's lockout) and returns the Set-Cookie for a new session, or an error.
+ * [session] says whether a request carries a dashboard session; [login] checks a password and,
+ * when [needsCode], a login code (with the dashboard's lockout) and returns the Set-Cookie for a
+ * new session, or an error. With [https] the port speaks HTTPS too, and [insist] sends plain
+ * HTTP there.
  * [auth] checks the app's own credentials; without it only a session passes.
  * [enforce] false (the user turned this app's login off) passes everything on.
  */
@@ -190,14 +206,17 @@ class AppGate(
     private val rewriteHost: Boolean = false,
     private val cookieName: String,
     private val session: (Request) -> Boolean,
-    private val login: (Request, String) -> Result<String>,
+    private val login: (Request, String, String) -> Result<String>,
     /** The dashboard firewall: a gate login gives a dashboard session, so it applies to logging in. */
     private val allowed: (Request) -> Boolean = { true },
     private val enforce: () -> Boolean = { true },
     bindAddress: InetAddress? = null,
+    https: javax.net.ssl.SSLContext? = null,
+    private val insist: (Request) -> Boolean = { false },
+    private val needsCode: () -> Boolean = { false },
 ) {
     // Its own pool: long polls and WebSockets each hold a thread, and never the dashboard's.
-    private val http = Http(port, threads = 128, bindAddress = bindAddress, handler = ::handle)
+    private val http = Http(port, threads = 128, bindAddress = bindAddress, https = https, handler = ::handle)
     private val leases = Executors.newSingleThreadScheduledExecutor { Thread(it, "gate-$port").apply { isDaemon = true } }
     val localPort get() = http.localPort
 
@@ -222,6 +241,8 @@ class AppGate(
 
     private fun handle(r: Request): Response {
         if (r.target.any { it <= ' ' || it.code == 127 }) return Response.error(400, "bad request")
+        if (insist(r)) return DoorCore.redirect(r.method, r.target, r.headers["host"])
+            ?.let { Response(302, ByteArray(0), "text/plain", mapOf("Location" to it)) } ?: Response.error(403, "Use https:// for this address")
         val signedIn = signedIn(r)
         if (!enforce()) return proxied(r, signedIn, null)
         var action = GateCore.decide(r.method, r.path, r.headers["accept"], signedIn)
@@ -240,16 +261,16 @@ class AppGate(
         if ((action == GateCore.Action.LOGIN_PAGE || action == GateCore.Action.LOGIN_POST) && !allowed(r))
             return Response.error(403, "This address is blocked by the dashboard firewall")
         return when (action) {
-            GateCore.Action.LOGIN_PAGE -> html(200, GateCore.loginPage(name, GateCore.safeNext(r.query["next"]), null, GateCore.copy(r.headers["accept-language"])))
+            GateCore.Action.LOGIN_PAGE -> html(200, GateCore.loginPage(name, GateCore.safeNext(r.query["next"]), null, GateCore.copy(r.headers["accept-language"]), needsCode()))
             GateCore.Action.LOGIN_POST -> {
                 // A form on another site, or on another port of this phone, can't log anyone in here.
                 if (!AuthSecurity.browserAllowed("GET", r.headers)) Response.error(403, "Log in from this page")
                 else {
                     val form = GateCore.parseForm(if (r.length in 1..8192) String(r.bodyUpTo(8192)) else "")
                     val next = GateCore.safeNext(form["next"])
-                    login(r, form["password"].orEmpty()).fold(
+                    login(r, form["password"].orEmpty(), form["code"].orEmpty()).fold(
                         { cookie -> Response(303, ByteArray(0), "text/plain", mapOf("Location" to next, "Set-Cookie" to cookie)) },
-                        { e -> html(401, GateCore.loginPage(name, next, e.message ?: "Incorrect password", GateCore.copy(r.headers["accept-language"]))) },
+                        { e -> html(401, GateCore.loginPage(name, next, e.message ?: "Incorrect password", GateCore.copy(r.headers["accept-language"]), needsCode())) },
                     )
                 }
             }
@@ -297,7 +318,7 @@ class AppGate(
         val upOut = up.getOutputStream()
         val upgrade = r.method == "GET" && r.length == 0L && GateCore.isUpgrade(r.headers)
         val host = if (rewriteHost) "${GateAuthCore.APP_HOST}:$internalPort" else r.headers["host"].orEmpty()
-        upOut.write(GateCore.requestHead(r.method, r.target, r.headers, host, cookieName, r.remote, upgrade, r.version).toByteArray())
+        upOut.write(GateCore.requestHead(r.method, r.target, r.headers, host, cookieName, r.remote, upgrade, r.version, r.tls).toByteArray())
         client.soTimeout = 60_000 // a stalled upload doesn't hold a thread for ever
         if (r.length > 0 && !r.bodyTo(upOut)) return
         upOut.flush()

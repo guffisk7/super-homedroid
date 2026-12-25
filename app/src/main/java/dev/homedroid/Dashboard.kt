@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.os.Build
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -28,8 +29,16 @@ class Dashboard(private val ctx: Context) {
     private val files = FileBrowser(ctx, paths)
     private val ssh = SshAdmin(paths, alpine)
     private val auth = AuthSecurity(cfg.dashboardAuth, persist = { cfg.dashboardAuth = it })
+    private val twoStep = TwoStep(cfg.twoStep, persist = { cfg.twoStep = it })
+    /** This phone's certificates; null if they can't be made, and then there is only plain HTTP. */
+    private val https: HttpsIdentity? = try {
+        HttpsIdentity(java.io.File(ctx.filesDir, "https"), Build.MODEL.orEmpty(), Device::localIps)
+    } catch (e: Exception) {
+        Jobs.line("HTTPS is not available: ${e.message}")
+        null
+    }
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
-    private val http = Http(cfg.dashboardPort, threads = 32, handler = ::handle)
+    private val http = Http(cfg.dashboardPort, threads = 32, https = https?.context, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
@@ -67,8 +76,57 @@ class Dashboard(private val ctx: Context) {
             Jobs.line("cluster port could not open: ${e.message}")
         }
         // Apps come and go while the dashboard runs; their gates follow.
-        gateTimer.scheduleWithFixedDelay({ runCatching { syncGates() } }, 1, 3, java.util.concurrent.TimeUnit.SECONDS)
+        gateTimer.scheduleWithFixedDelay({ runCatching { syncGates() }; runCatching { syncDoors() } }, 1, 3, java.util.concurrent.TimeUnit.SECONDS)
     }
+
+    // --- HTTPS (see HttpsIdentity and SecureDoor) ---------------------------------------------
+
+    private class Door(val door: SecureDoor, val native: Boolean)
+    private val doors = java.util.concurrent.ConcurrentHashMap<Int, Door>()
+    private val doorErrors = HashSet<Int>()
+    private var doorTicks = 0
+
+    /** A door for every app, deployment and web page of this phone that other devices can open. */
+    @Synchronized private fun syncDoors() {
+        val identity = https ?: return
+        if (gateTimer.isShutdown) return
+        // The Wi-Fi may have handed out another address, or a certificate is about to end.
+        if (doorTicks++ % 5 == 0 && identity.refresh()) Jobs.line("HTTPS: new certificate for ${Device.localIps().joinToString(", ")}")
+        val wanted = LinkedHashMap<Int, Pair<String, Boolean>>()
+        for (app in apps.catalog) if (app.port > 0 && app.gate == null && (app.https || app.openable) && apps.isInstalled(app)) wanted[app.port] = app.name to app.https
+        for (d in deploys.all()) if (d.port > 0) wanted.putIfAbsent(d.port, d.name to false)
+        if (cfg.webEnabled) wanted.putIfAbsent(cfg.webPort, "Web hosting" to false)
+        for ((port, have) in doors.entries.toList()) if (wanted[port]?.second != have.native) { have.door.stop(); doors.remove(port) }
+        for ((port, app) in wanted) {
+            if (port in doors) continue
+            val at = DoorCore.port(port) ?: continue
+            val (name, native) = app
+            val door = SecureDoor(name, at, identity.context, DoorCore.Rules(aware = native, hidden = SessionCookie.HIDDEN)) { client ->
+                // The address the browser used, so an app that only answers on loopback stays there.
+                java.net.InetSocketAddress(if (native) NetworkCore.LOOPBACK_V4 else client.localAddress, port)
+            }
+            try {
+                door.start()
+                doors[port] = Door(door, native)
+                doorErrors.remove(port)
+            } catch (e: java.io.IOException) {
+                door.stop()
+                if (doorErrors.add(port)) Jobs.line("$name: no HTTPS address, port $at isn't free (${e.message})")
+            }
+        }
+    }
+
+    /** Which port serves an app securely, by the app's own port. Gates and the dashboard do on theirs. */
+    private fun securePorts() = JSONObject().apply {
+        doors.keys.sorted().forEach { p -> DoorCore.port(p)?.let { put(p.toString(), it) } }
+        if (https != null) gates.values.forEach { put(it.port.toString(), it.port) }
+    }
+
+    /**
+     * With "HTTPS only" on, other devices are sent there. Not what comes from the phone itself:
+     * its control panel, and tunnels that encrypt on their own.
+     */
+    private fun insistOnHttps(r: Request) = https != null && cfg.httpsOnly && !r.tls && !LoopbackTrustCore.isLoopback(r.remote)
 
     // --- login gates in front of apps' admin pages (see AppGate) ----------------------------
 
@@ -117,9 +175,10 @@ class Dashboard(private val ctx: Context) {
                 if (!installed || misses >= 3) { have.stop(); gates.remove(app.id) }
             } else if (have == null && up) {
                 val check = gateAuths.getOrPut(app.id) { GateAuth(spec.auth, { alpineFile(spec.authFile) }, spec.internalPort) }
-                val gate = AppGate(app.name, app.port, spec.internalPort, check, spec.rewriteHost, COOKIE,
-                    session = { r -> synchronized(auth) { auth.session(r.cookie(COOKIE)) } },
-                    login = ::gateLogin, allowed = firewall::allows, enforce = { app.id !in cfg.gateOff })
+                val gate = AppGate(app.name, app.port, spec.internalPort, check, spec.rewriteHost, SessionCookie.NAME,
+                    session = ::signedIn,
+                    login = ::gateLogin, allowed = firewall::allows, enforce = { app.id !in cfg.gateOff },
+                    https = https?.context, insist = ::insistOnHttps, needsCode = ::needsCode)
                 try {
                     gate.start()
                     gates[app.id] = gate
@@ -135,19 +194,35 @@ class Dashboard(private val ctx: Context) {
         }
     }
 
-    /** A gate's login form: the dashboard password, with the dashboard's lockout; a new session's cookie. */
-    private fun gateLogin(r: Request, password: String): Result<String> = synchronized(auth) {
-        val result = auth.password(r.client) { passwordMatches(password) }
-        if (!result.accepted) return Result.failure(IllegalStateException(
-            if (result.retrySeconds > 0) "Too many password attempts. Try again in ${result.retrySeconds} seconds." else "Incorrect password"))
-        Result.success("$COOKIE=${auth.newSession()}; Max-Age=${AuthSecurity.SESSION_MS / 1000}; Path=/; HttpOnly; SameSite=Strict" +
-            if (AuthSecurity.secureCookie(r.headers)) "; Secure" else "")
+    /** A gate's login form: the dashboard password and login code, with the dashboard's lockout; a new session's cookie. */
+    private fun gateLogin(r: Request, password: String, code: String): Result<String> = synchronized(auth) {
+        var wrongCode = false
+        val result = auth.attempt(r.client) {
+            when {
+                !passwordMatches(password) -> AuthSecurity.Outcome.WRONG
+                !needsCode() || codeMatches(code) -> AuthSecurity.Outcome.ACCEPTED
+                else -> { wrongCode = true; AuthSecurity.Outcome.WRONG }
+            }
+        }
+        if (!result.accepted) return Result.failure(IllegalStateException(when {
+            result.retrySeconds > 0 -> "Too many password attempts. Try again in ${result.retrySeconds} seconds."
+            wrongCode -> WRONG_CODE
+            else -> "Incorrect password"
+        }))
+        Result.success(SessionCookie.set(r, auth.newSession()))
     }
+
+    /** A logged-in browser (not a viewer). */
+    private fun signedIn(r: Request) = synchronized(auth) { SessionCookie.tokens(r).any(auth::session) }
+
+    /** Two-step login is on. If its secret can't be read, nobody gets in with the password alone either. */
+    private fun needsCode() = twoStep.on || cfg.twoStepUnreadable
+    private fun codeMatches(code: String) = !cfg.twoStepUnreadable && twoStep.check(code)
 
     fun stop() {
         if (phoneInstance === this) phoneInstance = null
         gateTimer.shutdownNow()
-        synchronized(this) { gates.values.forEach { it.stop() }; gates.clear() }
+        synchronized(this) { gates.values.forEach { it.stop() }; gates.clear(); doors.values.forEach { it.door.stop() }; doors.clear() }
         routines.stop()
         batteryGuard.stop()
         repeater.suspend()
@@ -185,6 +260,15 @@ class Dashboard(private val ctx: Context) {
             "/share", "/share/" -> return Response(200, sharePage, "text/html; charset=utf-8", DirectShare.PAGE_HEADERS)
             "/share/app.js" -> return Response(200, shareScript, "text/javascript; charset=utf-8", DirectShare.PAGE_HEADERS)
         }
+        // The certificate to install, before any redirect: a browser may not accept HTTPS without it.
+        if (r.method == "GET" && r.path == "/ca.crt") return https?.let {
+            Response(200, it.authority.encoded, "application/x-x509-ca-cert", mapOf("Content-Disposition" to "attachment; filename=\"super-homedroid.crt\""))
+        } ?: Response.error(404, "HTTPS is not available on this phone")
+        if (insistOnHttps(r) && !r.path.startsWith("/desktop/v1/") && r.path != "/favicon.svg") {
+            return DoorCore.redirect(r.method, r.target, r.headers["host"])?.takeIf { !r.path.startsWith("/api/") }
+                ?.let { Response(302, ByteArray(0), "text/plain", mapOf("Location" to it)) }
+                ?: Response.error(403, "This phone only answers over HTTPS: use https:// in the address")
+        }
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) return page(r)
         if (r.method == "GET" && r.path == "/favicon.svg") {
             val svg = ctx.assets.open("favicon.svg").use { it.readBytes() }
@@ -208,7 +292,7 @@ class Dashboard(private val ctx: Context) {
             return Response.error(403, "Use the dashboard from its own address")
         }
         if (r.path == "/api/login" && r.method == "POST") return login(r)
-        if (auth.viewerSession(r.cookie(COOKIE)) && !auth.session(r.cookie(COOKIE))) return viewerRoute(r)
+        if (SessionCookie.tokens(r).any(auth::viewerSession) && !signedIn(r)) return viewerRoute(r)
         val access = authorize(r)
         access.refusal?.let { return it }
         // A read token answers like a viewer login: the same endpoints, the same redactions.
@@ -216,6 +300,7 @@ class Dashboard(private val ctx: Context) {
         val seg = r.path.removePrefix("/api/").split('/')
         if (seg[0] == "nodes" && seg.size >= 3) return cluster.proxy(r, seg[1], seg.drop(2)) { sessionValid(r) }
         if (seg[0] == "cluster") return clusterRoute(r, seg.drop(1))
+        if (seg[0] == "security") return securityRoute(r, seg.drop(1))
         val response = route(r)
         // Tells a script author, without logging anything they sent.
         return if (access.password) response.withHeaders(ApiTokensCore.PASSWORD_DEPRECATION) else response
@@ -223,9 +308,9 @@ class Dashboard(private val ctx: Context) {
 
     /** Still logged in: rechecked while a forwarded terminal is open (a revoked token closes it). */
     private fun sessionValid(r: Request): Boolean {
-        if (synchronized(auth) { auth.session(r.cookie(COOKIE)) }) return true
+        if (signedIn(r)) return true
         val bearer = AuthSecurity.bearer(r.headers) ?: return false
-        return tokenFor(bearer)?.let { ApiTokensCore.allows(it, r.method, r.path, r.query) } ?: passwordMatches(bearer)
+        return tokenFor(bearer)?.let { ApiTokensCore.allows(it, r.method, r.path, r.query) } ?: (!needsCode() && passwordMatches(bearer))
     }
 
     private fun clusterRoute(r: Request, seg: List<String>): Response {
@@ -315,8 +400,8 @@ class Dashboard(private val ctx: Context) {
         val seg = r.path.removePrefix("/api/").split('/')
         return when {
             r.method == "POST" && seg == listOf("logout") -> {
-                auth.logout(r.cookie(COOKIE))
-                Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to "$COOKIE=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict"))
+                SessionCookie.tokens(r).forEach(auth::logout)
+                Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to SessionCookie.clear(r)))
             }
             seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
@@ -411,27 +496,99 @@ class Dashboard(private val ctx: Context) {
 
     private fun login(r: Request): Response {
         // Read before taking the lock: a slow body must not stall every other login and session check.
-        val password = r.json(PRE_AUTH_BODY).optString("password")
-        return synchronized(auth) { loginLocked(r, password) }
+        val body = r.json(PRE_AUTH_BODY)
+        return synchronized(auth) { loginLocked(r, body.optString("password"), body.optString("code"), body.optBoolean("remember")) }
     }
 
-    private fun loginLocked(r: Request, password: String): Response {
+    private fun loginLocked(r: Request, password: String, code: String, remember: Boolean): Response {
         // The password decides the role; both are checked under the same attempt limits.
         var role = ViewerAccessCore.ADMIN
-        val result = auth.password(r.client) {
-            passwordMatches(password) || viewerPasswordMatches(password).also { if (it) role = ViewerAccessCore.VIEWER }
+        var askCode: String? = null
+        var gaveCode = false
+        val result = auth.attempt(r.client) {
+            when {
+                passwordMatches(password) -> when {
+                    !needsCode() || auth.trusted(r.cookie(TRUST_COOKIE)) -> AuthSecurity.Outcome.ACCEPTED
+                    code.isBlank() -> { askCode = "Enter the code from your authenticator app"; AuthSecurity.Outcome.UNFINISHED }
+                    codeMatches(code) -> { gaveCode = true; AuthSecurity.Outcome.ACCEPTED }
+                    else -> { askCode = WRONG_CODE; AuthSecurity.Outcome.WRONG }
+                }
+                // Viewers can only look, so they get in with their password alone.
+                viewerPasswordMatches(password) -> { role = ViewerAccessCore.VIEWER; AuthSecurity.Outcome.ACCEPTED }
+                else -> AuthSecurity.Outcome.WRONG
+            }
         }
-        return if (result.accepted) newSession(r, role) else authError(result)
+        if (result.accepted) return newSession(r, role, trust = remember && gaveCode)
+        val ask = askCode
+        return if (ask != null && result.retrySeconds == 0L) Response.json(JSONObject().put("error", ask).put("needCode", true), 401) else authError(result)
     }
 
-    private fun newSession(r: Request, role: String = ViewerAccessCore.ADMIN): Response {
+    private fun newSession(r: Request, role: String = ViewerAccessCore.ADMIN, trust: Boolean = false, extra: JSONObject = JSONObject()): Response {
         val token = if (role == ViewerAccessCore.VIEWER) auth.newViewerSession() else auth.newSession()
-        return Response.json(
-            JSONObject().put("ok", true).put("role", role),
-            headers = mapOf("Set-Cookie" to "$COOKIE=$token; Max-Age=${AuthSecurity.SESSION_MS / 1000}; Path=/; HttpOnly; SameSite=Strict" +
-                if (AuthSecurity.secureCookie(r.headers)) "; Secure" else ""),
-        )
+        val headers = linkedMapOf("Set-Cookie" to SessionCookie.set(r, token))
+        // Header names ignore case, so this is a second cookie. It only ever goes back to the login itself.
+        if (trust) headers["set-cookie"] = "$TRUST_COOKIE=${auth.trust()}; Max-Age=${AuthSecurity.TRUST_MS / 1000}; Path=/api/login; HttpOnly; SameSite=Strict" +
+            if (r.tls || AuthSecurity.secureCookie(r.headers)) "; Secure" else ""
+        return Response.json(extra.put("ok", true).put("role", role), headers = headers)
     }
+
+    /** HTTPS and two-step login: only from a logged-in browser on this phone, never with a token or from another phone. */
+    private fun securityRoute(r: Request, seg: List<String>): Response {
+        if (!signedIn(r)) return Response.error(403, "Change this from the dashboard on this phone")
+        val body = if (r.method == "POST") r.json() else JSONObject()
+        /** Runs [change] once the password (and, with two-step login on, a code) is right. */
+        fun confirmed(change: () -> Response): Response = synchronized(auth) {
+            var wrongCode = false
+            val result = auth.attempt(r.client) {
+                when {
+                    !passwordMatches(body.optString("password")) -> AuthSecurity.Outcome.WRONG
+                    !needsCode() || codeMatches(body.optString("code")) -> AuthSecurity.Outcome.ACCEPTED
+                    else -> { wrongCode = true; AuthSecurity.Outcome.WRONG }
+                }
+            }
+            when {
+                result.accepted -> change()
+                wrongCode && result.retrySeconds == 0L -> Response.error(403, WRONG_CODE)
+                else -> authError(result, 403)
+            }
+        }
+        return when {
+            r.method == "GET" && seg.isEmpty() -> Response.json(securityJson(r))
+            r.method != "POST" -> Response.error(404, "No such security endpoint")
+            seg == listOf("https") -> when {
+                https == null -> Response.error(400, "HTTPS is not available on this phone")
+                // Proof that this browser gets through; otherwise the switch could lock everyone out.
+                body.optBoolean("only") && !r.tls -> Response.error(409, "Open the dashboard over https:// first, then turn this on there")
+                else -> { cfg.httpsOnly = body.optBoolean("only"); Response.json(securityJson(r)) }
+            }
+            seg == listOf("two-step", "begin") -> if (needsCode()) Response.error(409, "Two-step login is already on") else confirmed {
+                val secret = twoStep.begin()
+                Response.json(JSONObject().put("secret", secret).put("uri", TotpCore.uri(secret, Build.MODEL.orEmpty().ifEmpty { "phone" })))
+            }
+            seg == listOf("two-step", "confirm") -> synchronized(auth) {
+                val codes = if (needsCode()) null else twoStep.confirm(body.optString("code"))
+                if (codes == null) Response.error(400, "That code doesn't match. Check that the clock of this phone and of your authenticator are right.")
+                else {
+                    // Browsers that logged in without a code start over; this one goes on.
+                    auth.revokeSessions()
+                    newSession(r, extra = JSONObject().put("recovery", jsonArray(codes)))
+                }
+            }
+            seg == listOf("two-step", "off") -> confirmed { twoStep.off(); auth.forgetBrowsers(); Response.json(securityJson(r)) }
+            seg == listOf("two-step", "recovery") -> confirmed {
+                twoStep.renewRecovery()?.let { Response.json(JSONObject().put("recovery", jsonArray(it))) } ?: Response.error(409, "Two-step login is off")
+            }
+            seg == listOf("two-step", "forget") -> synchronized(auth) { auth.forgetBrowsers(); Response.json(securityJson(r)) }
+            else -> Response.error(404, "No such security endpoint")
+        }
+    }
+
+    private fun securityJson(r: Request) = JSONObject()
+        .put("https", https?.let {
+            JSONObject().put("secure", r.tls).put("only", cfg.httpsOnly).put("name", it.name).put("fingerprint", it.fingerprint)
+                .put("until", it.certificate.notAfter.time).put("port", cfg.dashboardPort)
+        } ?: JSONObject.NULL)
+        .put("twoStep", JSONObject().put("on", needsCode()).put("recoveryLeft", twoStep.recoveryLeft).put("trusted", auth.trustedBrowsers))
 
     /** Who made a request: [refusal] if nobody allowed to, the API [token] used, or the [password] as Bearer. */
     private class Access(val refusal: Response? = null, val token: ApiTokensCore.Token? = null, val password: Boolean = false)
@@ -445,7 +602,7 @@ class Dashboard(private val ctx: Context) {
      * can't lock its address, or the account, out of logging in. Passwords are.
      */
     private fun authorize(r: Request): Access {
-        if (synchronized(auth) { auth.session(r.cookie(COOKIE)) }) return Access()
+        if (signedIn(r)) return Access()
         val bearer = AuthSecurity.bearer(r.headers) ?: return Access(Response.error(401, "log in first"))
         val token = tokenFor(bearer)
         if (token != null) {
@@ -456,6 +613,8 @@ class Dashboard(private val ctx: Context) {
         }
         val unknownToken = Access(Response.error(401, "Unknown, revoked or expired API token"))
         if (ApiTokensCore.looksLikeToken(bearer) && !cfg.dashboardPassword.startsWith(ApiTokensCore.PREFIX)) return unknownToken
+        // The password alone is half a login then, and this answer must not tell whether it is right.
+        if (needsCode()) return Access(Response.error(401, "Two-step login is on: use an API token instead of the password"))
         val result = synchronized(auth) { auth.password(r.client) { passwordMatches(bearer) } }
         if (!result.accepted) return Access(authError(result))
         notePasswordBearer()
@@ -482,7 +641,7 @@ class Dashboard(private val ctx: Context) {
     /** Listing, making and revoking API tokens: only from a logged-in browser on this phone. */
     private fun tokensRoute(r: Request, seg: List<String>, peer: Peer?): Response {
         // Checked before taking the token lock: the two locks are never held together.
-        if (peer != null || !synchronized(auth) { auth.session(r.cookie(COOKIE)) }) {
+        if (peer != null || !signedIn(r)) {
             return Response.error(403, "Manage API tokens from the dashboard on this phone")
         }
         val body = if (r.method == "POST") r.json() else JSONObject()
@@ -575,6 +734,7 @@ class Dashboard(private val ctx: Context) {
             .put("version", ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName)
             .put("metrics", Metrics.sample(ctx))
             .put("node", JSONObject().put("id", cluster.state.id).put("name", cluster.name))
+            .put("https", JSONObject().put("ports", securePorts()))
     }
 
     private fun servicesJson() = jsonArray(
@@ -626,6 +786,7 @@ class Dashboard(private val ctx: Context) {
                 .put("description", a.description)
                 .put("port", a.port)
                 .put("openable", a.openable)
+                .put("https", a.https)
                 .put("hasConnection", installed && a.connection != null)
                 .put("size", a.size)
                 .put("kind", "app")
@@ -1513,6 +1674,7 @@ class Dashboard(private val ctx: Context) {
                 cfg.dashboardPassword = password
                 cfg.passwordBearerUsed = 0
                 auth.revokeSessions()
+                auth.forgetBrowsers()
                 return newSession(r)
             }
         }
@@ -1634,7 +1796,7 @@ class Dashboard(private val ctx: Context) {
             return synchronized(live.auth) {
                 if (phoneInstance !== live) null else {
                     val token = live.auth.newSession()
-                    "$COOKIE=$token; Max-Age=${AuthSecurity.SESSION_MS / 1000}; Path=/; HttpOnly; SameSite=Strict"
+                    "${SessionCookie.NAME}=$token; Max-Age=${AuthSecurity.SESSION_MS / 1000}; Path=/; HttpOnly; SameSite=Strict"
                 }
             }
         }
@@ -1650,10 +1812,24 @@ class Dashboard(private val ctx: Context) {
             if (live != null) synchronized(live.auth) {
                 live.cfg.dashboardPassword = password
                 live.auth.revokeSessions()
+                live.auth.forgetBrowsers()
             } else {
                 val config = Config(ctx)
                 config.dashboardPassword = password
-                AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).revokeSessions()
+                AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).run { revokeSessions(); forgetBrowsers() }
+            }
+        }
+
+        /** For someone who lost their authenticator and recovery codes but holds the phone. */
+        fun turnOffTwoStepFromPhone(ctx: Context) {
+            val live = phoneInstance
+            if (live != null) synchronized(live.auth) {
+                live.twoStep.off()
+                live.auth.forgetBrowsers()
+            } else {
+                val config = Config(ctx)
+                config.twoStep = ""
+                AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).forgetBrowsers()
             }
         }
 
@@ -1678,7 +1854,9 @@ class Dashboard(private val ctx: Context) {
             }
         }
 
-        private const val COOKIE = "homedroid_session"
+        /** Says that this browser gave a login code in the last 30 days. */
+        private const val TRUST_COOKIE = "homedroid_known"
+        private const val WRONG_CODE = "That code is wrong or was already used"
         private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2",
             "Rubik-latin.woff2", "Rubik-latin-ext.woff2", "Rubik-cyrillic.woff2", "Rubik-arabic.woff2")
 

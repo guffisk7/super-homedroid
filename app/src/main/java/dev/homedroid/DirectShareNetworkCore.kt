@@ -12,7 +12,8 @@ object DirectShareNetworkCore {
         val origin = runCatching { URI(headers["origin"] ?: return null) }.getOrNull() ?: return null
         if (origin.host == null || !AuthSecurity.browserAllowed("POST", headers)) return null
         val address = FirewallCore.parseIp(remote) ?: return null
-        val peer = if (FirewallCore.loopback(address)) {
+        val direct = !FirewallCore.loopback(address)
+        val peer = if (!direct) {
             // A loopback reverse proxy can supply its most recent hop. Public tunnel visitors
             // and proxies without an original address stay outside the device list.
             if ("cf-connecting-ip" in headers) return null
@@ -27,10 +28,12 @@ object DirectShareNetworkCore {
         } else address
         if (privateNetworks.none { it.contains(peer) }) return null
         val network = networks.filter { it.contains(peer) }.maxByOrNull { it.prefix } ?: return null
-        if (origin.scheme == "http") {
+        if (direct || origin.scheme == "http") {
             val destination = FirewallCore.parseIp(origin.host) ?: return null
             if (!network.contains(destination)) return null
         }
-        return "${origin.toString().lowercase(Locale.ROOT)}@${network}"
+        // The phone answers on the same port with and without TLS: both are one page, with one list of devices.
+        val page = if (direct) "http://${origin.rawAuthority}" else origin.toString()
+        return "${page.lowercase(Locale.ROOT)}@${network}"
     }
 }

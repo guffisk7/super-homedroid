@@ -20,10 +20,10 @@ const ASSETS = path.join(ROOT, 'app/src/main/assets');
 const LIST = path.join(ASSETS, 'store.json');
 const KEYS = path.join(ASSETS, 'store-keys.pem');
 
-const KEYS_ALLOWED = ['id', 'name', 'version', 'icon', 'website', 'description', 'port', 'openable', 'size', 'arches', 'images',
+const KEYS_ALLOWED = ['id', 'name', 'version', 'icon', 'website', 'description', 'port', 'openable', 'https', 'size', 'arches', 'images',
   'services', 'storage', 'connection', 'setupNotice', 'resources', 'translations', 'minApp'];
 /** What an install consists of. A change to any of these is an update; a new description is not. */
-const INSTALLED = ['version', 'port', 'openable', 'arches', 'images', 'services', 'storage', 'connection', 'setupNotice'];
+const INSTALLED = ['version', 'port', 'openable', 'https', 'arches', 'images', 'services', 'storage', 'connection', 'setupNotice'];
 const SERVICE_KEYS = ['name', 'image', 'run', 'args', 'env', 'binds', 'sysvipc'];
 const LOCALES = ['pt-BR', 'ar', 'ru', 'de'];
 const isText = (v, max) => typeof v === 'string' && v.trim() === v && v.length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v);

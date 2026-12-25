@@ -99,6 +99,11 @@ class AppDef(
     val custom: Boolean = false,
     /** Homedroid's login in front of the app's web page; null when the app is reached directly. */
     val gate: GateSpec? = null,
+    /**
+     * The app's page only works, or is only safe, over HTTPS. It listens on 127.0.0.1, and other
+     * devices reach it through its secure door (see [SecureDoor]).
+     */
+    val https: Boolean = false,
     /** Set for apps from the store list instead of assets/apps.json. */
     val store: StoreInfo? = null,
 ) {
@@ -231,6 +236,7 @@ class Apps(ctx: Context, private val paths: Paths) {
                         require(auth in GateAuthCore.KINDS && file.startsWith("/") && ".." !in file.split('/')) { "${o.getString("id")}: unknown gate.auth or gate.authFile" }
                         GateSpec(internal, auth, file, g.optBoolean("rewriteHost", false))
                     },
+                    https = o.optBoolean("https", false),
                     store = store(o),
                 )
             }
