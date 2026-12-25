@@ -7,6 +7,8 @@
 //
 //   node tools/device-smoke.mjs <folder for screenshots and logs> [id ...]
 //
+// The ids are store apps, and vaultwarden, which works only over the phone's own HTTPS.
+//
 //   APK          the APK to install; without it, the newest build of main is fetched (tools/fetch-apk.mjs)
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
@@ -17,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
-import {checkSecurity, secure} from './device-security.mjs';
+import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
 
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
 if (!out) { console.error('usage: node tools/device-smoke.mjs <out> [id ...]'); process.exit(1); }
@@ -193,6 +195,20 @@ try {
   console.log(`ok   the dashboard is served, with its ${parts.length} fonts and scripts`);
   const drift = Number(shell('date +%s')) * 1000 - Date.now();
   const ca = await checkSecurity({port: dashboard, password, api, clock: () => Date.now() + drift});
+  const own = (await api('status')).ips.find(ip => /^\d+(\.\d+){3}$/.test(ip));
+  if (own) await checkHttpsOnly({ca, port: dashboard, password, plain: p => shell(`printf 'GET ${p} HTTP/1.1\\r\\nHost: ${own}:8800\\r\\nConnection: close\\r\\n\\r\\n' | toybox nc -w 5 ${own} 8800 | head -c 600 | tr -cd '\\11\\12\\15\\40-\\176'`)});
+  else console.log('info skipped HTTPS only: the phone has no address on a network');
+  if (!ids.length || ids.includes('vaultwarden')) {
+    try {
+      await api('modules/vaultwarden/install', {});
+      await job('installing Vaultwarden', 20);
+      const door = forward(28000);
+      await until('Vaultwarden over HTTPS', 90, async () => (await secure(ca, door)).status === 200);
+      await checkVaultwarden(ca, door);
+      await api('modules/vaultwarden/remove', {deleteData: true});
+      await job('removing Vaultwarden', 5);
+    } catch (e) { failed.push('vaultwarden'); console.log(`FAIL Vaultwarden: ${e.message}`); }
+  }
 
   for (const m of wanted) {
     try {

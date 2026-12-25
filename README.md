@@ -93,7 +93,7 @@ app](store/README.md).
 
 | Store app | Memory | CPU |
 | --- | --- | --- |
-| Actual Budget | 100–200 MB | low |
+| Actual Budget | 150–300 MB | low |
 | changedetection.io | 110–250 MB | low |
 | ezBookkeeping | 30–80 MB | low |
 | FreshRSS | 40–100 MB | low |

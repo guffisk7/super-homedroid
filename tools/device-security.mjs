@@ -63,3 +63,26 @@ export async function checkSecurity({port, password, api, clock}) {
   console.log('ok   two-step login: asks for a code, takes each once, takes a recovery code, remembers a browser, and turns off');
   return ca;
 }
+
+/** "HTTPS only", seen from the network and not from the phone itself. [plain]: a plain HTTP request to the phone's own address. */
+export async function checkHttpsOnly({ca, port, password, plain}) {
+  const headers = {'X-Homedroid-Request': '1'};
+  const first = await secure(ca, port, '/api/login', {method: 'POST', body: JSON.stringify({password}), headers});
+  const cookie = String(first.headers['set-cookie']).split(';')[0];
+  const set = async only => { const r = await secure(ca, port, '/api/security/https', {method: 'POST', body: JSON.stringify({only}), headers: {...headers, cookie}}); if (r.status !== 200) throw new Error(`HTTPS only: HTTP ${r.status} ${r.text}`); };
+  const seen = async () => { const out = []; for (const p of ['/', '/api/status', '/ca.crt']) out.push(await plain(p)); return out; };
+  const lead = r => `${/^HTTP\/1\.1 (\d+)/.exec(r)?.[1]}${/^location: https:/im.test(r) ? ' to https' : ''}`;
+  const before = (await seen()).map(lead);
+  await set(true);
+  let during; try { during = (await seen()).map(lead); } finally { await set(false); }
+  if (before.join() !== '200,401,200' || during.join() !== '302 to https,403,200') throw new Error(`HTTPS only: ${before} before, ${during} during`);
+  console.log('ok   HTTPS only: plain HTTP leads to the secure address, and the certificate can still be downloaded');
+}
+
+/** Vaultwarden works only when it is told that it is reached over HTTPS, and at which address. */
+export async function checkVaultwarden(ca, port) {
+  const page = await secure(ca, port), config = JSON.parse((await secure(ca, port, '/api/config')).text);
+  if (page.status !== 200 || !/vault|bitwarden/i.test(page.text)) throw new Error(`Vaultwarden's page: ${page.status}`);
+  if (!config.environment.api.startsWith(`https://127.0.0.1:${port}`)) throw new Error(`Vaultwarden thinks it is at ${config.environment.api}`);
+  console.log(`ok   Vaultwarden: opens over HTTPS and knows its secure address (version ${config.version})`);
+}

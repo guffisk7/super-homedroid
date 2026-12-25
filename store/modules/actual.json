@@ -43,7 +43,7 @@
     "passwordFile": "@data/.secret"
   },
   "resources": {
-    "ram": "100–200 MB",
+    "ram": "150–300 MB",
     "cpu": "low",
     "note": "The first start sets the password; after that you can change it in the app."
   },
