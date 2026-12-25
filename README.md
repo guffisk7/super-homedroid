@@ -26,7 +26,7 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 ## Plan
 
 1. ~~An app store that loads signed modules without an app update.~~ Done.
-2. A new dashboard.
+2. ~~A new dashboard.~~ Done: a new Home, Modules page and look.
 3. More integrations.
 4. HTTPS and two-factor login.
 
