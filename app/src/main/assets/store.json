@@ -1,7 +1,146 @@
 {
  "format": 1,
- "serial": 2,
+ "serial": 3,
  "modules": [
+  {
+   "id": "changedetection",
+   "name": "changedetection.io",
+   "version": "0.71.5",
+   "icon": "eye",
+   "website": "https://changedetection.io",
+   "description": "Watches web pages and tells you when they change: prices, stock, news, documents. It asks only for a password, which is under Connection details.",
+   "port": 5100,
+   "size": "≈ 900 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "ghcr.io/dgtlmoon/changedetection.io:0.71.5@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/bash",
+      "-c",
+      "cd /app && SALTED_PASS=$(python -c \"import os, hashlib as h, base64 as b; p = os.environ['LOGIN_PASSWORD'].encode(); s = h.sha256(b'changedetection' + p).digest(); print(b.b64encode(s + h.pbkdf2_hmac('sha256', p, s, 100000)).decode())\") && export SALTED_PASS && unset LOGIN_PASSWORD && exec python ./changedetection.py -d /datastore"
+     ],
+     "env": {
+      "PORT": "5100",
+      "LISTEN_HOST": "0.0.0.0",
+      "DISABLE_VERSION_CHECK": "true",
+      "LOGIN_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/datastore",
+       "/datastore"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "150–300 MB",
+    "cpu": "low",
+    "note": "Pages that need a full browser to show anything can't be watched."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Vigia páginas da web e avisa quando mudam: preços, estoque, notícias, documentos. Pede apenas uma senha, que está em Dados de conexão.",
+     "note": "Páginas que só funcionam em um navegador completo não podem ser vigiadas."
+    },
+    "ar": {
+     "description": "يراقب صفحات الويب ويخبرك عندما تتغير: الأسعار والتوفر والأخبار والمستندات. يطلب كلمة مرور فقط، وتجدها في بيانات الاتصال.",
+     "note": "لا يمكن مراقبة الصفحات التي تحتاج إلى متصفح كامل لعرض محتواها."
+    },
+    "ru": {
+     "description": "Следит за веб-страницами и сообщает об изменениях: цены, наличие, новости, документы. Спрашивает только пароль, он в «Данных подключения».",
+     "note": "Страницы, которым нужен полноценный браузер, отслеживать нельзя."
+    },
+    "de": {
+     "description": "Beobachtet Webseiten und meldet, wenn sie sich ändern: Preise, Verfügbarkeit, Nachrichten, Dokumente. Fragt nur nach einem Passwort, es steht unter „Verbindungsdaten“.",
+     "note": "Seiten, die nur in einem vollständigen Browser etwas anzeigen, lassen sich nicht beobachten."
+    }
+   },
+   "rev": "6e976ee57cc0d140"
+  },
+  {
+   "id": "ezbookkeeping",
+   "name": "ezBookkeeping",
+   "version": "2.2.0",
+   "icon": "coin",
+   "website": "https://ezbookkeeping.mayswind.net",
+   "description": "Track what you spend and earn: accounts, categories, budgets, receipts and charts, in any currency. Sign in as admin with the password under Connection details, then set your own currency.",
+   "port": 8088,
+   "size": "≈ 100 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/mayswind/ezbookkeeping:2.2.0@sha256:3ffc7b62ac20ccafa6c09c4cd69ba197e257c0dc0adaa0655a0532264c41f982"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-c",
+      "cd /ezbookkeeping && mkdir -p /data/storage && ./ezbookkeeping database update && { ./ezbookkeeping userdata user-get -n admin >/dev/null 2>&1 || ./ezbookkeeping userdata user-add -n admin -m admin@example.com -i Admin -p \"$FIRST_PASSWORD\" -c USD; } && unset FIRST_PASSWORD && exec ./ezbookkeeping server run"
+     ],
+     "env": {
+      "EBK_SERVER_HTTP_PORT": "8088",
+      "EBK_SECURITY_SECRET_KEY": "{{secret}}{{secret}}",
+      "EBK_DATABASE_DB_PATH": "/data/ezbookkeeping.db",
+      "EBK_STORAGE_LOCAL_FILESYSTEM_PATH": "/data/storage/",
+      "EBK_LOG_MODE": "console",
+      "EBK_USER_ENABLE_REGISTER": "false",
+      "FIRST_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/data"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "30–80 MB",
+    "cpu": "low",
+    "note": "Looks up exchange rates once in a while; everything else stays on this phone."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Acompanhe o que você gasta e ganha: contas, categorias, orçamentos, recibos e gráficos, em qualquer moeda. Entre como admin com a senha em Dados de conexão e defina sua moeda.",
+     "note": "Consulta taxas de câmbio de vez em quando; todo o resto fica neste celular."
+    },
+    "ar": {
+     "description": "تابع ما تنفقه وتكسبه: حسابات وفئات وميزانيات وإيصالات ورسوم بيانية بأي عملة. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، ثم اختر عملتك.",
+     "note": "يجلب أسعار الصرف من حين لآخر، وكل ما عدا ذلك يبقى على هذا الهاتف."
+    },
+    "ru": {
+     "description": "Учитывайте расходы и доходы: счета, категории, бюджеты, чеки и графики в любой валюте. Войдите как admin с паролем из «Данных подключения» и выберите свою валюту.",
+     "note": "Время от времени запрашивает курсы валют; всё остальное остаётся на этом телефоне."
+    },
+    "de": {
+     "description": "Behalte Ausgaben und Einnahmen im Blick: Konten, Kategorien, Budgets, Belege und Diagramme in jeder Währung. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an und stelle dann deine Währung ein.",
+     "note": "Ruft ab und zu Wechselkurse ab, alles andere bleibt auf diesem Handy."
+    }
+   },
+   "rev": "5c68e18f44d7dde9"
+  },
   {
    "id": "freshrss",
    "name": "FreshRSS",
@@ -254,6 +393,71 @@
    "rev": "b237c6cc1e7d6e91"
   },
   {
+   "id": "kavita",
+   "name": "Kavita",
+   "version": "0.9.2",
+   "icon": "book",
+   "website": "https://www.kavitareader.com",
+   "description": "Read your e-books, comics and manga in the browser, and pick up where you stopped on any device. After signing in, add a library with the folder /books.",
+   "port": 5000,
+   "size": "≈ 600 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/jvmilazz0/kavita:0.9.2@sha256:699638256eaf484bb634deb9a68dbf93b9aeb77562bfe2f90c9b57dbdfff2571"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "DOTNET_gcServer": "0"
+     },
+     "binds": [
+      [
+       "@data/config",
+       "/kavita/config"
+      ],
+      [
+       "@storage",
+       "/books"
+      ]
+     ]
+    }
+   ],
+   "storage": {
+    "path": "/books",
+    "label": "Books and comics"
+   },
+   "setupNotice": true,
+   "resources": {
+    "ram": "200–400 MB",
+    "cpu": "low",
+    "note": "It sends anonymous usage statistics to its developers until you turn that off in its server settings."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Leia seus e-books, quadrinhos e mangás no navegador e continue de onde parou em qualquer aparelho. Depois de entrar, adicione uma biblioteca com a pasta /books.",
+     "note": "Envia estatísticas de uso anônimas aos desenvolvedores até você desativar isso nas configurações do servidor."
+    },
+    "ar": {
+     "description": "اقرأ كتبك الإلكترونية والقصص المصورة والمانغا في المتصفح، وتابع من حيث توقفت على أي جهاز. بعد تسجيل الدخول أضف مكتبة بالمجلد /books.",
+     "note": "يرسل إحصاءات استخدام مجهولة إلى مطوريه حتى توقف ذلك في إعدادات الخادم."
+    },
+    "ru": {
+     "description": "Читайте электронные книги, комиксы и мангу в браузере и продолжайте с того же места на любом устройстве. После входа добавьте библиотеку с папкой /books.",
+     "note": "Отправляет разработчикам анонимную статистику, пока вы не отключите это в настройках сервера."
+    },
+    "de": {
+     "description": "Lies deine E-Books, Comics und Mangas im Browser und mach auf jedem Gerät dort weiter, wo du aufgehört hast. Füge nach der Anmeldung eine Bibliothek mit dem Ordner /books hinzu.",
+     "note": "Sendet anonyme Nutzungsstatistiken an die Entwickler, bis du das in den Servereinstellungen ausschaltest."
+    }
+   },
+   "rev": "7469679377f30e5b"
+  },
+  {
    "id": "linkding",
    "name": "linkding",
    "version": "1.47.0",
@@ -316,6 +520,74 @@
     }
    },
    "rev": "f33ab54940fdcb33"
+  },
+  {
+   "id": "mealie",
+   "name": "Mealie",
+   "version": "3.33.0",
+   "icon": "utensils",
+   "website": "https://mealie.io",
+   "description": "Your recipes in one place: import them from a link, plan the week and get the shopping list. Sign in as admin with the password under Connection details, then change it in your profile.",
+   "port": 9000,
+   "size": "≈ 1.2 GB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "ghcr.io/mealie-recipes/mealie:v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/bash",
+      "-c",
+      "cd /app && python -c \"import os; from mealie.core.config import get_app_settings as g; s = g(); s._DEFAULT_EMAIL = 'admin@example.com'; s._DEFAULT_PASSWORD = os.environ['FIRST_PASSWORD']; from mealie.db.init_db import main; main()\" && unset FIRST_PASSWORD && exec mealie"
+     ],
+     "env": {
+      "API_HOST": "0.0.0.0",
+      "API_PORT": "9000",
+      "ALLOW_SIGNUP": "false",
+      "FIRST_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/app/data"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "250–400 MB",
+    "cpu": "low",
+    "note": "Importing a recipe needs the internet; cooking from it doesn't."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Suas receitas em um só lugar: importe por um link, planeje a semana e gere a lista de compras. Entre como admin com a senha em Dados de conexão e depois troque-a no seu perfil.",
+     "note": "Importar uma receita precisa de internet; cozinhar com ela, não."
+    },
+    "ar": {
+     "description": "وصفاتك في مكان واحد: استوردها من رابط وخطط للأسبوع واحصل على قائمة التسوق. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، ثم غيّرها في ملفك الشخصي.",
+     "note": "يحتاج استيراد وصفة إلى الإنترنت، أما استخدامها فلا."
+    },
+    "ru": {
+     "description": "Все рецепты в одном месте: импорт по ссылке, план на неделю и список покупок. Войдите как admin с паролем из «Данных подключения», затем смените его в профиле.",
+     "note": "Для импорта рецепта нужен интернет, для готовки по нему — нет."
+    },
+    "de": {
+     "description": "Deine Rezepte an einem Ort: per Link importieren, die Woche planen, Einkaufsliste erhalten. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an und ändere es dann in deinem Profil.",
+     "note": "Zum Importieren eines Rezepts ist Internet nötig, zum Kochen danach nicht."
+    }
+   },
+   "rev": "55b7ae51f3e18e88"
   },
   {
    "id": "memos",
@@ -452,6 +724,259 @@
    "rev": "3bf6c72fe0d375ea"
   },
   {
+   "id": "paperless",
+   "name": "Paperless-ngx",
+   "version": "3.6.3",
+   "icon": "file",
+   "website": "https://docs.paperless-ngx.com",
+   "description": "Scan or upload letters, bills and PDFs, and find them again by any word in them. Sign in as admin with the password under Connection details. The first start takes a few minutes.",
+   "port": 8030,
+   "size": "≈ 3 GB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517",
+    "queue": "docker.io/valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"
+   },
+   "services": [
+    {
+     "name": "queue",
+     "image": "queue",
+     "run": [
+      "/bin/sh",
+      "-c",
+      "exec valkey-server --bind 127.0.0.1 --port 6390 --requirepass \"$QUEUE_PASSWORD\" --dir /data --save 60 1 --maxmemory-policy noeviction"
+     ],
+     "env": {
+      "QUEUE_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/queue",
+       "/data"
+      ]
+     ]
+    },
+    {
+     "name": "worker",
+     "image": "server",
+     "run": [
+      "/bin/bash",
+      "-c",
+      "cd /usr/src/paperless/src || exit 1; until python3 manage.py migrate --check --skip-checks >/dev/null 2>&1; do sleep 5; done; exec celery --skip-checks --app paperless worker --beat --loglevel INFO --without-mingle --without-gossip"
+     ],
+     "env": {
+      "PAPERLESS_REDIS": "redis://:{{secret}}@127.0.0.1:6390",
+      "PAPERLESS_SECRET_KEY": "{{secret}}{{secret}}{{secret}}",
+      "PAPERLESS_ADMIN_USER": "admin",
+      "PAPERLESS_ADMIN_PASSWORD": "{{secret}}",
+      "PAPERLESS_TASK_WORKERS": "1",
+      "PAPERLESS_THREADS_PER_WORKER": "2",
+      "PAPERLESS_ENABLE_UPDATE_CHECK": "false",
+      "PAPERLESS_SCRATCH_DIR": "/tmp/paperless",
+      "HOME": "/usr/src/paperless"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/usr/src/paperless/data"
+      ],
+      [
+       "@data/media",
+       "/usr/src/paperless/media"
+      ]
+     ]
+    },
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/bash",
+      "-c",
+      "set -e; cd /usr/src/paperless/src; mkdir -p /tmp/paperless ../data/index ../media/documents/originals ../media/documents/thumbnails; python3 manage.py migrate --skip-checks --no-input; python3 manage.py manage_superuser; python3 manage.py document_index reindex --if-needed --no-progress-bar; exec granian --interface asginl --ws --loop uvloop --host 0.0.0.0 --port 8030 --workers 1 paperless.asgi:application"
+     ],
+     "env": {
+      "PAPERLESS_REDIS": "redis://:{{secret}}@127.0.0.1:6390",
+      "PAPERLESS_SECRET_KEY": "{{secret}}{{secret}}{{secret}}",
+      "PAPERLESS_ADMIN_USER": "admin",
+      "PAPERLESS_ADMIN_PASSWORD": "{{secret}}",
+      "PAPERLESS_TASK_WORKERS": "1",
+      "PAPERLESS_THREADS_PER_WORKER": "2",
+      "PAPERLESS_ENABLE_UPDATE_CHECK": "false",
+      "PAPERLESS_SCRATCH_DIR": "/tmp/paperless",
+      "HOME": "/usr/src/paperless"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/usr/src/paperless/data"
+      ],
+      [
+       "@data/media",
+       "/usr/src/paperless/media"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "600–1100 MB",
+    "cpu": "high",
+    "note": "Reading the text of a new document uses all cores for a while. Works well with 4 GB of memory or more."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Digitalize ou envie cartas, contas e PDFs e encontre-os depois por qualquer palavra. Entre como admin com a senha em Dados de conexão. O primeiro início leva alguns minutos.",
+     "note": "Ler o texto de um documento novo usa todos os núcleos por um tempo. Recomendado com 4 GB de memória ou mais."
+    },
+    "ar": {
+     "description": "امسح الرسائل والفواتير وملفات PDF أو ارفعها، ثم اعثر عليها بأي كلمة فيها. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال. يستغرق التشغيل الأول بضع دقائق.",
+     "note": "تستخدم قراءة نص مستند جديد كل الأنوية لبعض الوقت. يُفضّل توفر ذاكرة 4 GB أو أكثر."
+    },
+    "ru": {
+     "description": "Сканируйте или загружайте письма, счета и PDF и находите их по любому слову. Войдите как admin с паролем из «Данных подключения». Первый запуск занимает несколько минут.",
+     "note": "Распознавание текста нового документа на время занимает все ядра. Рекомендуется от 4 ГБ памяти."
+    },
+    "de": {
+     "description": "Scanne Briefe, Rechnungen und PDFs oder lade sie hoch und finde sie über jedes Wort darin wieder. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an. Der erste Start dauert einige Minuten.",
+     "note": "Die Texterkennung eines neuen Dokuments lastet eine Weile alle Kerne aus. Empfohlen ab 4 GB Arbeitsspeicher."
+    }
+   },
+   "rev": "fb6da36d844ef17e"
+  },
+  {
+   "id": "radicale",
+   "name": "Radicale",
+   "version": "3.9.4",
+   "icon": "calendar",
+   "website": "https://radicale.org",
+   "description": "Your own calendars and contacts, synced to phones and computers over CalDAV and CardDAV (DAVx5, Thunderbird, Apple). Sign in as admin with the password under Connection details.",
+   "port": 5232,
+   "size": "≈ 150 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "ghcr.io/kozea/radicale:3.9.4@sha256:4a257f79ff001850d3b1e94943fc303ef22f24807e2f583289c803ca24c29cff"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "run": [
+      "/bin/sh",
+      "-c",
+      "cd /app && umask 077 && { [ -s /var/lib/radicale/users ] || echo \"admin:$LOGIN_PASSWORD\" > /var/lib/radicale/users; } && unset LOGIN_PASSWORD && exec /app/bin/python /app/bin/radicale --hosts 0.0.0.0:5232 --auth-type htpasswd --auth-htpasswd-filename /var/lib/radicale/users --auth-htpasswd-encryption plain --storage-filesystem-folder /var/lib/radicale/collections"
+     ],
+     "env": {
+      "LOGIN_PASSWORD": "{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/data",
+       "/var/lib/radicale"
+      ]
+     ]
+    }
+   ],
+   "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+   },
+   "resources": {
+    "ram": "40–80 MB",
+    "cpu": "low",
+    "note": "Events and contacts are plain files, so they are easy to back up."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Seus próprios calendários e contatos, sincronizados com celulares e computadores por CalDAV e CardDAV (DAVx5, Thunderbird, Apple). Entre como admin com a senha em Dados de conexão.",
+     "note": "Eventos e contatos são arquivos simples, fáceis de copiar."
+    },
+    "ar": {
+     "description": "تقويماتك وجهات اتصالك الخاصة، متزامنة مع الهواتف والحواسيب عبر CalDAV وCardDAV (DAVx5 وThunderbird وApple). سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال.",
+     "note": "الأحداث وجهات الاتصال ملفات عادية يسهل نسخها احتياطيًا."
+    },
+    "ru": {
+     "description": "Свои календари и контакты с синхронизацией на телефоны и компьютеры по CalDAV и CardDAV (DAVx5, Thunderbird, Apple). Войдите как admin с паролем из «Данных подключения».",
+     "note": "События и контакты — обычные файлы, их легко копировать."
+    },
+    "de": {
+     "description": "Eigene Kalender und Kontakte, per CalDAV und CardDAV mit Handys und Computern synchronisiert (DAVx5, Thunderbird, Apple). Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an.",
+     "note": "Termine und Kontakte sind einfache Dateien und leicht zu sichern."
+    }
+   },
+   "rev": "d9276da8ecbb576c"
+  },
+  {
+   "id": "searxng",
+   "name": "SearXNG",
+   "version": "2026.12.23-d8ac114e2",
+   "icon": "search",
+   "website": "https://docs.searxng.org",
+   "description": "Private web search: it asks many search engines at once and shows the results without ads or a profile of you. It has no login, so keep it on a network you trust.",
+   "port": 8888,
+   "size": "≈ 300 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/searxng/searxng:2026.12.23-d8ac114e2@sha256:a6f95ea67004427b18973163bebc6d4e43fe845cfa52710a0145490bf7721884"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "SEARXNG_PORT": "8888",
+      "GRANIAN_HOST": "0.0.0.0",
+      "SEARXNG_SECRET": "{{secret}}{{secret}}"
+     },
+     "binds": [
+      [
+       "@data/config",
+       "/etc/searxng"
+      ],
+      [
+       "@data/cache",
+       "/var/cache/searxng"
+      ]
+     ]
+    }
+   ],
+   "resources": {
+    "ram": "120–250 MB",
+    "cpu": "low",
+    "note": "The search engines see this phone's internet address, not the device you search from."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Busca privada na web: consulta vários buscadores de uma vez e mostra os resultados sem anúncios nem um perfil seu. Não tem login, então mantenha-o em uma rede de confiança.",
+     "note": "Os buscadores veem o endereço de internet deste celular, não o aparelho de onde você pesquisa."
+    },
+    "ar": {
+     "description": "بحث خاص في الويب: يسأل عدة محركات بحث معًا ويعرض النتائج بلا إعلانات ولا ملف تعريف عنك. لا يتطلب تسجيل دخول، لذا أبقه على شبكة تثق بها.",
+     "note": "ترى محركات البحث عنوان الإنترنت لهذا الهاتف، لا الجهاز الذي تبحث منه."
+    },
+    "ru": {
+     "description": "Приватный поиск: опрашивает сразу много поисковиков и показывает результаты без рекламы и слежки. Входа нет, поэтому держите его в доверенной сети.",
+     "note": "Поисковики видят интернет-адрес этого телефона, а не устройства, с которого вы ищете."
+    },
+    "de": {
+     "description": "Private Websuche: fragt viele Suchmaschinen gleichzeitig ab und zeigt die Ergebnisse ohne Werbung und ohne Profil von dir. Sie hat keine Anmeldung, lass sie also in einem vertrauenswürdigen Netzwerk.",
+     "note": "Die Suchmaschinen sehen die Internetadresse dieses Handys, nicht das Gerät, von dem du suchst."
+    }
+   },
+   "rev": "b86c0c9ccaa73e92"
+  },
+  {
    "id": "uptime-kuma",
    "name": "Uptime Kuma",
    "version": "2.5.13",
@@ -515,6 +1040,68 @@
     }
    },
    "rev": "a378de90cddfac9a"
+  },
+  {
+   "id": "vikunja",
+   "name": "Vikunja",
+   "version": "2.9.1",
+   "icon": "tasks",
+   "website": "https://vikunja.io",
+   "description": "To-do lists and projects for you and your household: lists, boards, calendars and reminders. Anyone who can open it can register an account, so keep it on a network you trust.",
+   "port": 3456,
+   "size": "≈ 150 MB",
+   "arches": [
+    "arm64",
+    "amd64"
+   ],
+   "images": {
+    "server": "docker.io/vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a"
+   },
+   "services": [
+    {
+     "name": "server",
+     "image": "server",
+     "env": {
+      "VIKUNJA_SERVICE_INTERFACE": ":3456",
+      "VIKUNJA_SERVICE_SECRET": "{{secret}}{{secret}}",
+      "VIKUNJA_DATABASE_TYPE": "sqlite",
+      "VIKUNJA_DATABASE_PATH": "/db/vikunja.db",
+      "VIKUNJA_FILES_BASEPATH": "/db/files",
+      "VIKUNJA_LOG_PATH": "/db/logs"
+     },
+     "binds": [
+      [
+       "@data/db",
+       "/db"
+      ]
+     ]
+    }
+   ],
+   "setupNotice": true,
+   "resources": {
+    "ram": "40–100 MB",
+    "cpu": "low",
+    "note": "Tasks and attachments are stored in one folder with the app's data."
+   },
+   "translations": {
+    "pt-BR": {
+     "description": "Listas de tarefas e projetos para você e sua casa: listas, quadros, calendários e lembretes. Quem conseguir abri-lo pode criar uma conta, então mantenha-o em uma rede de confiança.",
+     "note": "Tarefas e anexos ficam em uma única pasta com os dados do app."
+    },
+    "ar": {
+     "description": "قوائم مهام ومشاريع لك ولأسرتك: قوائم ولوحات وتقويمات وتذكيرات. يستطيع كل من يفتحه إنشاء حساب، لذا أبقه على شبكة تثق بها.",
+     "note": "تُحفظ المهام والمرفقات في مجلد واحد مع بيانات التطبيق."
+    },
+    "ru": {
+     "description": "Списки дел и проекты для вас и вашей семьи: списки, доски, календари и напоминания. Любой, кто может открыть приложение, может создать учётную запись, поэтому держите его в доверенной сети.",
+     "note": "Задачи и вложения хранятся в одной папке с данными приложения."
+    },
+    "de": {
+     "description": "Aufgabenlisten und Projekte für dich und deinen Haushalt: Listen, Boards, Kalender und Erinnerungen. Wer die App öffnen kann, kann ein Konto anlegen, lass sie also in einem vertrauenswürdigen Netzwerk.",
+     "note": "Aufgaben und Anhänge liegen in einem Ordner bei den Daten der App."
+    }
+   },
+   "rev": "f003b0fb403876c8"
   }
  ]
 }

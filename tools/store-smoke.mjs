@@ -12,7 +12,7 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS} from './store-logins.mjs';
 
-const START_MS = 240_000, HOST_ARCH = {x64: 'amd64', arm64: 'arm64'}[process.arch];
+const START_MS = 900_000, HOST_ARCH = {x64: 'amd64', arm64: 'arm64'}[process.arch];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const docker = (...a) => execFileSync('docker', a, {encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit']}).trim();
 

@@ -1,0 +1,67 @@
+{
+  "id": "changedetection",
+  "name": "changedetection.io",
+  "version": "0.71.5",
+  "icon": "eye",
+  "website": "https://changedetection.io",
+  "description": "Watches web pages and tells you when they change: prices, stock, news, documents. It asks only for a password, which is under Connection details.",
+  "port": 5100,
+  "size": "≈ 900 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "ghcr.io/dgtlmoon/changedetection.io:0.71.5@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/bash",
+        "-c",
+        "cd /app && SALTED_PASS=$(python -c \"import os, hashlib as h, base64 as b; p = os.environ['LOGIN_PASSWORD'].encode(); s = h.sha256(b'changedetection' + p).digest(); print(b.b64encode(s + h.pbkdf2_hmac('sha256', p, s, 100000)).decode())\") && export SALTED_PASS && unset LOGIN_PASSWORD && exec python ./changedetection.py -d /datastore"
+      ],
+      "env": {
+        "PORT": "5100",
+        "LISTEN_HOST": "0.0.0.0",
+        "DISABLE_VERSION_CHECK": "true",
+        "LOGIN_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/datastore",
+          "/datastore"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "150–300 MB",
+    "cpu": "low",
+    "note": "Pages that need a full browser to show anything can't be watched."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Vigia páginas da web e avisa quando mudam: preços, estoque, notícias, documentos. Pede apenas uma senha, que está em Dados de conexão.",
+      "note": "Páginas que só funcionam em um navegador completo não podem ser vigiadas."
+    },
+    "ar": {
+      "description": "يراقب صفحات الويب ويخبرك عندما تتغير: الأسعار والتوفر والأخبار والمستندات. يطلب كلمة مرور فقط، وتجدها في بيانات الاتصال.",
+      "note": "لا يمكن مراقبة الصفحات التي تحتاج إلى متصفح كامل لعرض محتواها."
+    },
+    "ru": {
+      "description": "Следит за веб-страницами и сообщает об изменениях: цены, наличие, новости, документы. Спрашивает только пароль, он в «Данных подключения».",
+      "note": "Страницы, которым нужен полноценный браузер, отслеживать нельзя."
+    },
+    "de": {
+      "description": "Beobachtet Webseiten und meldet, wenn sie sich ändern: Preise, Verfügbarkeit, Nachrichten, Dokumente. Fragt nur nach einem Passwort, es steht unter „Verbindungsdaten“.",
+      "note": "Seiten, die nur in einem vollständigen Browser etwas anzeigen, lassen sich nicht beobachten."
+    }
+  }
+}

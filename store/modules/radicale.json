@@ -1,0 +1,64 @@
+{
+  "id": "radicale",
+  "name": "Radicale",
+  "version": "3.9.4",
+  "icon": "calendar",
+  "website": "https://radicale.org",
+  "description": "Your own calendars and contacts, synced to phones and computers over CalDAV and CardDAV (DAVx5, Thunderbird, Apple). Sign in as admin with the password under Connection details.",
+  "port": 5232,
+  "size": "≈ 150 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "ghcr.io/kozea/radicale:3.9.4@sha256:4a257f79ff001850d3b1e94943fc303ef22f24807e2f583289c803ca24c29cff"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-c",
+        "cd /app && umask 077 && { [ -s /var/lib/radicale/users ] || echo \"admin:$LOGIN_PASSWORD\" > /var/lib/radicale/users; } && unset LOGIN_PASSWORD && exec /app/bin/python /app/bin/radicale --hosts 0.0.0.0:5232 --auth-type htpasswd --auth-htpasswd-filename /var/lib/radicale/users --auth-htpasswd-encryption plain --storage-filesystem-folder /var/lib/radicale/collections"
+      ],
+      "env": {
+        "LOGIN_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/var/lib/radicale"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "40–80 MB",
+    "cpu": "low",
+    "note": "Events and contacts are plain files, so they are easy to back up."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Seus próprios calendários e contatos, sincronizados com celulares e computadores por CalDAV e CardDAV (DAVx5, Thunderbird, Apple). Entre como admin com a senha em Dados de conexão.",
+      "note": "Eventos e contatos são arquivos simples, fáceis de copiar."
+    },
+    "ar": {
+      "description": "تقويماتك وجهات اتصالك الخاصة، متزامنة مع الهواتف والحواسيب عبر CalDAV وCardDAV (DAVx5 وThunderbird وApple). سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال.",
+      "note": "الأحداث وجهات الاتصال ملفات عادية يسهل نسخها احتياطيًا."
+    },
+    "ru": {
+      "description": "Свои календари и контакты с синхронизацией на телефоны и компьютеры по CalDAV и CardDAV (DAVx5, Thunderbird, Apple). Войдите как admin с паролем из «Данных подключения».",
+      "note": "События и контакты — обычные файлы, их легко копировать."
+    },
+    "de": {
+      "description": "Eigene Kalender und Kontakte, per CalDAV und CardDAV mit Handys und Computern synchronisiert (DAVx5, Thunderbird, Apple). Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an.",
+      "note": "Termine und Kontakte sind einfache Dateien und leicht zu sichern."
+    }
+  }
+}

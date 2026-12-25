@@ -1,0 +1,67 @@
+{
+  "id": "mealie",
+  "name": "Mealie",
+  "version": "3.33.0",
+  "icon": "utensils",
+  "website": "https://mealie.io",
+  "description": "Your recipes in one place: import them from a link, plan the week and get the shopping list. Sign in as admin with the password under Connection details, then change it in your profile.",
+  "port": 9000,
+  "size": "≈ 1.2 GB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "ghcr.io/mealie-recipes/mealie:v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/bash",
+        "-c",
+        "cd /app && python -c \"import os; from mealie.core.config import get_app_settings as g; s = g(); s._DEFAULT_EMAIL = 'admin@example.com'; s._DEFAULT_PASSWORD = os.environ['FIRST_PASSWORD']; from mealie.db.init_db import main; main()\" && unset FIRST_PASSWORD && exec mealie"
+      ],
+      "env": {
+        "API_HOST": "0.0.0.0",
+        "API_PORT": "9000",
+        "ALLOW_SIGNUP": "false",
+        "FIRST_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/app/data"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "250–400 MB",
+    "cpu": "low",
+    "note": "Importing a recipe needs the internet; cooking from it doesn't."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Suas receitas em um só lugar: importe por um link, planeje a semana e gere a lista de compras. Entre como admin com a senha em Dados de conexão e depois troque-a no seu perfil.",
+      "note": "Importar uma receita precisa de internet; cozinhar com ela, não."
+    },
+    "ar": {
+      "description": "وصفاتك في مكان واحد: استوردها من رابط وخطط للأسبوع واحصل على قائمة التسوق. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، ثم غيّرها في ملفك الشخصي.",
+      "note": "يحتاج استيراد وصفة إلى الإنترنت، أما استخدامها فلا."
+    },
+    "ru": {
+      "description": "Все рецепты в одном месте: импорт по ссылке, план на неделю и список покупок. Войдите как admin с паролем из «Данных подключения», затем смените его в профиле.",
+      "note": "Для импорта рецепта нужен интернет, для готовки по нему — нет."
+    },
+    "de": {
+      "description": "Deine Rezepte an einem Ort: per Link importieren, die Woche planen, Einkaufsliste erhalten. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an und ändere es dann in deinem Profil.",
+      "note": "Zum Importieren eines Rezepts ist Internet nötig, zum Kochen danach nicht."
+    }
+  }
+}

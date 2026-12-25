@@ -1,0 +1,61 @@
+{
+  "id": "vikunja",
+  "name": "Vikunja",
+  "version": "2.9.1",
+  "icon": "tasks",
+  "website": "https://vikunja.io",
+  "description": "To-do lists and projects for you and your household: lists, boards, calendars and reminders. Anyone who can open it can register an account, so keep it on a network you trust.",
+  "port": 3456,
+  "size": "≈ 150 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "env": {
+        "VIKUNJA_SERVICE_INTERFACE": ":3456",
+        "VIKUNJA_SERVICE_SECRET": "{{secret}}{{secret}}",
+        "VIKUNJA_DATABASE_TYPE": "sqlite",
+        "VIKUNJA_DATABASE_PATH": "/db/vikunja.db",
+        "VIKUNJA_FILES_BASEPATH": "/db/files",
+        "VIKUNJA_LOG_PATH": "/db/logs"
+      },
+      "binds": [
+        [
+          "@data/db",
+          "/db"
+        ]
+      ]
+    }
+  ],
+  "setupNotice": true,
+  "resources": {
+    "ram": "40–100 MB",
+    "cpu": "low",
+    "note": "Tasks and attachments are stored in one folder with the app's data."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Listas de tarefas e projetos para você e sua casa: listas, quadros, calendários e lembretes. Quem conseguir abri-lo pode criar uma conta, então mantenha-o em uma rede de confiança.",
+      "note": "Tarefas e anexos ficam em uma única pasta com os dados do app."
+    },
+    "ar": {
+      "description": "قوائم مهام ومشاريع لك ولأسرتك: قوائم ولوحات وتقويمات وتذكيرات. يستطيع كل من يفتحه إنشاء حساب، لذا أبقه على شبكة تثق بها.",
+      "note": "تُحفظ المهام والمرفقات في مجلد واحد مع بيانات التطبيق."
+    },
+    "ru": {
+      "description": "Списки дел и проекты для вас и вашей семьи: списки, доски, календари и напоминания. Любой, кто может открыть приложение, может создать учётную запись, поэтому держите его в доверенной сети.",
+      "note": "Задачи и вложения хранятся в одной папке с данными приложения."
+    },
+    "de": {
+      "description": "Aufgabenlisten und Projekte für dich und deinen Haushalt: Listen, Boards, Kalender und Erinnerungen. Wer die App öffnen kann, kann ein Konto anlegen, lass sie also in einem vertrauenswürdigen Netzwerk.",
+      "note": "Aufgaben und Anhänge liegen in einem Ordner bei den Daten der App."
+    }
+  }
+}

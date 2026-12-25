@@ -1,0 +1,70 @@
+{
+  "id": "ezbookkeeping",
+  "name": "ezBookkeeping",
+  "version": "2.2.0",
+  "icon": "coin",
+  "website": "https://ezbookkeeping.mayswind.net",
+  "description": "Track what you spend and earn: accounts, categories, budgets, receipts and charts, in any currency. Sign in as admin with the password under Connection details, then set your own currency.",
+  "port": 8088,
+  "size": "≈ 100 MB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "docker.io/mayswind/ezbookkeeping:2.2.0@sha256:3ffc7b62ac20ccafa6c09c4cd69ba197e257c0dc0adaa0655a0532264c41f982"
+  },
+  "services": [
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/sh",
+        "-c",
+        "cd /ezbookkeeping && mkdir -p /data/storage && ./ezbookkeeping database update && { ./ezbookkeeping userdata user-get -n admin >/dev/null 2>&1 || ./ezbookkeeping userdata user-add -n admin -m admin@example.com -i Admin -p \"$FIRST_PASSWORD\" -c USD; } && unset FIRST_PASSWORD && exec ./ezbookkeeping server run"
+      ],
+      "env": {
+        "EBK_SERVER_HTTP_PORT": "8088",
+        "EBK_SECURITY_SECRET_KEY": "{{secret}}{{secret}}",
+        "EBK_DATABASE_DB_PATH": "/data/ezbookkeeping.db",
+        "EBK_STORAGE_LOCAL_FILESYSTEM_PATH": "/data/storage/",
+        "EBK_LOG_MODE": "console",
+        "EBK_USER_ENABLE_REGISTER": "false",
+        "FIRST_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/data"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "30–80 MB",
+    "cpu": "low",
+    "note": "Looks up exchange rates once in a while; everything else stays on this phone."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Acompanhe o que você gasta e ganha: contas, categorias, orçamentos, recibos e gráficos, em qualquer moeda. Entre como admin com a senha em Dados de conexão e defina sua moeda.",
+      "note": "Consulta taxas de câmbio de vez em quando; todo o resto fica neste celular."
+    },
+    "ar": {
+      "description": "تابع ما تنفقه وتكسبه: حسابات وفئات وميزانيات وإيصالات ورسوم بيانية بأي عملة. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال، ثم اختر عملتك.",
+      "note": "يجلب أسعار الصرف من حين لآخر، وكل ما عدا ذلك يبقى على هذا الهاتف."
+    },
+    "ru": {
+      "description": "Учитывайте расходы и доходы: счета, категории, бюджеты, чеки и графики в любой валюте. Войдите как admin с паролем из «Данных подключения» и выберите свою валюту.",
+      "note": "Время от времени запрашивает курсы валют; всё остальное остаётся на этом телефоне."
+    },
+    "de": {
+      "description": "Behalte Ausgaben und Einnahmen im Blick: Konten, Kategorien, Budgets, Belege und Diagramme in jeder Währung. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an und stelle dann deine Währung ein.",
+      "note": "Ruft ab und zu Wechselkurse ab, alles andere bleibt auf diesem Handy."
+    }
+  }
+}

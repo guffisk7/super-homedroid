@@ -1,0 +1,125 @@
+{
+  "id": "paperless",
+  "name": "Paperless-ngx",
+  "version": "3.6.3",
+  "icon": "file",
+  "website": "https://docs.paperless-ngx.com",
+  "description": "Scan or upload letters, bills and PDFs, and find them again by any word in them. Sign in as admin with the password under Connection details. The first start takes a few minutes.",
+  "port": 8030,
+  "size": "≈ 3 GB",
+  "arches": [
+    "arm64",
+    "amd64"
+  ],
+  "images": {
+    "server": "ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517",
+    "queue": "docker.io/valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"
+  },
+  "services": [
+    {
+      "name": "queue",
+      "image": "queue",
+      "run": [
+        "/bin/sh",
+        "-c",
+        "exec valkey-server --bind 127.0.0.1 --port 6390 --requirepass \"$QUEUE_PASSWORD\" --dir /data --save 60 1 --maxmemory-policy noeviction"
+      ],
+      "env": {
+        "QUEUE_PASSWORD": "{{secret}}"
+      },
+      "binds": [
+        [
+          "@data/queue",
+          "/data"
+        ]
+      ]
+    },
+    {
+      "name": "worker",
+      "image": "server",
+      "run": [
+        "/bin/bash",
+        "-c",
+        "cd /usr/src/paperless/src || exit 1; until python3 manage.py migrate --check --skip-checks >/dev/null 2>&1; do sleep 5; done; exec celery --skip-checks --app paperless worker --beat --loglevel INFO --without-mingle --without-gossip"
+      ],
+      "env": {
+        "PAPERLESS_REDIS": "redis://:{{secret}}@127.0.0.1:6390",
+        "PAPERLESS_SECRET_KEY": "{{secret}}{{secret}}{{secret}}",
+        "PAPERLESS_ADMIN_USER": "admin",
+        "PAPERLESS_ADMIN_PASSWORD": "{{secret}}",
+        "PAPERLESS_TASK_WORKERS": "1",
+        "PAPERLESS_THREADS_PER_WORKER": "2",
+        "PAPERLESS_ENABLE_UPDATE_CHECK": "false",
+        "PAPERLESS_SCRATCH_DIR": "/tmp/paperless",
+        "HOME": "/usr/src/paperless"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/usr/src/paperless/data"
+        ],
+        [
+          "@data/media",
+          "/usr/src/paperless/media"
+        ]
+      ]
+    },
+    {
+      "name": "server",
+      "image": "server",
+      "run": [
+        "/bin/bash",
+        "-c",
+        "set -e; cd /usr/src/paperless/src; mkdir -p /tmp/paperless ../data/index ../media/documents/originals ../media/documents/thumbnails; python3 manage.py migrate --skip-checks --no-input; python3 manage.py manage_superuser; python3 manage.py document_index reindex --if-needed --no-progress-bar; exec granian --interface asginl --ws --loop uvloop --host 0.0.0.0 --port 8030 --workers 1 paperless.asgi:application"
+      ],
+      "env": {
+        "PAPERLESS_REDIS": "redis://:{{secret}}@127.0.0.1:6390",
+        "PAPERLESS_SECRET_KEY": "{{secret}}{{secret}}{{secret}}",
+        "PAPERLESS_ADMIN_USER": "admin",
+        "PAPERLESS_ADMIN_PASSWORD": "{{secret}}",
+        "PAPERLESS_TASK_WORKERS": "1",
+        "PAPERLESS_THREADS_PER_WORKER": "2",
+        "PAPERLESS_ENABLE_UPDATE_CHECK": "false",
+        "PAPERLESS_SCRATCH_DIR": "/tmp/paperless",
+        "HOME": "/usr/src/paperless"
+      },
+      "binds": [
+        [
+          "@data/data",
+          "/usr/src/paperless/data"
+        ],
+        [
+          "@data/media",
+          "/usr/src/paperless/media"
+        ]
+      ]
+    }
+  ],
+  "connection": {
+    "username": "admin",
+    "passwordFile": "@data/.secret"
+  },
+  "resources": {
+    "ram": "600–1100 MB",
+    "cpu": "high",
+    "note": "Reading the text of a new document uses all cores for a while. Works well with 4 GB of memory or more."
+  },
+  "translations": {
+    "pt-BR": {
+      "description": "Digitalize ou envie cartas, contas e PDFs e encontre-os depois por qualquer palavra. Entre como admin com a senha em Dados de conexão. O primeiro início leva alguns minutos.",
+      "note": "Ler o texto de um documento novo usa todos os núcleos por um tempo. Recomendado com 4 GB de memória ou mais."
+    },
+    "ar": {
+      "description": "امسح الرسائل والفواتير وملفات PDF أو ارفعها، ثم اعثر عليها بأي كلمة فيها. سجّل الدخول باسم admin بكلمة المرور في بيانات الاتصال. يستغرق التشغيل الأول بضع دقائق.",
+      "note": "تستخدم قراءة نص مستند جديد كل الأنوية لبعض الوقت. يُفضّل توفر ذاكرة 4 GB أو أكثر."
+    },
+    "ru": {
+      "description": "Сканируйте или загружайте письма, счета и PDF и находите их по любому слову. Войдите как admin с паролем из «Данных подключения». Первый запуск занимает несколько минут.",
+      "note": "Распознавание текста нового документа на время занимает все ядра. Рекомендуется от 4 ГБ памяти."
+    },
+    "de": {
+      "description": "Scanne Briefe, Rechnungen und PDFs oder lade sie hoch und finde sie über jedes Wort darin wieder. Melde dich als admin mit dem Passwort unter „Verbindungsdaten“ an. Der erste Start dauert einige Minuten.",
+      "note": "Die Texterkennung eines neuen Dokuments lastet eine Weile alle Kerne aus. Empfohlen ab 4 GB Arbeitsspeicher."
+    }
+  }
+}
