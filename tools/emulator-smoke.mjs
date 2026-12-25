@@ -31,6 +31,8 @@ async function tap(text) {
     let dump;
     try { dump = shell('cat /data/local/tmp/ui.xml'); } catch { throw new Error(said.trim()); }
     if (dump.includes(`text="${text}"`)) return dump;
+    // The emulator's own System UI can be too slow without a graphics card and puts a box over everything.
+    if (dump.includes('System UI isn')) shell('am force-stop com.android.systemui; input keyevent KEYCODE_BACK');
     throw new Error('it shows: ' + [...dump.matchAll(/text="([^"]+)"/g)].map(m => m[1]).slice(0, 25).join(' | '));
   });
   const [, x1, y1, x2, y2] = new RegExp(`text="${text}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(xml).map(Number);
@@ -68,6 +70,7 @@ try {
   adb('root'); adb('wait-for-device');
   try { adb('uninstall', PKG); } catch {}
   adb('install', '-g', apk);
+  shell('settings put global hide_error_dialogs 1; logcat -G 8M; logcat -c');
   // A password this script knows; the app encrypts it on first read, as it does for one left by an old version.
   const prefs = `/data/data/${PKG}/shared_prefs`, uid = shell(`stat -c %u /data/data/${PKG}`).trim();
   shell(`mkdir -p ${prefs} && echo '<?xml version="1.0" encoding="utf-8"?><map><string name="dashboard_password">${PASSWORD}</string></map>' > ${prefs}/config.xml && chown -R ${uid}:${uid} ${prefs} && chmod 771 ${prefs} && chmod 660 ${prefs}/config.xml && restorecon -R ${prefs}`);
@@ -129,4 +132,6 @@ try {
 fs.writeFileSync(path.join(out, 'logcat.txt'), adb('logcat', '-d', '-t', '6000'));
 const crash = adb('logcat', '-b', 'crash', '-d');
 if (crash.includes(PKG)) { failed.push('crash'); console.log(`FAIL the app crashed:\n${crash.slice(-6000)}`); }
+const stuck = adb('logcat', '-d').split('\n').filter(l => l.includes(`ANR in ${PKG}`));
+if (stuck.length) { failed.push('not responding'); console.log(`FAIL the app stopped responding:\n${stuck.join('\n')}`); }
 if (failed.length) { console.error(`Failed: ${[...new Set(failed)].join(', ')}`); process.exit(1); }
