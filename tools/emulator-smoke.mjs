@@ -37,7 +37,7 @@ async function tap(text) {
 
 let cookie = '';
 async function api(route, body) {
-  const r = await fetch(`http://127.0.0.1:${PORT}/api/${route}`, {method: body ? 'POST' : 'GET', headers: {cookie, 'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  const r = await fetch(`http://127.0.0.1:${PORT}/api/${route}`, {method: body ? 'POST' : 'GET', headers: {cookie, 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: body && JSON.stringify(body)});
   const text = await r.text();
   if (!r.ok) throw new Error(`${route}: HTTP ${r.status} ${text.slice(0, 200)}`);
   if (route === 'login') cookie = r.headers.get('set-cookie').split(';')[0];
