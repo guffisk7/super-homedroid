@@ -26,10 +26,12 @@ async function until(what, seconds, check) {
 
 /** Taps the control showing [text], as uiautomator sees the screen. */
 async function tap(text) {
-  const xml = await until(`"${text}" on screen`, 60, () => {
-    shell('uiautomator dump /data/local/tmp/ui.xml');
-    const dump = shell('cat /data/local/tmp/ui.xml');
-    return dump.includes(`text="${text}"`) && dump;
+  const xml = await until(`"${text}" on screen`, 90, () => {
+    const said = shell('rm -f /data/local/tmp/ui.xml; uiautomator dump /data/local/tmp/ui.xml 2>&1; true');
+    let dump;
+    try { dump = shell('cat /data/local/tmp/ui.xml'); } catch { throw new Error(said.trim()); }
+    if (dump.includes(`text="${text}"`)) return dump;
+    throw new Error('it shows: ' + [...dump.matchAll(/text="([^"]+)"/g)].map(m => m[1]).slice(0, 25).join(' | '));
   });
   const [, x1, y1, x2, y2] = new RegExp(`text="${text}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`).exec(xml).map(Number);
   shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);

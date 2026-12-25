@@ -41,3 +41,11 @@ key with `sh tools/make-store-key.sh`. Several public keys can be in the file, s
    The smoke test starts the app twice with the same data, as a normal user under proot, and checks that the
    generated login works and a wrong one does not. It cannot show how an app behaves on Android: try it on a
    phone too.
+
+## What Android lacks
+
+Found by running apps on the emulator (`.github/workflows/emulator.yml`), not by the smoke test:
+
+- Robust mutexes. uWSGI stops with "unable to make the mutex 'robust'"; `UWSGI_LOCK_ENGINE=ipcsem` with
+  `"sysvipc": true` on the service avoids them.
+- `sudo` and `service`. An image that starts helpers with them can hang: look for a setting that skips it.

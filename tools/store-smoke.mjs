@@ -41,7 +41,7 @@ function start(m, s, dirs, configs, home, secret, log) {
   });
   const argv = [...(s.run ?? [...(c.Entrypoint || []), ...(c.Cmd || [])]), ...(s.args || [])];
   const envBin = ['usr/bin/env', 'bin/env'].find(p => { try { fs.lstatSync(path.join(rootfs, p)); return true; } catch { return false; } });
-  const args = ['-0', '--link2symlink', '--kill-on-exit', '-r', rootfs, '-w', c.WorkingDir || '/root',
+  const args = ['-0', '--link2symlink', '--kill-on-exit', '-r', rootfs, '-w', c.WorkingDir || '/root', ...(s.sysvipc ? ['--sysvipc'] : []),
     '-b', '/dev', '-b', '/proc', '-b', '/sys', '-b', `${shm}:/dev/shm`, ...binds.flatMap(b => ['-b', b]),
     ...(envBin ? [`/${envBin}`, '-i', ...Object.entries(env).map(([k, v]) => `${k}=${v}`)] : []), ...argv];
   const out = fs.openSync(log, 'a');
