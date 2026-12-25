@@ -262,8 +262,21 @@ pre { margin: 0; background: var(--code); border-radius: var(--r-sm); padding: 1
 .module-avatar img { width: 28px; height: 28px; object-fit: contain; }
 .mod .title { font-weight: 650; font-size: calc(15px * var(--fs)); line-height: 1.3; margin-bottom: 2px; }
 .mod .desc { color: var(--text-2); font-size: calc(13px * var(--fs)); }
+/* Apps you can add: small tiles; one opens into the full card in place. */
+.chipbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.chipbar button { border: 1px solid var(--line-2); border-radius: 999px; background: none; color: var(--text-2); font: 500 var(--text-sm)/1 var(--font-sans); padding: 8px 13px; cursor: pointer; }
+.chipbar button:hover { background: var(--surface-2); color: var(--text); }
+.chipbar button[aria-pressed="true"] { background: var(--lit); border-color: var(--sill); color: var(--on-lit); }
+.shelf { align-items: start; }
+.tile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 14px 16px; }
+.tile .avatar { grid-row: 1 / 3; align-self: start; }
+.tile .title { font: 600 calc(15px * var(--fs))/1.3 var(--font-head); }
+.tile .desc { grid-column: 2 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text-2); font-size: calc(13px * var(--fs)); line-height: 1.5; }
+.tile .facts { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; color: var(--muted); font-size: calc(12px * var(--fs)); }
+.tile .facts span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .tile .facts svg.i { width: 13px; height: 13px; }
+.tile > .btn.ghost { justify-self: end; height: 28px; margin-top: 4px; padding: 0 8px; margin-inline-end: -8px; }
 .mod-res { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: calc(12px * var(--fs)); color: var(--text-2); }
-.mod-res > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.mod-res > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 5px; }
 .mod-res .i { width: 14px; height: 14px; opacity: .75; }
 .mod-res b { color: var(--text); font-weight: 600; }
 .mod-res .lvl.medium { color: var(--warn, #d97706); }
@@ -1577,6 +1590,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
           <button type="button" data-act="modFilter" data-filter="all" aria-pressed="true">All</button>
           <button type="button" data-act="modFilter" data-filter="running" aria-pressed="false">Running</button>
           <button type="button" data-act="modFilter" data-filter="installed" aria-pressed="false">Installed</button>
+          <button type="button" data-act="modFilter" data-filter="new" aria-pressed="false">Not installed</button>
         </div>
         <!-- Here, not in the Apps heading: that hides when a filter or search leaves no apps. -->
         <button type="button" id="modAdd" class="btn sm" data-act="addCustomMod">Add container</button>
@@ -1584,13 +1598,16 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <p id="modNoMatches" class="hint hidden" role="status"></p>
       <p id="modNoneRunning" class="hint hidden" role="status">No modules are running.</p>
       <button type="button" id="modShowAll" class="btn sm hidden" data-act="modFilter" data-filter="all">Show all</button>
-      <h2 id="modCoreHeading">Built-in</h2>
-      <div class="grid" id="modCore"></div>
       <div class="section-head" id="modAppsHeading">
         <h2>Apps</h2>
         <div class="acts" id="modAppsActs"></div>
       </div>
       <div class="grid" id="modApps"></div>
+      <h2 id="modCoreHeading">Built-in</h2>
+      <div class="grid" id="modCore"></div>
+      <div class="section-head" id="modShelfHeading"><h2>Add an app</h2></div>
+      <div class="chipbar" id="modCats" role="group" aria-label="Kind of app"></div>
+      <div class="grid shelf" id="modShelf"></div>
       <div class="mod-tools" id="modStore" style="margin-top:16px"></div>
     </section>
 
@@ -3120,6 +3137,17 @@ const DASH_ROWS = [
   ['That isn’t a valid hostname', 'Esse não é um nome de host válido', 'هذا ليس اسم مضيف صالحًا', 'Это не похоже на имя хоста', 'Das ist kein gültiger Hostname'],
   ['%1 is waiting for you', '%1 está esperando você', '%1 بانتظارك', '%1 ждёт вас', '%1 wartet auf dich'],
   ['See what it needs', 'Ver o que falta', 'اعرف ما يحتاجه', 'Посмотреть, что нужно', 'Ansehen, was fehlt'],
+  ['Downloads', 'Downloads', 'التنزيلات', 'Загрузки', 'Downloads'],
+  ['Details', 'Detalhes', 'التفاصيل', 'Подробнее', 'Details'],
+  ['Install %1', 'Instalar %1', 'تثبيت %1', 'Установить %1', '%1 installieren'],
+  ['Kind of app', 'Tipo de app', 'نوع التطبيق', 'Вид приложения', 'Art der App'],
+  ['Music, films and games', 'Música, filmes e jogos', 'موسيقى وأفلام وألعاب', 'Музыка, фильмы и игры', 'Musik, Filme und Spiele'],
+  ['Photos and files', 'Fotos e arquivos', 'صور وملفات', 'Фото и файлы', 'Fotos und Dateien'],
+  ['Smart home', 'Casa inteligente', 'المنزل الذكي', 'Умный дом', 'Smart Home'],
+  ['Notes and lists', 'Notas e listas', 'ملاحظات وقوائم', 'Заметки и списки', 'Notizen und Listen'],
+  ['Automation and code', 'Automação e código', 'أتمتة وبرمجة', 'Автоматизация и код', 'Automatisierung und Code'],
+  ['Privacy, mail and alerts', 'Privacidade, e-mail e alertas', 'خصوصية وبريد وتنبيهات', 'Приватность, почта и оповещения', 'Datenschutz, Mail und Hinweise'],
+  ['Details of %1', 'Detalhes de %1', 'تفاصيل %1', 'Подробнее: %1', 'Details zu %1'],
   ['Waiting for you', 'Esperando você', 'بانتظارك', 'Ждёт вас', 'Wartet auf dich'],
   ['Everything is running', 'Tudo está funcionando', 'كل شيء يعمل', 'Всё работает', 'Alles läuft'],
   ['%1 keeps crashing', '%1 continua travando', '%1 يتعطّل باستمرار', '%1 постоянно падает', '%1 stürzt immer wieder ab'],
@@ -5490,6 +5518,35 @@ function modCard(x) {
         <button class="btn ghost sm danger" data-act="deleteCustomMod" data-id="${esc(x.id)}" ${busy ? 'disabled' : ''}>${icon('trash')}Delete</button>` : ''}
     </div></div>`;
 }
+// What an app is for, so the list can be narrowed down. Yours (custom) and apps newer than this page have none.
+const MOD_KINDS = {
+  media: ['Music, films and games', ['jellyfin', 'navidrome', 'audiobookshelf', 'seerr', 'romm', 'fireshare', 'opentubex-sync', 'minecraft']],
+  downloads: ['Downloads', ['qbittorrent', 'aria2', 'prowlarr', 'radarr', 'sonarr', 'holyarrs', 'ytptube']],
+  files: ['Photos and files', ['immich', 'syncthing', 'filex']],
+  home: ['Smart home', ['homeassistant', 'mosquitto', 'node-red']],
+  notes: ['Notes and lists', ['freshrss', 'linkding', 'memos', 'homebox', 'brightbean']],
+  build: ['Automation and code', ['n8n', 'gitea', 'opencode', 'it-tools']],
+  safety: ['Privacy, mail and alerts', ['adguard', 'vaultwarden', 'stalwart', 'ntfy', 'uptime-kuma']],
+};
+let modKind = '';
+const modOpen = new Set(); // tiles opened into full cards
+/** An app that isn't installed, small: what it is, what it costs, Install. Details opens the full card. */
+function modTile(x) {
+  const locale = moduleConnectionLocale(), localized = localizedModules[x.id]?.[locale] || storeText(x, locale);
+  return `<div class="card tile">
+    ${moduleAvatar(x.id, x.store?.icon)}
+    <div class="title ellipsis"${localized?.name ? ` lang="${locale}"` : ''} translate="no">${esc(localized?.name || x.name)}</div>
+    <button class="btn sm" data-act="install" data-id="${esc(x.id)}" aria-label="Install ${esc(x.name)}" ${modules.job.running ? 'disabled' : ''}>Install</button>
+    <div class="desc"${localized ? ` lang="${locale}"` : ''}${x.custom ? ' translate="no"' : ''}>${esc(localized?.description || x.description)}</div>
+    <div class="facts">${x.resources?.ram ? `<span title="Memory">${icon('memory')}<bdi dir="ltr">${esc(x.resources.ram)}</bdi></span>` : ''}${x.size ? `<span title="Download">${icon('download')}<bdi dir="ltr">${esc(x.size)}</bdi></span>` : ''}</div>
+    <button type="button" class="btn ghost sm" data-act="modDetails" data-id="${esc(x.id)}" aria-label="Details of ${esc(x.name)}">Details</button></div>`;
+}
+function drawModKinds(shelf) {
+  const kinds = Object.entries(MOD_KINDS).filter(([, [, ids]]) => shelf.some(x => ids.includes(x.id)));
+  if (modKind && !kinds.some(([k]) => k === modKind)) modKind = '';
+  const chip = (k, name) => `<button type="button" data-act="modKind" data-kind="${k}" aria-pressed="${modKind === k}">${name}</button>`;
+  setHTML($('#modCats'), kinds.length > 1 ? chip('', 'All') + kinds.map(([k, [name]]) => chip(k, name)).join('') : '');
+}
 // Typical memory and CPU use (assets/resources.json): one quiet line plus what drives it.
 function modResources(r, note = null) {
   if (!r) return '';
@@ -5501,22 +5558,22 @@ function modResources(r, note = null) {
 // Filter and order: running first, then installed, then the rest, by name. [modHeld] is the list as
 // drawn: a poll keeps it and only appends new matches, so cards don't move or vanish while in use.
 // It is rebuilt on opening the page, changing the filter or changing phone.
-const MOD_FILTERS = ['all', 'running', 'installed'];
+const MOD_FILTERS = ['all', 'running', 'installed', 'new'];
 const MOD_ACTIVE = ['running', 'starting', 'backoff', 'stopping', 'ready', 'error']; // 'error': the repeater, on but failing
-let modFilter = 'all', modHeld = [];
+let modFilter = 'all', modHeld = [], modShelved = new Set(); // modShelved: in the lower list when drawn, and they stay there while they install
 const modStage = x => !x.installed ? 2 : x.enabled && MOD_ACTIVE.includes(x.state) ? 0 : 1;
 function modArrange(list) {
   const limit = modFilter === 'running' ? 0 : modFilter === 'installed' ? 1 : 2;
   const held = new Set(modHeld);
-  list.filter(x => modStage(x) <= limit && !held.has(x.id))
+  list.filter(x => (modFilter === 'new' ? x.installed === false : modStage(x) <= limit) && !held.has(x.id))
     .sort((a, b) => modStage(a) - modStage(b) || a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}))
-    .forEach(x => modHeld.push(x.id));
+    .forEach(x => { modHeld.push(x.id); if (x.installed === false) modShelved.add(x.id); });
   const byId = new Map(list.map(x => [x.id, x]));
   return modHeld.map(id => byId.get(id)).filter(Boolean);
 }
 function setModFilter(value) {
   modFilter = MOD_FILTERS.includes(value) ? value : 'all';
-  modHeld = [];
+  modHeld = []; modShelved.clear(); modOpen.clear();
   $$('#modFilter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === modFilter)));
   drawModuleList();
 }
@@ -5524,25 +5581,28 @@ function drawModuleList() {
   if (!modules) return;
   const query = $('#modSearch').value.trim().toLowerCase();
   const shown = modArrange([...modules.core, ...modules.apps]);
+  const ofKind = x => query || !modKind || MOD_KINDS[modKind][1].includes(x.id);
+  const core = new Set(modules.core.map(x => x.id)), apps = shown.filter(x => !core.has(x.id));
+  drawModKinds(query ? [] : apps.filter(x => modShelved.has(x.id)));
   let count = 0;
-  for (const [selector, group] of [['#modCore', modules.core], ['#modApps', modules.apps]]) {
-    const members = new Set(group.map(x => x.id));
-    const matches = shown.filter(x => members.has(x.id) && [x.name, x.id].some(value => value.toLowerCase().includes(query)));
-    setHTML($(selector), matches.map(modCard).join(''));
-    $(selector + 'Heading').classList.toggle('hidden', (!!query || modFilter !== 'all') && !matches.length);
+  for (const [selector, list, draw] of [['#modApps', apps.filter(x => !modShelved.has(x.id)), modCard], ['#modCore', shown.filter(x => core.has(x.id)), modCard],
+    ['#modShelf', apps.filter(x => modShelved.has(x.id) && ofKind(x)), x => x.installed || modOpen.has(x.id) ? modCard(x) : modTile(x)]]) {
+    const matches = list.filter(x => [x.name, x.id].some(value => value.toLowerCase().includes(query)));
+    setHTML($(selector), matches.map(draw).join(''));
+    $(selector + 'Heading').classList.toggle('hidden', !matches.length);
     count += matches.length;
   }
   $('#modNoMatches').classList.toggle('hidden', !query || count > 0);
   $('#modNoneRunning').classList.toggle('hidden', !!query || count > 0 || modFilter !== 'running');
   $('#modShowAll').classList.toggle('hidden', count > 0 || modFilter === 'all');
   setHTML($('#modAppsActs'), renderModAppsActsMarkup(modules));
-  setHTML($('#modStore'), query || modFilter !== 'all' ? '' : storeBar(modules.store));
+  setHTML($('#modStore'), query || !['all', 'new'].includes(modFilter) ? '' : storeBar(modules.store));
   $('#modAdd').disabled = !!modules.job?.running;
 }
 async function renderModules() {
   const targetNode = node, check = modCheckedNode !== targetNode;
   modules = await api('modules' + (check ? '?check=1' : ''));
-  if (check) modHeld = [];
+  if (check) { modHeld = []; modShelved.clear(); modOpen.clear(); }
   modCheckedNode = targetNode;
   renderJob(modules.job, $('#jobBox'));
   drawModuleList();
@@ -7538,7 +7598,10 @@ const ACT = {
   },
   toggleMod,
   /** From Home to one app's card. */
-  showModule(b) { location.hash = '#modules'; modFilter = 'all'; $('#modSearch').value = b.dataset.name; if (modules) drawModuleList(); },
+  showModule(b) { location.hash = '#modules'; $('#modSearch').value = b.dataset.name; setModFilter('all'); },
+  addApp() { location.hash = '#modules'; $('#modSearch').value = ''; setModFilter('new'); },
+  modKind(b) { modKind = b.dataset.kind; drawModuleList(); $(`#modCats [data-kind="${modKind}"]`)?.focus(); },
+  modDetails(b) { modOpen.add(b.dataset.id); drawModuleList(); },
   async storeOnline() {
     if (await ask({title: 'Look for new apps online?', confirm: 'Look for new apps',
       text: 'Once a day this phone downloads the list of store apps from GitHub, which sees its internet address. Only a list signed by Super Homedroid is used, and no app is installed without you.'})) await setStoreOnline(true);
@@ -8163,8 +8226,8 @@ function paintApps(el, d) {
   const cls = w => `win${w.lit ? ' lit' : ''}${w.bad ? ' bad' : ''}`;
   const windows = list.map(w => `<li>${w.port ? `<a class="${cls(w)}" href="${appUrl(w.port)}" target="_blank" rel="noopener">${face(w)}</a>`
     : w.deploy ? `<a class="${cls(w)}" href="#deploys">${face(w)}</a>` : `<button type="button" class="${cls(w)}" data-act="showModule" data-name="${esc(w.name)}">${face(w)}</button>`}</li>`).join('');
-  setHTML($('#ovApps', el), list.length ? `<ul class="wins">${windows}${viewer ? '' : `<li><a class="win add" href="#modules"><span class="pane">${icon('plus')}</span><span class="wn">Add an app</span></a></li>`}</ul>`
-    : `<div class="card empty">${icon('modules')}<div>Nothing installed yet. Pick an app and it runs on this phone.</div><a class="btn primary" href="#modules">Browse apps</a></div>`);
+  setHTML($('#ovApps', el), list.length ? `<ul class="wins">${windows}${viewer ? '' : `<li><button type="button" class="win add" data-act="addApp"><span class="pane">${icon('plus')}</span><span class="wn">Add an app</span></button></li>`}</ul>`
+    : `<div class="card empty">${icon('modules')}<div>Nothing installed yet. Pick an app and it runs on this phone.</div><button type="button" class="btn primary" data-act="addApp">Browse apps</button></div>`);
 }
 function paintPhone(el, d) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
@@ -13280,7 +13343,7 @@ const viewerCopy = {
 };
 const viewerText = () => viewerCopy[moduleConnectionLocale()] || viewerCopy.en;
 /** Buttons a viewer may still press: look and feel, signing out and closing dialogs. */
-const VIEWER_ACTS = new Set(['modFilter', 'theme', 'themeMode', 'logout', 'toggleJob', 'retry', 'closeLogs', 'closeGuide', 'guide', 'guideGo', 'guideStep', 'closePreview', 'liveClose']);
+const VIEWER_ACTS = new Set(['modFilter', 'modKind', 'modDetails', 'showModule', 'theme', 'themeMode', 'logout', 'toggleJob', 'retry', 'closeLogs', 'closeGuide', 'guide', 'guideGo', 'guideStep', 'closePreview', 'liveClose']);
 const viewerBlocks = act => document.documentElement.dataset.role === 'viewer' && !VIEWER_ACTS.has(act);
 function setRole(role) {
   const on = role === 'viewer', t = viewerText();

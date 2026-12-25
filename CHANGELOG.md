@@ -19,6 +19,8 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
 - A new Home in the dashboard: one sentence that says what is wrong and offers the fix, your apps as windows of
   a house (lit when they run, dark when they are off), and a drawing of the phone filled to its battery level.
   The old blocks can be added back under Edit layout.
+- The Modules page lists what is installed first. Apps you can add are small tiles below, sorted by what they
+  are for, and Not installed shows only those.
 - New colours and a heading font (Rubik) for the default light and dark themes, menu groups that fold, and
   Backups under Files & Data.
 - The dashboard translates sentences that are redrawn while the page is open.

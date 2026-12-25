@@ -91,7 +91,7 @@ class MainActivity : MobileActivity() {
         heat = design.banner(Tone.Warning, Icon.Thermometer, getString(R.string.home_warm_title),
             getString(R.string.home_warm_body))
         heat.view.visibility = View.GONE
-        page.addView(heat.view)
+        page.addView(heat.view, design.lp(top = Space.MD))
 
         doze = design.banner(Tone.Warning, Icon.Bolt, getString(R.string.home_doze_title),
             getString(R.string.home_doze_body), getString(R.string.home_doze_action)) {
@@ -101,7 +101,7 @@ class MainActivity : MobileActivity() {
             }
         }
         doze.view.visibility = View.GONE
-        page.addView(doze.view)
+        page.addView(doze.view, design.lp(top = Space.MD))
 
         page.addView(design.header(getString(R.string.home_vitals)))
         battery = design.gaugeTile(Icon.Battery, getString(R.string.home_battery))

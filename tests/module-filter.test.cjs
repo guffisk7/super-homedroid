@@ -1,4 +1,5 @@
-// Module filter and order on #modules: running first, the All / Running / Installed filter, and a list
+// Module filter and order on #modules: running first, the All / Running / Installed / Not installed filter,
+// the shelf of apps to add with its kinds, and a list
 // that does not move while the page polls.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,7 +18,7 @@ function setup() {
     }
     return elements.get(id);
   };
-  const buttons = ['all', 'running', 'installed'].map(filter => ({
+  const buttons = ['all', 'running', 'installed', 'new'].map(filter => ({
     dataset: {filter}, pressed: null, setAttribute(_, v) { this.pressed = v; },
   }));
   const data = {
@@ -39,9 +40,9 @@ function setup() {
     setHTML(el, markup) { el.html = markup; },
   });
   vm.runInContext(slice + `
-    modCard = x => x.id + ' ';
+    modCard = x => x.id + ' '; modTile = x => x.id + '? ';
     renderModAppsActsMarkup = () => '';
-    this.api_ = {renderModules, drawModuleList, setModFilter, setNode: n => { node = n; }};`, ctx);
+    this.api_ = {renderModules, drawModuleList, setModFilter, MOD_KINDS, setKind: k => { modKind = k; drawModuleList(); }, open: id => { modOpen.add(id); drawModuleList(); }, setNode: n => { node = n; }};`, ctx);
   const ids = selector => (element(selector).html || '').trim().split(' ').filter(Boolean);
   const hidden = selector => element(selector).classList.hidden;
   return {...ctx.api_, data, buttons, element, ids, hidden};
@@ -51,7 +52,8 @@ test('running modules come first, then installed, then the rest', async () => {
   const d = setup();
   await d.renderModules();
   assert.deepEqual(d.ids('#modCore'), ['wol', 'ssh']);
-  assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n', 'filex', 'aria2']);
+  assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n', 'filex']);
+  assert.deepEqual(d.ids('#modShelf'), ['aria2?'], 'an app to add is a small tile in its own list');
 });
 
 test('Running and Installed filter the list and mark the pressed button', async () => {
@@ -60,13 +62,17 @@ test('Running and Installed filter the list and mark the pressed button', async 
   d.setModFilter('running');
   assert.deepEqual(d.ids('#modCore'), ['wol']);
   assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n']);
-  assert.deepEqual(d.buttons.map(b => b.pressed), ['false', 'true', 'false']);
+  assert.deepEqual(d.buttons.map(b => b.pressed), ['false', 'true', 'false', 'false']);
   assert.equal(d.hidden('#modShowAll'), true);
   d.setModFilter('installed');
   assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n', 'filex']);
+  assert.equal(d.hidden('#modShelfHeading'), true);
+  d.setModFilter('new');
+  assert.deepEqual([d.ids('#modCore'), d.ids('#modApps'), d.ids('#modShelf')], [[], [], ['aria2?']]);
+  assert.equal(d.hidden('#modCoreHeading'), true); assert.equal(d.hidden('#modAppsHeading'), true);
   d.setModFilter('nonsense'); // a damaged or old saved value
-  assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n', 'filex', 'aria2']);
-  assert.deepEqual(d.buttons.map(b => b.pressed), ['true', 'false', 'false']);
+  assert.deepEqual([...d.ids('#modApps'), ...d.ids('#modShelf')], ['jellyfin', 'n8n', 'filex', 'aria2?']);
+  assert.deepEqual(d.buttons.map(b => b.pressed), ['true', 'false', 'false', 'false']);
 });
 
 test('a poll keeps the order and membership; a filter or phone change rebuilds', async () => {
@@ -84,10 +90,37 @@ test('a poll keeps the order and membership; a filter or phone change rebuilds',
   d.setModFilter('all');
   d.data.apps.find(a => a.id === 'n8n').enabled = false;
   await d.renderModules();
-  assert.deepEqual(d.ids('#modApps'), ['filex', 'n8n', 'jellyfin', 'aria2']);
+  assert.deepEqual(d.ids('#modApps'), ['filex', 'n8n', 'jellyfin']);
   d.setNode('phone-2');
   await d.renderModules();
-  assert.deepEqual(d.ids('#modApps'), ['filex', 'jellyfin', 'n8n', 'aria2']);
+  assert.deepEqual(d.ids('#modApps'), ['filex', 'jellyfin', 'n8n']);
+});
+
+test('an app stays where it is while it installs, and moves up when the page is opened again', async () => {
+  const d = setup();
+  await d.renderModules();
+  d.open('aria2'); assert.deepEqual(d.ids('#modShelf'), ['aria2'], 'Details opens the full card in place');
+  Object.assign(d.data.apps[0], {installed: true, state: 'running'});
+  await d.renderModules();
+  assert.deepEqual([d.ids('#modApps'), d.ids('#modShelf')], [['jellyfin', 'n8n', 'filex'], ['aria2']]);
+  d.setModFilter('all');
+  assert.deepEqual([d.ids('#modApps'), d.ids('#modShelf')], [['aria2', 'jellyfin', 'n8n', 'filex'], []]);
+});
+
+test('kinds narrow the apps to add, search looks past them, and every app has one', async () => {
+  const d = setup();
+  d.data.apps.push({id: 'gitea', name: 'Gitea', installed: false}, {id: 'mine', name: 'Mine', installed: false, custom: true});
+  await d.renderModules();
+  assert.deepEqual(d.ids('#modShelf'), ['aria2?', 'gitea?', 'mine?']);
+  assert.equal(d.element('#modCats').html.match(/data-act="modKind"/g).length, 3, 'All and the two kinds there are');
+  d.setKind('build'); assert.deepEqual(d.ids('#modShelf'), ['gitea?']);
+  assert.deepEqual(d.ids('#modApps'), ['jellyfin', 'n8n', 'filex'], 'what is installed stays');
+  d.element('#modSearch').value = 'aria'; d.drawModuleList(); assert.deepEqual(d.ids('#modShelf'), ['aria2?']);
+  d.element('#modSearch').value = ''; d.setKind('media'); assert.deepEqual(d.ids('#modShelf'), ['aria2?', 'gitea?', 'mine?'], 'a kind with nothing left falls back to All');
+  const kinds = Object.values(d.MOD_KINDS).flatMap(([, ids]) => [...ids]);
+  assert.equal(new Set(kinds).size, kinds.length);
+  const known = [...JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8')), ...JSON.parse(fs.readFileSync('app/src/main/assets/store.json', 'utf8')).modules].map(x => x.id);
+  assert.deepEqual([...kinds].sort(), [...known].sort());
 });
 
 test('empty results explain themselves and offer the whole list', async () => {
