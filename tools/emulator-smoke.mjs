@@ -67,7 +67,7 @@ try {
   try { adb('uninstall', PKG); } catch {}
   adb('install', '-g', apk);
   // A password this script knows; the app encrypts it on first read, as it does for one left by an old version.
-  const prefs = `/data/data/${PKG}/shared_prefs`, uid = /userId=(\d+)/.exec(shell(`dumpsys package ${PKG}`))[1];
+  const prefs = `/data/data/${PKG}/shared_prefs`, uid = shell(`stat -c %u /data/data/${PKG}`).trim();
   shell(`mkdir -p ${prefs} && echo '<?xml version="1.0" encoding="utf-8"?><map><string name="dashboard_password">${PASSWORD}</string></map>' > ${prefs}/config.xml && chown -R ${uid}:${uid} ${prefs} && chmod 771 ${prefs} && chmod 660 ${prefs}/config.xml && restorecon -R ${prefs}`);
   await startServer();
   await sleep(3000); shot('home');

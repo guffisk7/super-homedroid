@@ -8,6 +8,9 @@ on:
       apps:
         description: Store apps to install (ids separated by spaces; empty for all)
         default: ""
+      apk_run:
+        description: Reuse the APK of this earlier Emulator run (its number in the address) instead of building one
+        default: ""
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ env:
 
 jobs:
   apk:
+    if: inputs.apk_run == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -73,6 +77,7 @@ jobs:
 
   emulator:
     needs: apk
+    if: ${{ !cancelled() && needs.apk.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -84,7 +89,8 @@ jobs:
       - name: Get the APK
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --name emulator-apk --dir "$RUNNER_TEMP/apk"
+          APK_RUN: ${{ inputs.apk_run || github.run_id }}
+        run: gh run download "$APK_RUN" --name emulator-apk --dir "$RUNNER_TEMP/apk"
 
       # The runner's disk is nearly full of toolchains this job doesn't use.
       - name: Make room for the virtual phone
