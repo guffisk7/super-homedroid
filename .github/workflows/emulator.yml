@@ -18,9 +18,8 @@ env:
   IMAGE: system-images;android-34;google_apis;x86_64
 
 jobs:
-  emulator:
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -38,7 +37,7 @@ jobs:
       # As in build.yml, for the emulator's CPU.
       - name: Cache native binaries
         id: native
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: app/src/main/jniLibs
           key: native-out-${{ env.ABIS }}-ndk${{ env.NDK_VERSION }}-go${{ steps.go.outputs.go-version }}-${{ hashFiles('native/build.sh', 'native/prepare-go-sources.sh', 'native/versions.env', 'native/build-all.sh', 'native/build-proot.sh', 'native/build-ffmpeg.sh','native/patches/**', 'native/sshd/**', 'native/go-security-deps.txt') }}
@@ -54,10 +53,38 @@ jobs:
         if: steps.native.outputs.cache-hit != 'true'
         run: native/build-all.sh $ABIS
 
+      # Right away: a failure further on must not cost the next run this build.
+      - name: Save native binaries
+        if: steps.native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: app/src/main/jniLibs
+          key: ${{ steps.native.outputs.cache-primary-key }}
+
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Build APK
         run: ./gradlew assembleRelease
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: emulator-apk
+          path: app/build/outputs/apk/release/*x86_64*.apk
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Get the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name emulator-apk --dir "$RUNNER_TEMP/apk"
 
       - name: Start the emulator
         run: |
@@ -68,6 +95,7 @@ jobs:
           "$bin/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$bin/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 6144 -cores 4 -partition-size 12288 > "$RUNNER_TEMP/emulator.log" 2>&1 &
@@ -80,7 +108,7 @@ jobs:
         env:
           APPS: ${{ inputs.apps }}
         run: |
-          apk=$(ls app/build/outputs/apk/release/*x86_64*.apk)
+          apk=$(ls "$RUNNER_TEMP"/apk/*.apk)
           # shellcheck disable=SC2086 -- ids are separated by spaces
           node tools/emulator-smoke.mjs "$apk" "$RUNNER_TEMP/emulator" $APPS
 
