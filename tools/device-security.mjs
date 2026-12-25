@@ -71,7 +71,7 @@ export async function checkHttpsOnly({ca, port, password, plain}) {
   const cookie = String(first.headers['set-cookie']).split(';')[0];
   const set = async only => { const r = await secure(ca, port, '/api/security/https', {method: 'POST', body: JSON.stringify({only}), headers: {...headers, cookie}}); if (r.status !== 200) throw new Error(`HTTPS only: HTTP ${r.status} ${r.text}`); };
   const seen = async () => { const out = []; for (const p of ['/', '/api/status', '/ca.crt']) out.push(await plain(p)); return out; };
-  const lead = r => `${/^HTTP\/1\.1 (\d+)/.exec(r)?.[1]}${/^location: https:/im.test(r) ? ' to https' : ''}`;
+  const lead = r => `${/^HTTP\/1\.1 (\d+)/.exec(r)?.[1] ?? JSON.stringify(r.slice(0, 120))}${/^location: https:/im.test(r) ? ' to https' : ''}`;
   const before = (await seen()).map(lead);
   await set(true);
   let during; try { during = (await seen()).map(lead); } finally { await set(false); }

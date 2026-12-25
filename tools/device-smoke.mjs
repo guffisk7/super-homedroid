@@ -196,7 +196,7 @@ try {
   const drift = Number(shell('date +%s')) * 1000 - Date.now();
   const ca = await checkSecurity({port: dashboard, password, api, clock: () => Date.now() + drift});
   const own = (await api('status')).ips.find(ip => /^\d+(\.\d+){3}$/.test(ip));
-  if (own) await checkHttpsOnly({ca, port: dashboard, password, plain: p => shell(`printf 'GET ${p} HTTP/1.1\\r\\nHost: ${own}:8800\\r\\nConnection: close\\r\\n\\r\\n' | toybox nc -w 5 ${own} 8800 | head -c 600 | tr -cd '\\11\\12\\15\\40-\\176'`)});
+  if (own) await checkHttpsOnly({ca, port: dashboard, password, plain: p => shell(`(printf 'GET ${p} HTTP/1.1\\r\\nHost: ${own}:8800\\r\\nConnection: close\\r\\n\\r\\n'; sleep 2) | nc -w 5 ${own} 8800 2>&1 | head -c 400`)});
   else console.log('info skipped HTTPS only: the phone has no address on a network');
   if (!ids.length || ids.includes('vaultwarden')) {
     try {
