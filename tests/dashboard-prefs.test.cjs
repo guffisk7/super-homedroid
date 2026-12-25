@@ -18,7 +18,7 @@ test('defaults survive sanitizing unchanged and are versioned', () => {
   const d = A.defaultPrefs();
   assert.equal(d.v, 1);
   assert.deepEqual(A.sanitizePrefs(JSON.parse(JSON.stringify(d))), d);
-  assert.deepEqual(d.dash.list[0].widgets.map(w => w.type), ['health', 'vitals', 'reach', 'services']);
+  assert.deepEqual(d.dash.list[0].widgets.map(w => w.type), ['health', 'apps', 'phone', 'services']);
   assert.ok(A.prefsBytes(d) < A.PREFS_MAX_BYTES / 20);
 });
 test('migration: nothing, garbage, the legacy theme key and unversioned prefs', () => {
@@ -96,14 +96,14 @@ test('reflow wraps rows without overlap', () => {
 });
 test('moving, resizing, adding and removing widgets', () => {
   const list = A.defaultPrefs().dash.list[0].widgets, ids = l => l.map(w => w.id);
-  assert.deepEqual(ids(A.moveWidget(list, 'vitals', -1)), ['vitals', 'health', 'reach', 'services']);
+  assert.deepEqual(ids(A.moveWidget(list, 'apps', -1)), ['apps', 'health', 'phone', 'services']);
   assert.deepEqual(ids(A.moveWidget(list, 'health', -1)), ids(list)); assert.deepEqual(ids(A.moveWidget(list, 'services', 1)), ids(list));
-  assert.deepEqual(ids(A.moveWidgetTo(list, 'services', 0)), ['services', 'health', 'vitals', 'reach']);
-  assert.deepEqual(ids(A.moveWidgetTo(list, 'health', 99)), ['vitals', 'reach', 'services', 'health']);
+  assert.deepEqual(ids(A.moveWidgetTo(list, 'services', 0)), ['services', 'health', 'apps', 'phone']);
+  assert.deepEqual(ids(A.moveWidgetTo(list, 'health', 99)), ['apps', 'phone', 'services', 'health']);
   assert.deepEqual(ids(A.moveWidgetTo(list, 'nope', 1)), ids(list));
   assert.equal(A.resizeWidget(list, 'health', 'S')[0].size, 'S'); assert.equal(A.resizeWidget(list, 'health', 'Q')[0].size, 'XL');
   assert.equal(list[0].size, 'XL'); // inputs are never mutated
-  assert.equal(A.removeWidget(list, 'reach').length, 3);
+  assert.equal(A.removeWidget(list, 'phone').length, 3);
   let more = A.addWidget(list, 'clock'); more = A.addWidget(more, 'clock'); more = A.addWidget(more, 'health');
   assert.deepEqual(ids(more).slice(4), ['clock', 'clock-2']); // singletons are added once
   assert.deepEqual(ids(A.addWidget(list, 'hologram')), ids(list));
@@ -189,11 +189,57 @@ test('every theme passes WCAG AA for text, accents, status colours, borders and 
   }
 });
 
+// ---- Home: the windows, the sentence on top and the folding menu ----
+const homeCode = script.slice(script.indexOf('/** One sentence about the server.'), script.indexOf('function paintApps('));
+function home(modules, deploys = [], {status = {}, crashing = []} = {}) {
+  const out = {}, ctx = vm.createContext({
+    esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), icon: () => '', setHTML: (el, markup) => { out.html = markup; },
+    $: () => ({classList: {toggle: (c, on) => { out[c] = on; }}})});
+  vm.runInContext(homeCode + '\nthis.api = {homeWindows, paintHealth};', ctx);
+  const d = {modules: {apps: modules, core: []}, deploys, services: crashing.map(name => ({name, state: 'backoff'})), status: {metrics: {thermal: 'none'}, ...status}};
+  out.windows = plain(ctx.api.homeWindows(d)); ctx.api.paintHealth(null, d); out.say = /<b>(.*?)<\/b>/.exec(out.html)[1];
+  return out;
+}
+const installed = (id, state, more = {}) => ({id, name: id, installed: true, state, port: 80, services: [id], ...more});
+test('Home shows one window per installed app and deployment: open ones first, dark ones last', () => {
+  const h = home([installed('off', 'stopped'), installed('worker', 'running', {port: null}), installed('web', 'running'), installed('aria2', 'running', {openable: false}), {...installed('never', 'stopped'), installed: false}],
+    [{id: 'blog', name: 'blog', state: 'running', port: 3000}, {id: 'api', name: 'api', state: 'stopped', port: 3001}]);
+  assert.deepEqual(h.windows.map(w => [w.name, w.lit, w.port, w.note]), [['blog', true, 3000, ''], ['web', true, 80, ''], ['aria2', true, 0, 'No web page'], ['worker', true, 0, 'No web page'], ['api', false, 0, 'Off'], ['off', false, 0, 'Off']]);
+  assert.equal(h.say, 'Everything is running'); assert.equal(h['needs-attention'], false);
+});
+test('Home names what is wrong and opens the logs of the service that crashes', () => {
+  const one = home([installed('web', 'running'), installed('photos', 'backoff', {services: ['photos-db', 'photos-web']})], [], {crashing: ['photos-db']});
+  assert.equal(one.say, 'photos keeps crashing'); assert.equal(one['needs-attention'], true);
+  assert.match(one.html, /data-act="logs" data-svc="photos-db"/); assert.match(one.html, /data-act="restartSvc" data-svc="photos-db"/);
+  assert.match(home([], [{id: 'blog', name: 'blog', state: 'backoff', port: 3000}]).html, /data-svc="deploy-blog"/);
+  assert.equal(home([installed('a', 'backoff'), installed('b', 'backoff')]).say, '2 apps keep crashing');
+  assert.equal(home([], [], {status: {hot: true}}).say, 'The phone is too hot');
+  assert.doesNotMatch(home([installed('x', 'backoff', {name: '<img src=x>'})]).html, /<img/);
+});
+test('an app that needs a step from the user is not reported as broken, and has no Open link until it is done', () => {
+  const eula = home([installed('minecraft', 'backoff', {server: {eula: false}})], [], {crashing: ['minecraft']});
+  assert.deepEqual([eula.windows[0].bad, eula.windows[0].note, eula.say, eula['needs-attention']], [false, 'Waiting for you', 'minecraft is waiting for you', false]);
+  const login = home([installed('abs', 'running', {loginSetup: {pending: true}})]);
+  assert.deepEqual([login.windows[0].port, login.windows[0].note, login.say], [0, 'Set up its login', 'abs is waiting for you']);
+});
+test('menu groups fold: saved, cleaned up, and never hiding the current page or a count', () => {
+  const d = A.defaultPrefs(); assert.deepEqual(d.nav.folded, ['network', 'devices']);
+  d.nav.folded = []; assert.deepEqual(A.sanitizePrefs(d).nav.folded, [], 'opening every group is a choice, not a missing value');
+  assert.deepEqual(A.sanitizePrefs({...d, nav: {...d.nav, folded: ['data', '', '<b>']}}).nav.folded.includes('data'), true);
+  assert.match(html, /\.ng\.folded \.ng-items > a:not\(\[aria-current="page"\]\):not\(:has\(\.count:not\(\.hidden\)\)\) \{ display: none; \}/);
+});
+test('text on a lit window is readable in every theme', () => {
+  const css = html.split('</style>')[0], pairs = [...css.matchAll(/--lit: (#[0-9a-f]{6});[^}]*?--on-lit: (#[0-9a-f]{6})/gi)];
+  assert.ok(pairs.length >= 1); for (const [, lit, on] of pairs) assert.ok(A.contrast(lit, on) >= 7, `${on} on ${lit}`);
+});
+
 // ---- Fonts, layouts and structure ----
 test('font choices, layouts and appearance attributes all have CSS behind them', () => {
   for (const f of A.FONT_UI.filter(x => !['system', 'custom'].includes(x))) assert.match(html, new RegExp(`html\\[data-font-ui="${f}"\\]`), f);
   for (const f of A.FONT_HEAD.filter(x => !['inherit', 'custom'].includes(x))) assert.match(html, new RegExp(`html\\[data-font-head="${f}"\\]`), f);
   assert.match(html, /html\[data-font-mono="system"\]/); assert.match(html, /JetBrainsMono-Regular\.woff2/);
+  const kotlin = fs.readFileSync('app/src/main/java/dev/homedroid/Dashboard.kt', 'utf8'), served = /private val VENDOR = setOf\(([^)]*)\)/.exec(kotlin)[1];
+  for (const [, f] of html.matchAll(/['"]\/vendor\/([\w.-]+)\?v=/g)) { assert.ok(fs.existsSync('app/src/main/assets/vendor/' + f), f); assert.ok(served.includes(`"${f}"`), `the phone does not serve ${f}`); }
   for (const l of ['rail', 'topbar', 'split', 'focus', 'kiosk']) assert.match(html, new RegExp(`html\\[data-layout="${l}"\\]`), l);
   for (const o of ['list', 'big', 'bento']) assert.match(html, new RegExp(`html\\[data-ov="${o}"\\]`), o);
   for (const [k, vals] of Object.entries({radius: ['sharp', 'pill'], density: ['compact', 'spacious'], shadow: ['flat', 'elevated'], bg: ['gradient', 'mesh', 'grain'], width: ['fixed', 'full']})) for (const v of vals) assert.match(html, new RegExp(`html\\[data-${k}="${v}"\\]`), k + v);

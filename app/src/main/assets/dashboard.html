@@ -17,6 +17,10 @@ try {
 } catch (_) {}</script>
 <style>
 @font-face { font-family: 'JetBrains Mono'; src: url('/vendor/JetBrainsMono-Regular.woff2?v=2.304') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('/vendor/Rubik-latin.woff2?v=6.0.0') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: 'Rubik'; src: url('/vendor/Rubik-latin-ext.woff2?v=6.0.0') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+20, U+A0, U+100-130, U+132-151, U+154-161, U+164-17F, U+192, U+1FC-1FF, U+218-21B, U+237, U+2BC, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20AA, U+20AE, U+20B4, U+20B8-20B9, U+20BD; }
+@font-face { font-family: 'Rubik'; src: url('/vendor/Rubik-cyrillic.woff2?v=6.0.0') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
+@font-face { font-family: 'Rubik'; src: url('/vendor/Rubik-arabic.woff2?v=6.0.0') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; unicode-range: U+20, U+A0, U+60C, U+61B, U+61F, U+621-63A, U+640-656, U+660-671, U+67E, U+686, U+698, U+6A1, U+6A4, U+6A9, U+6AF, U+6BA, U+6CC, U+6F0-6F9, U+FB57-FB59, U+FB7B-FB7D, U+FB8B, U+FB8F-FB91, U+FB93-FB95, U+FB9F, U+FBFD-FBFF, U+FC03-FC04, U+FC09-FC0A, U+FC0F-FC10, U+FC13-FC14, U+FC31-FC32, U+FC35-FC36, U+FC3D-FC3E, U+FC43-FC44, U+FC4F-FC50, U+FC64-FC65, U+FC67-FC6B, U+FC6D-FC71, U+FC74-FC77, U+FC79-FC7B, U+FC83-FC84, U+FC86-FC87, U+FC8A-FC8B, U+FC8D-FC8F, U+FC91-FC92, U+FC94-FC96, U+FCFB-FD08, U+FD0D-FD10, U+FD17-FD24, U+FD29-FD2C, U+FD3E-FD3F; }
 /* Design tokens. Colour tokens come from the active theme (see Themes below); the rest follow the Customize panel. */
 :root {
   --fscale: 1; --fs: var(--fscale); --lh: 1.5; --hw: 650; --pad: 24px; --gap: 16px; --row-h: 68px;
@@ -26,6 +30,7 @@ try {
   --ff-humanist: Seravek, "Gill Sans Nova", "Gill Sans", Ubuntu, Calibri, "Segoe UI", "DejaVu Sans", sans-serif;
   --ff-geometric: Avenir, "Avenir Next", Montserrat, "Century Gothic", "URW Gothic", "Segoe UI", system-ui, sans-serif;
   --ff-rounded: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", Nunito, Quicksand, "Varela Round", system-ui, sans-serif;
+  --ff-house: "Rubik", var(--ff-system);
   --ff-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
   --ff-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   --font-sans: var(--ff-system); --font-head: var(--font-sans); --font-mono: var(--ff-mono);
@@ -39,10 +44,12 @@ try {
   --ok-soft: color-mix(in srgb, var(--ok) 12%, var(--surface)); --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface)); --bad-soft: color-mix(in srgb, var(--bad) 12%, var(--surface));
   --k-video-bg: color-mix(in srgb, var(--k-video) 14%, var(--surface)); --k-image-bg: color-mix(in srgb, var(--k-image) 14%, var(--surface));
   --k-audio-bg: color-mix(in srgb, var(--k-audio) 14%, var(--surface)); --k-archive-bg: color-mix(in srgb, var(--k-archive) 14%, var(--surface));
+  /* A lit window: the light of an app that is running (Home). Other themes use their own accent. */
+  --lit: color-mix(in srgb, var(--accent) 26%, var(--surface)); --sill: color-mix(in srgb, var(--accent) 62%, var(--surface)); --on-lit: var(--text);
   --chart-1: var(--accent); --chart-2: var(--ok); --chart-3: var(--warn); --chart-4: var(--bad);
 }
-:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fafbfc; --line: #e3e6eb; --line-2: #7d879a; --text: #15171c; --text-2: #4b5261; --muted: #596375; --accent: #4f46e5; --on-accent: #ffffff; --ok: #137035; --warn: #a84b08; --bad: #c62828; --on-danger: #ffffff; --code: #f1f3f6; --term-bg: #16181d; --term-fg: #e8eaf0; }
-[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #101114; --surface: #18191e; --surface-2: #1e2026; --line: #30333d; --line-2: #6b7485; --text: #f0f1f5; --text-2: #b4bac6; --muted: #a0a8b8; --accent: #a6a2ff; --on-accent: #0a0d14; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --on-danger: #101114; --code: #10131a; --term-bg: #101114; --term-fg: #f0f1f5; }
+:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #eeeff6; --surface: #ffffff; --surface-2: #f7f7fb; --line: #dcdce8; --line-2: #7b7894; --text: #1f1838; --text-2: #4a4465; --muted: #5c5777; --accent: #3f3187; --on-accent: #ffffff; --ok: #137035; --warn: #a84b08; --bad: #c62828; --on-danger: #ffffff; --code: #f0f0f7; --term-bg: #17122b; --term-fg: #f4f1fc; }
+[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #151027; --surface: #1f1836; --surface-2: #271f43; --line: #392f5c; --line-2: #8277ae; --text: #f4f1fc; --text-2: #cbc4e2; --muted: #ada4cb; --accent: #ffcb52; --on-accent: #241b47; --ok: #5fd897; --warn: #ff9f55; --bad: #ff8585; --on-danger: #151027; --code: #120d22; --term-bg: #120d22; --term-fg: #f4f1fc; }
 [data-skin="oled"] { color-scheme: dark; --bg: #000000; --surface: #0b0b0d; --surface-2: #111114; --line: #25262c; --line-2: #6c6f7a; --text: #e8e9ee; --text-2: #aeb2bd; --muted: #9a9fac; --accent: #8cb4ff; --on-accent: #000000; --ok: #4ade80; --warn: #fbbf24; --bad: #ff7b7b; --on-danger: #000000; --code: #050506; --term-bg: #000000; --term-fg: #e8e9ee; }
 [data-skin="midnight"] { color-scheme: dark; --bg: #0a0f1f; --surface: #111a33; --surface-2: #16213f; --line: #26335a; --line-2: #6c7ba6; --text: #e9eeff; --text-2: #b3bfe0; --muted: #9eacd1; --accent: #7fa6ff; --on-accent: #06102a; --ok: #5be0a0; --warn: #ffc24d; --bad: #ff8585; --on-danger: #0a0f1f; --code: #0b1226; --term-bg: #0a0f1f; --term-fg: #e9eeff; }
 [data-skin="forest"] { color-scheme: dark; --bg: #0d1411; --surface: #141f1a; --surface-2: #19281f; --line: #28392f; --line-2: #6d8a78; --text: #e8f2ec; --text-2: #b0c6b8; --muted: #9bb2a3; --accent: #6fdc9a; --on-accent: #06180e; --ok: #6fdc9a; --warn: #f2c04b; --bad: #ff8a80; --on-danger: #0d1411; --code: #0a100d; --term-bg: #0a100d; --term-fg: #e8f2ec; }
@@ -58,6 +65,8 @@ try {
 [data-skin="el-capitane-dark"] { color-scheme: dark; --bg: #1c1c1e; --surface: #262628; --surface-2: #2d2d30; --line: #3a3a3d; --line-2: #7c7c82; --text: #f5f5f7; --text-2: #d1d1d6; --muted: #a1a1a6; --accent: #58a9ff; --on-accent: #001a33; --ok: #30d158; --warn: #ffb340; --bad: #ff6961; --on-danger: #1c1c1e; --code: #1a1a1c; --term-bg: #121214; --term-fg: #f5f5f7; }
 :root, [data-skin="homedroid-light"], [data-skin="paper"], [data-skin="solar"], [data-skin="contrast-light"], [data-skin="lavender"], [data-skin="el-capitane"] { --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); --pop: 0 12px 32px rgba(16,24,40,.16); --k-video: #7c3aed; --k-image: #137035; --k-audio: #8c5300; --k-archive: #b3261e; }
 [data-skin="homedroid-dark"], [data-skin="oled"], [data-skin="midnight"], [data-skin="forest"], [data-skin="ember"], [data-skin="nordic"], [data-skin="contrast-dark"], [data-skin="terminal"], [data-skin="el-capitane-dark"] { --shadow: none; --pop: 0 12px 32px rgba(0,0,0,.5); --k-video: #a78bfa; --k-image: #4ade80; --k-audio: #fbbf24; --k-archive: #f87171; }
+:root, [data-skin="homedroid-light"] { --lit: #ffe39a; --sill: #f2b92e; --on-lit: #241b47; }
+[data-skin="homedroid-dark"] { --lit: #ffd873; --sill: #d99a1c; --on-lit: #241b47; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-size: calc(14px * var(--fs)); line-height: var(--lh); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
@@ -466,7 +475,7 @@ body { font-family: var(--font-sans); }
 .side[data-more~="down"] .nav-more:not([hidden]) { display: grid; }
 @media (prefers-reduced-motion: no-preference) { .side[data-more~="down"] .nav-more svg { animation: navnudge 2.4s ease-in-out 3; } }
 @keyframes navnudge { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(3px); } }
-.nav-group { margin: 20px 10px 6px; font-size: calc(10px * var(--fs)); line-height: 16px; color: var(--muted); font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+.nav-group { margin: 18px 10px 4px; font-size: var(--text-xs); line-height: 20px; color: var(--muted); font-weight: 600; }
 .nav a { min-height: 36px; padding: 8px 10px; font-size: var(--text-sm); border: 1px solid transparent; }
 .nav a[aria-current="page"] { border-color: var(--line); background: var(--surface); color: var(--text); box-shadow: var(--elevation-1); }
 .nav a[aria-current="page"] svg { color: var(--accent); }
@@ -611,8 +620,8 @@ dialog { border-radius: var(--radius-lg); }
 /* ===== Customization: fonts, density, corners, shadows, backgrounds (attributes set on <html> by the Appearance script) ===== */
 html[data-font-ui="humanist"] { --font-sans: var(--ff-humanist); } html[data-font-ui="geometric"] { --font-sans: var(--ff-geometric); }
 html[data-font-ui="rounded"] { --font-sans: var(--ff-rounded); } html[data-font-ui="serif"] { --font-sans: var(--ff-serif); }
-html[data-font-ui="mono"] { --font-sans: var(--font-mono); }
-html[data-font-head="system"] { --font-head: var(--ff-system); } html[data-font-head="humanist"] { --font-head: var(--ff-humanist); }
+html[data-font-ui="mono"] { --font-sans: var(--font-mono); } [data-font-ui="house"] { --font-sans: var(--ff-house); }
+html[data-font-head="house"] { --font-head: var(--ff-house); } html[data-font-head="system"] { --font-head: var(--ff-system); } html[data-font-head="humanist"] { --font-head: var(--ff-humanist); }
 html[data-font-head="geometric"] { --font-head: var(--ff-geometric); } html[data-font-head="rounded"] { --font-head: var(--ff-rounded); }
 html[data-font-head="serif"] { --font-head: var(--ff-serif); } html[data-font-head="mono"] { --font-head: var(--ff-mono); }
 html[data-font-mono="system"] { --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
@@ -645,6 +654,13 @@ h1, .stat .v, .brand { font-weight: var(--hw); }
 .ng { display: block; }
 .ng-items { display: flex; flex-direction: column; gap: 2px; }
 .ng:not(:has(a:not(.hidden):not(.pref-hidden))) { display: none; }
+/* Sidebar groups fold. A folded one still shows the page you are on, and one that wants attention. */
+html:is([data-layout="sidebar"], [data-layout="split"]) .nav-group[role="button"] { display: flex; align-items: center; gap: 6px; cursor: pointer; border-radius: 6px; }
+html:is([data-layout="sidebar"], [data-layout="split"]) .nav-group[role="button"]::after { content: ""; width: 6px; height: 6px; margin-inline-start: auto; margin-inline-end: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
+html:is([data-layout="sidebar"], [data-layout="split"]) .ng.folded .nav-group::after { transform: rotate(-45deg); }
+html[dir="rtl"]:is([data-layout="sidebar"], [data-layout="split"]) .ng.folded .nav-group::after { transform: rotate(135deg); }
+html:is([data-layout="sidebar"], [data-layout="split"]) body:not(.nav-collapsed) .ng.folded .ng-items > a:not([aria-current="page"]):not(:has(.count:not(.hidden))) { display: none; }
+html:is([data-layout="sidebar"], [data-layout="split"]) .nav-collapsed .nav-group[role="button"] { display: none; }
 .nav a.pref-hidden { display: none; }
 .nav a .pin { margin-left: auto; width: 14px; height: 14px; opacity: .55; }
 .nav-ext svg.i:last-child { margin-left: auto; width: 14px; height: 14px; opacity: .55; }
@@ -734,7 +750,7 @@ html[data-solo] [data-act="customize"] { display: none !important; }
 #inspector .card { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
 
 /* ===== Overview: page tools, dashboards and the widget grid ===== */
-.ov-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.ov-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
 .dash-tabs[hidden] { display: none; }
 .dash-tabs { display: flex; gap: 4px; margin: -12px 0 20px; flex-wrap: wrap; align-items: center; }
 .dash-tabs button { border: 1px solid transparent; background: none; border-radius: 99px; padding: 5px 14px; font-weight: 550; font-size: var(--text-sm); color: var(--muted); cursor: pointer; }
@@ -764,6 +780,58 @@ html[data-solo] [data-act="customize"] { display: none !important; }
 .wcam { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); background: var(--code); }
 .wactions { display: flex; flex-wrap: wrap; gap: 8px; }
 .wclock { font-size: clamp(34px, 6vw, 56px); font-weight: var(--hw); letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; font-family: var(--font-head); }
+/* Home: the phone itself, and its apps as the windows of a house. A window is lit while its app runs. */
+.home-say { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
+.home-say b { font: 600 var(--text-xl)/1.25 var(--font-head); letter-spacing: -.01em; }
+.home-say.needs-attention b { color: var(--bad); }
+.home-say .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
+.wins { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 22px 10px; padding: 0; margin: 0; list-style: none; }
+.win { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+.win:hover { text-decoration: none; }
+.win .pane { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 10px 10px 4px 4px; background: color-mix(in srgb, var(--text) 7%, var(--surface)); border-bottom: 5px solid color-mix(in srgb, var(--text) 20%, var(--surface)); transition: transform var(--duration-fast) var(--ease); }
+.win.lit .pane { background: var(--lit); border-bottom-color: var(--sill); }
+.win.bad .pane { box-shadow: 0 0 0 2px var(--bad); }
+.win .module-avatar { display: grid; place-items: center; width: 44px; height: 44px; background: transparent; color: var(--muted); margin: 0; }
+.win .module-avatar img { width: 36px; height: 36px; } .win .module-avatar svg.i { width: 28px; height: 28px; }
+.win.lit .module-avatar { color: var(--on-lit); }
+.win:not(.lit) .module-avatar { opacity: .55; filter: grayscale(1); }
+.win .wn { font: 500 var(--text-sm)/1.25 var(--font-head); max-width: 100%; overflow-wrap: anywhere; }
+.win .ws { font-size: var(--text-xs); line-height: 1.3; color: var(--muted); margin-top: -5px; } .win.bad .ws { color: var(--bad); }
+.win:hover .pane { transform: translateY(-2px); } .win:active .pane { transform: none; }
+.win.add .pane { background: none; border: 2px dashed var(--line-2); color: var(--muted); }
+#ovPhone { container: phone / inline-size; }
+.hp { display: grid; grid-template-columns: minmax(0, 116px) minmax(0, 1fr); gap: 18px 20px; align-items: center; }
+.hp-body { position: relative; aspect-ratio: 9 / 17; border: 6px solid #241b47; border-radius: 20px; background: var(--surface); overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); }
+.hp-body::before { content: ""; position: absolute; z-index: 2; top: 8px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #241b47; }
+.hp-fill { position: absolute; inset: auto 0 0; height: var(--lvl); background: var(--lit); border-top: 3px solid var(--sill); }
+.hp[data-tone="bad"] .hp-fill { background: var(--bad-soft); border-top-color: var(--bad); }
+.hp-read { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; text-align: center; color: var(--text); font-size: var(--text-sm); }
+.hp-read b { font: 600 calc(28px * var(--fs))/1.1 var(--font-head); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.hp[data-tone="ok"][data-high] .hp-read { color: var(--on-lit); }
+.hp-facts { display: grid; gap: 12px; margin: 0; min-width: 0; }
+.hp-facts > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: var(--text-sm); min-width: 0; }
+.hp-facts dt { color: var(--text-2); } .hp-facts dd { margin: 0; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hp-facts .meter { grid-column: 1 / -1; height: 5px; }
+.hp-addr { grid-column: 1 / -1; display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--text-sm); }
+.hp-addr > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.hp-addr .mono { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .wcard[data-type="phone"], .wcard[data-type="apps"] { --span-m: 2 !important; }
+  /* Lying on its side, the phone is a battery bar and leaves the first screen to the apps. */
+  .hp { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .hp-body { aspect-ratio: auto; height: 92px; border-radius: 20px; }
+  .hp-body::before { top: 50%; left: 8px; margin: -4.5px 0 0; }
+  .hp-fill { inset: 0 auto 0 0; height: auto; width: var(--lvl); border-top: 0; border-inline-end: 3px solid var(--sill); }
+  .hp[data-tone="bad"] .hp-fill { border-inline-end-color: var(--bad); }
+  .hp-read { flex-direction: row; gap: 12px; }
+  .hp-facts { grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .home-say .acts { margin-inline-start: 0; flex-basis: 100%; }
+  .page-head:has(> #ovTools) { flex-wrap: nowrap; align-items: flex-start; } .page-head > #ovTools { width: auto; margin-top: 0; }
+  .wins { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 18px 6px; } .win .pane { width: 68px; height: 68px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) { .wcard[data-type="phone"][data-size="S"] { --span: 5; } .wcard[data-type="apps"][data-size="L"] { --span: 7; } }
+@container phone (max-width: 270px) { .hp { grid-template-columns: minmax(0, 92px) minmax(0, 1fr); gap: 14px; } .hp-facts > div { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .win .pane { transition: none; } .win:hover .pane { transform: none; } }
 /* Edit mode */
 .wtools { display: none; align-items: center; gap: 4px; flex-wrap: wrap; padding: 6px; border: 1px dashed var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); font-size: var(--text-xs); }
 .editing .wtools { display: flex; }
@@ -1271,7 +1339,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <!-- How to add a page, step 2: put one <a data-tab> inside the .ng-items of the right group (or add a new .ng group).
            Groups and links can be hidden, reordered and pinned by the user, so keep data-group / data-tab stable. -->
       <div class="ng solo" data-group="overview"><div class="ng-items">
-        <a title="Overview" href="#overview" data-tab="overview"><svg class="i"><use href="#i-overview"/></svg><span class="nav-label">Overview</span></a>
+        <a title="Home" href="#overview" data-tab="overview"><svg class="i"><use href="#i-overview"/></svg><span class="nav-label">Home</span></a>
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
         <a title="Modules" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Modules</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
@@ -1284,6 +1352,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Files" href="#files" data-tab="files"><svg class="i"><use href="#i-folder"/></svg><span class="nav-label">Files</span></a>
         <a title="Databases" href="#databases" data-tab="databases"><svg class="i"><use href="#i-db"/></svg><span class="nav-label">Databases</span></a>
         <a title="Documents" href="#documents" data-tab="documents"><svg class="i"><use href="#i-docs"/></svg><span class="nav-label">Documents</span></a>
+        <a title="Backups" href="#backups" data-tab="backups"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Backups</span></a>
       </div></div>
       <div class="ng" data-group="network" ><div class="nav-group" id="ng-network">Network &amp; Access</div><div class="ng-items" role="group" aria-labelledby="ng-network">
         <a title="Network" href="#network" data-tab="network" data-network-nav class="hidden"><svg class="i"><use href="#i-net"/></svg><span class="nav-label">Network</span></a>
@@ -1301,7 +1370,6 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
         <a title="Desktop & MacroPads" href="#desktop" data-tab="desktop"><svg class="i"><use href="#i-desktop"/></svg><span class="nav-label">Desktop &amp; MacroPads</span></a>
         <a title="Battery guard" href="#battery" data-tab="battery"><svg class="i"><use href="#i-battery"/></svg><span class="nav-label">Battery guard</span></a>
-        <a title="Backups" href="#backups" data-tab="backups"><svg class="i"><use href="#i-archive"/></svg><span class="nav-label">Backups</span></a>
         <a title="IR blaster" href="#ir" data-tab="ir" data-ir-nav class="hidden"><svg class="i"><use href="#i-ir"/></svg><span class="nav-label">IR blaster</span></a>
       </div></div>
       <div class="ng" data-group="intelligence"><div class="nav-group" id="ng-intelligence">Intelligence</div><div class="ng-items" role="group" aria-labelledby="ng-intelligence">
@@ -1482,9 +1550,9 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
     </section>
 
     <section data-view="overview">
-      <div class="page-head"><div><h1>Overview</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
+      <div class="page-head"><div><h1>Home</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
       <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Dashboards" hidden></div>
-      <!-- Widgets are drawn here from the saved dashboard (see Widgets). The four built-in widgets keep their ids. -->
+      <!-- Widgets are drawn here from the saved dashboard (see Widgets). The built-in widgets keep their ids. -->
       <div class="wgrid" id="ovGrid"></div>
     </section>
 
@@ -3050,6 +3118,28 @@ const DASH_ROWS = [
   ['Only addresses on your own network are allowed', 'Somente endereços da sua própria rede são permitidos', 'يُسمح فقط بعناوين شبكتك الخاصة', 'Разрешены только адреса вашей собственной сети', 'Es sind nur Adressen in deinem eigenen Netzwerk erlaubt'],
   ['That isn’t a valid IP address', 'Esse não é um endereço IP válido', 'هذا ليس عنوان IP صالحًا', 'Это не похоже на IP-адрес', 'Das ist keine gültige IP-Adresse'],
   ['That isn’t a valid hostname', 'Esse não é um nome de host válido', 'هذا ليس اسم مضيف صالحًا', 'Это не похоже на имя хоста', 'Das ist kein gültiger Hostname'],
+  ['%1 is waiting for you', '%1 está esperando você', '%1 بانتظارك', '%1 ждёт вас', '%1 wartet auf dich'],
+  ['See what it needs', 'Ver o que falta', 'اعرف ما يحتاجه', 'Посмотреть, что нужно', 'Ansehen, was fehlt'],
+  ['Waiting for you', 'Esperando você', 'بانتظارك', 'Ждёт вас', 'Wartet auf dich'],
+  ['Everything is running', 'Tudo está funcionando', 'كل شيء يعمل', 'Всё работает', 'Alles läuft'],
+  ['%1 keeps crashing', '%1 continua travando', '%1 يتعطّل باستمرار', '%1 постоянно падает', '%1 stürzt immer wieder ab'],
+  ['%1 apps keep crashing', '%1 apps continuam travando', {one: '%1 تطبيق يتعطّل باستمرار', two: '%1 تطبيقان يتعطّلان باستمرار', few: '%1 تطبيقات تتعطّل باستمرار', many: '%1 تطبيقًا يتعطّل باستمرار', other: '%1 تطبيق يتعطّل باستمرار'}, {one: '%1 приложение постоянно падает', few: '%1 приложения постоянно падают', many: '%1 приложений постоянно падают', other: '%1 приложения постоянно падают'}, '%1 Apps stürzen immer wieder ab'],
+  ['The phone is too hot', 'O telefone está quente demais', 'الهاتف ساخن جدًا', 'Телефон перегрелся', 'Das Handy ist zu heiß'],
+  ['See what went wrong', 'Ver o que deu errado', 'اعرف سبب المشكلة', 'Посмотреть, что случилось', 'Fehler ansehen'],
+  ['Manage apps', 'Gerenciar apps', 'إدارة التطبيقات', 'Управление приложениями', 'Apps verwalten'],
+  ['Keeps crashing', 'Continua travando', 'يتعطّل باستمرار', 'Постоянно падает', 'Stürzt immer wieder ab'],
+  ['Set up its login', 'Configure o login', 'إعداد تسجيل الدخول', 'Настройте вход', 'Anmeldung einrichten'],
+  ['No web page', 'Sem página web', 'بلا صفحة ويب', 'Нет веб-страницы', 'Keine Webseite'],
+  ['Add an app', 'Adicionar app', 'إضافة تطبيق', 'Добавить приложение', 'App hinzufügen'],
+  ['Browse apps', 'Ver apps', 'تصفّح التطبيقات', 'Смотреть приложения', 'Apps ansehen'],
+  ['Nothing installed yet. Pick an app and it runs on this phone.', 'Nada instalado ainda. Escolha um app e ele roda neste telefone.', 'لا شيء مثبّت بعد. اختر تطبيقًا ليعمل على هذا الهاتف.', 'Пока ничего не установлено. Выберите приложение, и оно будет работать на этом телефоне.', 'Noch nichts installiert. Wähle eine App, sie läuft dann auf diesem Handy.'],
+  ['Your apps', 'Seus apps', 'تطبيقاتك', 'Ваши приложения', 'Deine Apps'],
+  ['Battery, heat, memory, storage and how to reach it', 'Bateria, calor, memória, armazenamento e como acessá-lo', 'البطارية والحرارة والذاكرة والتخزين وطريقة الوصول إليه', 'Батарея, нагрев, память, хранилище и адреса', 'Akku, Wärme, Speicher und Adressen'],
+  ['Open what runs on this phone', 'Abra o que roda neste telefone', 'افتح ما يعمل على هذا الهاتف', 'Открывайте то, что работает на этом телефоне', 'Öffne, was auf diesem Handy läuft'],
+  ['Memory', 'Memória', 'الذاكرة', 'Память', 'Arbeitsspeicher'],
+  ['Storage', 'Armazenamento', 'التخزين', 'Хранилище', 'Speicher'],
+  ['Starting…', 'Iniciando…', 'جارٍ التشغيل…', 'Запуск…', 'Startet…'],
+  ['On battery', 'Na bateria', 'على البطارية', 'От батареи', 'Im Akkubetrieb'],
   ['Version %1', 'Versão %1', 'الإصدار %1', 'Версия %1', 'Version %1'],
   ['Website', 'Site', 'الموقع الإلكتروني', 'Сайт', 'Website'],
   ['New apps arrive with Super Homedroid updates. To get them sooner, let this phone look for them once a day.', 'Novos apps chegam com as atualizações do Super Homedroid. Para recebê-los antes, deixe este telefone procurá-los uma vez por dia.', 'تصل التطبيقات الجديدة مع تحديثات Super Homedroid. للحصول عليها قبل ذلك، دع هذا الهاتف يبحث عنها مرة في اليوم.', 'Новые приложения появляются с обновлениями Super Homedroid. Чтобы получать их раньше, разрешите телефону искать их раз в день.', 'Neue Apps kommen mit Super-Homedroid-Updates. Um sie früher zu bekommen, lass dieses Handy einmal am Tag danach suchen.'],
@@ -3233,6 +3323,14 @@ function i18nRebuild(el, html) {
 function i18nAttrs(node) {
   for (const a of I18N_ATTRS) { const v = node.getAttribute(a); if (v && /[A-Za-z]{2}/.test(v)) { const hit = DASH.lookup(DASH.norm(v), null); if (hit !== null && hit !== v) node.setAttribute(a, hit); } }
 }
+/** Translates a sentence with inline markup as one phrase. False if it isn't one, or has no row. */
+function i18nSentence(node) {
+  if (!node.firstElementChild || ![...node.childNodes].some(c => c.nodeType === 3 && /[A-Za-z]{2}/.test(c.data))) return false;
+  const key = i18nSkeleton(node); if (key === null) return false;
+  const hit = DASH.lookup(DASH.norm(key), a => DASH.lookup(a, null) ?? a); if (hit === null) return false;
+  if (DASH.norm(hit) !== DASH.norm(key)) i18nRebuild(node, hit);
+  return true;
+}
 function i18nTree(node) {
   if (node.nodeType === 3) {
     const raw = node.data;
@@ -3243,16 +3341,14 @@ function i18nTree(node) {
   }
   if (node.nodeType !== 1 || node.closest(I18N_SKIP)) return; // closest: a node added inside translate="no" data is skipped too
   i18nAttrs(node);
-  if (node.firstElementChild && [...node.childNodes].some(c => c.nodeType === 3 && /[A-Za-z]{2}/.test(c.data))) {
-    const key = i18nSkeleton(node);
-    if (key !== null) { const hit = DASH.lookup(DASH.norm(key), a => DASH.lookup(a, null) ?? a); if (hit !== null) { if (DASH.norm(hit) !== DASH.norm(key)) i18nRebuild(node, hit); return; } }
-  }
+  if (i18nSentence(node)) return;
   for (const c of [...node.childNodes]) i18nTree(c);
 }
 if (DASH.locale !== 'en' && typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
   document.documentElement.lang = DASH.locale; document.documentElement.dir = DASH.locale === 'ar' ? 'rtl' : 'ltr';
   const watch = new MutationObserver(records => {
     for (const r of records) {
+      if (r.type === 'childList' && r.addedNodes.length && r.target.isConnected && !r.target.closest(I18N_SKIP) && i18nSentence(r.target)) continue; // setHTML on the sentence itself
       if (r.type === 'childList') r.addedNodes.forEach(n => n.isConnected && i18nTree(n));
       else if (r.type === 'characterData') r.target.isConnected && i18nTree(r.target);
       else if (r.type === 'attributes') r.target.isConnected && !r.target.closest(I18N_SKIP) && i18nAttrs(r.target);
@@ -3408,8 +3504,8 @@ addEventListener('scroll', closeMenu, true);
 // tests/dashboard-prefs.test.cjs can run it on its own. Rendering is in "Appearance" below.
 const PREFS_V = 1, PREFS_MAX_BYTES = 256 * 1024;
 const SKINS = [
-  {id: 'homedroid-dark', name: 'Super Homedroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
-  {id: 'homedroid-light', name: 'Super Homedroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
+  {id: 'homedroid-dark', name: 'Super Homedroid Dark', dark: true, bg: '#151027', surface: '#1f1836', text: '#f4f1fc', accent: '#ffcb52'},
+  {id: 'homedroid-light', name: 'Super Homedroid Light', dark: false, bg: '#eeeff6', surface: '#ffffff', text: '#1f1838', accent: '#3f3187'},
   {id: 'oled', name: 'OLED Black', dark: true, bg: '#000000', surface: '#0b0b0d', text: '#e8e9ee', accent: '#8cb4ff'},
   {id: 'midnight', name: 'Midnight Blue', dark: true, bg: '#0a0f1f', surface: '#111a33', text: '#e9eeff', accent: '#7fa6ff'},
   {id: 'forest', name: 'Forest', dark: true, bg: '#0d1411', surface: '#141f1a', text: '#e8f2ec', accent: '#6fdc9a'},
@@ -3437,7 +3533,7 @@ const OV_STYLES = [
 ];
 const WIDTHS = ['fixed', 'wide', 'full'];
 const FONT_UI = ['system', 'humanist', 'geometric', 'rounded', 'serif', 'mono', 'custom'];
-const FONT_HEAD = ['inherit', 'system', 'humanist', 'geometric', 'rounded', 'serif', 'mono', 'custom'];
+const FONT_HEAD = ['house', 'inherit', 'system', 'humanist', 'geometric', 'rounded', 'serif', 'mono', 'custom'];
 const FONT_MONO = ['jetbrains', 'system', 'custom'];
 const ACCENTS = [
   {id: 'indigo', name: 'Indigo', hex: '#6366f1'}, {id: 'blue', name: 'Blue', hex: '#3b82f6'}, {id: 'teal', name: 'Teal', hex: '#14b8a6'},
@@ -3450,6 +3546,8 @@ const REFRESH_CHOICES = [0, 5, 15, 60, 300];
 // Widget catalogue: metadata only. Renderers live in "Widgets". Unknown types are kept in prefs but never drawn.
 const WIDGET_TYPES = {
   health: {name: 'Server health', desc: 'Online banner and attention summary', icon: 'pulse', size: 'XL', single: true},
+  phone: {name: 'This phone', desc: 'Battery, heat, memory, storage and how to reach it', icon: 'battery', size: 'S', single: true},
+  apps: {name: 'Your apps', desc: 'Open what runs on this phone', icon: 'overview', size: 'L', single: true},
   vitals: {name: 'Vitals', desc: 'CPU, temperature, network, battery, memory, storage', icon: 'cpu', size: 'XL', single: true},
   reach: {name: 'Reach this phone', desc: 'Addresses and ports', icon: 'port', size: 'XL', single: true},
   services: {name: 'Services', desc: 'Running processes with logs and restart', icon: 'logs', size: 'XL', single: true},
@@ -3494,19 +3592,19 @@ const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
 // ---- Preferences: schema, defaults, migration ----
 function defaultWidgets() {
   return [
-    {id: 'health', type: 'health', size: 'XL'}, {id: 'vitals', type: 'vitals', size: 'XL'},
-    {id: 'reach', type: 'reach', size: 'XL'}, {id: 'services', type: 'services', size: 'XL'},
+    {id: 'health', type: 'health', size: 'XL'}, {id: 'apps', type: 'apps', size: 'L'},
+    {id: 'phone', type: 'phone', size: 'S'}, {id: 'services', type: 'services', size: 'XL'},
   ].map(w => ({title: '', node: null, refresh: 0, cfg: {}, ...w}));
 }
 function defaultPrefs() {
   return {
     v: PREFS_V, updated: 0,
     theme: {mode: 'system', skin: 'homedroid-dark', light: 'homedroid-light', dark: 'homedroid-dark', accent: '', radius: 'rounded', density: 'comfortable', shadow: 'soft', bg: 'none'},
-    font: {ui: 'system', head: 'inherit', mono: 'jetbrains', uiCustom: '', headCustom: '', monoCustom: '', scale: 100, lh: 'normal', hw: 650, tnum: true},
+    font: {ui: 'system', head: 'house', mono: 'jetbrains', uiCustom: '', headCustom: '', monoCustom: '', scale: 100, lh: 'normal', hw: 650, tnum: true},
     layout: {shell: 'sidebar', width: 'wide', overview: 'cards', sidebar: 'expanded'},
     oled: {shift: false, idleMin: null, dim: false, lowLum: false, swap: false, keepOn: false},
     units: {clock: '24', temp: 'c', bytes: 'legacy'}, motion: 'system',
-    nav: {hidden: [], pinned: [], order: {}, title: '', names: {}, links: []},
+    nav: {hidden: [], pinned: [], folded: ['network', 'devices'], order: {}, title: '', names: {}, links: []},
     dash: {active: 'home', list: [{id: 'home', name: 'Home', widgets: defaultWidgets()}]},
   };
 }
@@ -3565,7 +3663,7 @@ function sanitizePrefs(raw) {
     theme: {mode: pickOf(t.mode, ['system', 'fixed'], d.theme.mode), skin: pickOf(t.skin, ids, d.theme.skin), light: pickOf(t.light, lightIds, d.theme.light), dark: pickOf(t.dark, darkIds, d.theme.dark),
       accent: isHex(t.accent) ? t.accent.toLowerCase() : pickOf(t.accent, ACCENTS.map(a => a.id), ''), radius: pickOf(t.radius, ['sharp', 'rounded', 'pill'], 'rounded'),
       density: pickOf(t.density, ['comfortable', 'compact', 'spacious'], 'comfortable'), shadow: pickOf(t.shadow, ['flat', 'soft', 'elevated'], 'soft'), bg: pickOf(t.bg, ['none', 'gradient', 'mesh', 'grain'], 'none')},
-    font: {ui: pickOf(f.ui, FONT_UI, 'system'), head: pickOf(f.head, FONT_HEAD, 'inherit'), mono: pickOf(f.mono, FONT_MONO, 'jetbrains'),
+    font: {ui: pickOf(f.ui, FONT_UI, 'system'), head: pickOf(f.head, FONT_HEAD, 'house'), mono: pickOf(f.mono, FONT_MONO, 'jetbrains'),
       uiCustom: safeFont(f.uiCustom), headCustom: safeFont(f.headCustom), monoCustom: safeFont(f.monoCustom), scale: clampInt(f.scale, 90, 125, 100),
       lh: pickOf(f.lh, ['tight', 'normal', 'relaxed'], 'normal'), hw: pickOf(Number(f.hw), [500, 600, 650, 700, 800], 650), tnum: f.tnum === undefined ? true : !!f.tnum},
     layout: {shell: pickOf(l.shell, LAYOUTS.map(x => x.id), 'sidebar'), width: pickOf(l.width, WIDTHS, 'wide'), overview: pickOf(l.overview, OV_STYLES.map(x => x.id), 'cards'), sidebar: pickOf(l.sidebar, ['expanded', 'collapsed'], 'expanded')},
@@ -3573,6 +3671,7 @@ function sanitizePrefs(raw) {
     units: {clock: pickOf(u.clock, ['24', '12'], '24'), temp: pickOf(u.temp, ['c', 'f'], 'c'), bytes: pickOf(u.bytes, ['legacy', 'si', 'iec'], 'legacy')},
     motion: pickOf(raw.motion, ['system', 'reduce'], 'system'),
     nav: {hidden: (Array.isArray(n.hidden) ? n.hidden : []).slice(0, 40).map(x => slug(x, '')).filter(Boolean), pinned: (Array.isArray(n.pinned) ? n.pinned : []).slice(0, 12).map(x => slug(x, '')).filter(Boolean),
+      folded: Array.isArray(n.folded) ? n.folded.slice(0, 20).map(x => slug(x, '')).filter(Boolean) : d.nav.folded,
       order, title: strOf(n.title, 40).trim(), names,
       links: (Array.isArray(n.links) ? n.links : []).slice(0, 12).map(x => ({label: strOf(x?.label, 30) || 'Link', url: safeUrl(x?.url)})).filter(x => x.url)},
     dash: sanitizeDash(raw.dash),
@@ -7438,6 +7537,8 @@ const ACT = {
     finally { b.disabled = false; }
   },
   toggleMod,
+  /** From Home to one app's card. */
+  showModule(b) { location.hash = '#modules'; modFilter = 'all'; $('#modSearch').value = b.dataset.name; if (modules) drawModuleList(); },
   async storeOnline() {
     if (await ask({title: 'Look for new apps online?', confirm: 'Look for new apps',
       text: 'Once a day this phone downloads the list of store apps from GitHub, which sees its internet address. Only a list signed by Super Homedroid is used, and no app is installed without you.'})) await setStoreOnline(true);
@@ -7673,7 +7774,7 @@ function applyAppearance() {
   $('#sidebarCollapse').setAttribute('aria-expanded', String(!document.body.classList.contains('nav-collapsed')));
   $$('.brand-name').forEach(s => s.textContent = dashTitle());
   $$('.top .brand').forEach(b => { b.lastChild.nodeType === 3 && (b.lastChild.textContent = dashTitle()); });
-  $$('.nav-group').forEach(g => { const topbar = prefs.layout.shell === 'topbar'; g.tabIndex = topbar ? 0 : -1; topbar ? g.setAttribute('role', 'button') : g.removeAttribute('role'); if (!topbar) g.closest('.ng')?.classList.remove('open'); });
+  $$('.nav-group').forEach(g => { const topbar = prefs.layout.shell === 'topbar', opens = topbar || navFolds(); g.tabIndex = opens ? 0 : -1; opens ? g.setAttribute('role', 'button') : g.removeAttribute('role'); if (!topbar) g.closest('.ng')?.classList.remove('open'); });
   applyNav(); buildDock(); markDock(); cluster && drawNodes(); retheme(); setupOled(); tickClocks();
   if (document.title) document.title = document.title.replace(/ · .*$/, ' · ' + dashTitle());
 }
@@ -7691,6 +7792,19 @@ function setThemeMode(m) {
 }
 
 // ---- Navigation: hide, reorder, pin, quick links ----
+/** Groups fold in the layouts that list every page under its heading. */
+const navFolds = () => ['sidebar', 'split'].includes(prefs.layout.shell);
+function drawFolds() {
+  $$('.nav .ng[data-group]').forEach(g => {
+    const folded = navFolds() && prefs.nav.folded.includes(g.dataset.group), head = $('.nav-group', g);
+    g.classList.toggle('folded', folded);
+    if (head) navFolds() ? head.setAttribute('aria-expanded', String(!folded)) : head.removeAttribute('aria-expanded');
+  });
+}
+function toggleFold(head) {
+  const id = head.closest('.ng')?.dataset.group, list = prefs.nav.folded; if (!id) return;
+  setPref('nav.folded', list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
+}
 function applyNav() {
   const nav = $('.nav'), n = prefs.nav;
   $$('.nav a[data-tab]').forEach(a => { a._home ||= a.closest('.ng'); });
@@ -7708,6 +7822,7 @@ function applyNav() {
     orderNav(mine, n.order[g.dataset.group]).forEach(id => $('.ng-items', g).append(byId(id)));
   });
   $$('.nav a[data-tab]').forEach(a => a.classList.toggle('pref-hidden', n.hidden.includes(a.dataset.tab)));
+  drawFolds();
   let links = $('.ng[data-group="links"]', nav);
   if (!links) { links = document.createElement('div'); links.className = 'ng'; links.dataset.group = 'links'; links.innerHTML = '<div class="nav-group" id="ng-links">Quick links</div><div class="ng-items" role="group" aria-labelledby="ng-links"></div>'; nav.append(links); }
   setHTML($('.ng-items', links), n.links.map(l => `<a class="nav-ext" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.label)}">${icon('external')}<span class="nav-label">${esc(l.label)}</span></a>`).join(''));
@@ -7747,10 +7862,12 @@ document.addEventListener('click', e => {
   const g = e.target.closest?.('.nav-group');
   $$('.ng.open').forEach(x => { if (x !== g?.closest('.ng')) x.classList.remove('open'); });
   if (g && prefs.layout.shell === 'topbar') g.closest('.ng').classList.toggle('open');
+  else if (g && navFolds()) toggleFold(g);
 });
 document.addEventListener('keydown', e => {
   const g = e.target.closest?.('.nav-group');
   if (g && prefs.layout.shell === 'topbar' && ['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); const ng = g.closest('.ng'); ng.classList.add('open'); $('a:not(.hidden):not(.pref-hidden)', ng)?.focus(); }
+  else if (g && navFolds() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); toggleFold(g); }
   if (e.key === 'Escape') $$('.ng.open').forEach(x => x.classList.remove('open'));
 });
 
@@ -7888,7 +8005,7 @@ function custFonts() {
     return `<div class="sec"><h4>${label}</h4>${sel('font.' + key, list.map(v => [v, extra[v] || FN[v]]), label)}
       ${f[key] === 'custom' ? `<label class="field">Installed font name<input data-pref="font.${key}Custom" value="${esc(customName)}" placeholder="e.g. Inter, Fira Sans, Cascadia Code" spellcheck="false" autocomplete="off"><span class="hint">Used if it is installed on this device; otherwise the system font shows.</span></label><div class="fontprev" style="font-family:${customName ? `&quot;${esc(customName)}&quot;, ` : ''}var(--ff-${key === 'mono' ? 'mono' : 'system'})">Super Homedroid runs your home server. 0123456789</div>` : sample}</div>`;
   };
-  return `${fam('ui', FONT_UI, 'Interface font')}${fam('head', FONT_HEAD, 'Heading font', {inherit: 'Same as interface'})}${fam('mono', FONT_MONO, 'Code and terminal font', {jetbrains: 'JetBrains Mono (bundled)', system: 'System monospace'})}
+  return `${fam('ui', FONT_UI, 'Interface font')}${fam('head', FONT_HEAD, 'Heading font', {house: 'Rubik', inherit: 'Same as interface'})}${fam('mono', FONT_MONO, 'Code and terminal font', {jetbrains: 'JetBrains Mono (bundled)', system: 'System monospace'})}
   <div class="sec"><h4>Text</h4>
     ${crow('Size ' + f.scale + '%', `<input type="range" min="90" max="125" step="5" value="${f.scale}" data-pref="font.scale" data-num aria-label="Font size" style="max-width:220px;min-height:0">`)}
     ${crow('Line height', seg('font.lh', [['tight', 'Tight'], ['normal', 'Normal'], ['relaxed', 'Relaxed']], 'Line height'))}
@@ -8014,11 +8131,51 @@ const miniMd = text => {
 };
 
 // Built-in overview blocks keep the ids the rest of the dashboard (and its tests) know.
+/** One sentence about the server. It names what is wrong and offers the way to fix it. */
 function paintHealth(el, d) {
-  const s = d.status, services = d.services, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
+  const s = d.status, hot = s.hot || ['throttling', 'critical'].includes(s.metrics?.thermal);
+  const bad = homeWindows(d).filter(w => w.bad), only = bad.length === 1 ? bad[0] : null;
+  const asks = !bad.length && !hot && homeWindows(d).find(w => w.asks);
+  const say = only ? `${only.name} keeps crashing` : bad.length ? `${bad.length} apps keep crashing` : hot ? 'The phone is too hot' : asks ? `${asks.name} is waiting for you` : 'Everything is running';
   const box = $('#ovHealth', el);
-  setHTML(box, `<span class="dot"></span><b>${crashing ? 'Some services need attention' : 'Your home server is online'}</b><span class="hint grow">${running} services running · up ${ago(s.uptime)}</span><a href="#modules" class="btn ghost sm">Manage services ${icon('external')}</a>`);
-  box.classList.toggle('needs-attention', crashing);
+  setHTML(box, `<b>${esc(say)}</b>${only ? `<span class="acts">
+    <button class="btn sm" data-act="logs" data-svc="${esc(only.svc)}" data-name="${esc(only.name)}">${icon('logs')}See what went wrong</button>
+    <button class="btn sm" data-act="restartSvc" data-svc="${esc(only.svc)}" data-name="${esc(only.name)}">${icon('restart')}Restart</button></span>` : bad.length ? '<span class="acts"><a class="btn sm" href="#modules">Manage apps</a></span>' : asks ? `<span class="acts"><button class="btn sm" data-act="showModule" data-name="${esc(asks.name)}">See what it needs</button></span>` : ''}`);
+  box.classList.toggle('needs-attention', bad.length > 0 || hot);
+}
+/** The windows on Home: installed apps and deployments, the ones you can open first. Pure, for tests. */
+function homeWindows(d) {
+  const crashing = new Set(d.services.filter(x => x.state === 'backoff').map(x => x.name));
+  const app = x => {
+    const services = x.services || [x.id];
+    const lit = x.state === 'running', asks = x.server?.eula === false, bad = x.state === 'backoff' && !asks, setup = !!x.loginSetup?.pending; // an app waiting for you is not a broken one
+    return {id: x.id, name: x.name, svc: services.find(v => crashing.has(v)) || services[services.length - 1], glyph: x.store?.icon, lit, bad, asks: asks || setup, port: lit && x.port && x.openable !== false && !setup ? x.port : 0,
+      note: bad ? 'Keeps crashing' : asks ? 'Waiting for you' : !lit ? (x.state === 'starting' ? 'Starting…' : 'Off') : setup ? 'Set up its login' : x.openable === false || !x.port ? 'No web page' : ''};
+  };
+  const site = x => ({id: x.id, name: x.name, svc: 'deploy-' + x.id, glyph: '', deploy: true, lit: x.state === 'running', bad: x.state === 'backoff', port: x.state === 'running' ? x.port : 0,
+    note: x.state === 'backoff' ? 'Keeps crashing' : x.state === 'running' ? '' : 'Off'});
+  const rank = w => w.port ? 0 : w.bad ? 1 : w.lit ? 2 : 3;
+  return [...d.modules.apps.filter(x => x.installed).map(app), ...d.deploys.map(site)].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+function paintApps(el, d) {
+  const list = homeWindows(d), viewer = rootEl.dataset.role === 'viewer';
+  const face = w => `<span class="pane">${w.deploy ? `<span class="module-avatar" aria-hidden="true">${icon('deploy')}</span>` : moduleAvatar(w.id, w.glyph)}</span><span class="wn" translate="no">${esc(w.name)}</span>${w.note ? `<span class="ws">${w.note}</span>` : ''}`;
+  const cls = w => `win${w.lit ? ' lit' : ''}${w.bad ? ' bad' : ''}`;
+  const windows = list.map(w => `<li>${w.port ? `<a class="${cls(w)}" href="${appUrl(w.port)}" target="_blank" rel="noopener">${face(w)}</a>`
+    : w.deploy ? `<a class="${cls(w)}" href="#deploys">${face(w)}</a>` : `<button type="button" class="${cls(w)}" data-act="showModule" data-name="${esc(w.name)}">${face(w)}</button>`}</li>`).join('');
+  setHTML($('#ovApps', el), list.length ? `<ul class="wins">${windows}${viewer ? '' : `<li><a class="win add" href="#modules"><span class="pane">${icon('plus')}</span><span class="wn">Add an app</span></a></li>`}</ul>`
+    : `<div class="card empty">${icon('modules')}<div>Nothing installed yet. Pick an app and it runs on this phone.</div><a class="btn primary" href="#modules">Browse apps</a></div>`);
+}
+function paintPhone(el, d) {
+  const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
+  const temp = mt.cpuTemp ?? s.batteryTemp, hot = s.hot || ['hot', 'throttling', 'critical'].includes(mt.thermal), low = s.battery <= 15 && !s.charging;
+  const ts = d.modules.core.find(x => x.id === 'tailscale')?.tailscale?.status, ip = s.ips.find(x => !x.includes(':')) || s.ips[0];
+  const hosts = [ip && (ip.includes(':') ? `[${ip}]` : ip), ts?.state === 'Running' && ts.dnsName?.split('.')[0]].filter(Boolean);
+  const fact = (k, v, pct) => `<div><dt>${k}</dt><dd>${v}</dd>${pct == null ? '' : `<div class="meter ${level(pct)}"><i style="width:${Math.max(2, Math.min(100, pct))}%"></i></div>`}</div>`;
+  setHTML($('#ovPhone', el), `<div class="hp" data-tone="${hot || low ? 'bad' : 'ok'}"${s.battery > 55 ? ' data-high' : ''} style="--lvl:${Math.max(3, Math.min(100, s.battery))}%">
+    <div class="hp-body"><i class="hp-fill"></i><div class="hp-read"><b>${s.battery}%</b><span>${s.charging ? 'Charging' : 'On battery'}</span><span>${formatTemp(temp, prefs.units.temp).replace(/<[^>]+>/g, '')}</span></div></div>
+    <dl class="hp-facts">${fact('Memory', `${gb(s.ramFreeMb)} GB free`, ram)}${fact('Storage', `${gb(s.storageFreeMb)} GB free`, disk)}${fact('CPU', `${mt.cpu.toFixed(0)}%`, mt.cpu)}${fact('Network', `↓ ${rate(mt.rxBps)}`)}</dl>
+    <div class="hp-addr">${hosts.length ? hosts.map(h => `<div><span class="mono" translate="no">${esc(h)}:8800</span>${copyBtn(`http://${h}:8800`, 'Address copied')}</div>`).join('') : '<span class="muted">No network connection</span>'}</div></div>`);
 }
 function paintVitals(el, d) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
@@ -8047,17 +8204,9 @@ function paintReach(el, d) {
     : '<span class="muted">No network connection</span>');
 }
 function paintServices(el, d) {
-  const {modules: m, deploys, services} = d, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
+  const {services} = d, running = services.filter(x => x.state === 'running').length, crashing = services.some(x => x.state === 'backoff');
   setHTML($('#ovSvcHead', el), `Services · ${running} of ${services.length} running${crashing ? ' · <span style="color:var(--bad)">some keep crashing</span>' : ''}`);
-  // Name each process after the module or deployment it belongs to.
-  const owner = {};
-  m.core.forEach(x => owner[{ssh: 'sshd', web: 'caddy', tunnel: 'cloudflared', tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: x.id === 'web' ? x.port : 0});
-  m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
-    const locked = !!x.loginSetup?.pending;
-    owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};
-  }));
-  deploys.forEach(x => owner['deploy-' + x.id] = {name: x.name, port: x.port});
-  owner['ai-llama'] = {name: 'AI · model on this phone', port: 0};
+  const owner = serviceOwners(d);
   setHTML($('#ovServices', el), services.map(v => {
     const o = owner[v.name] || {name: v.name, port: 0};
     return `<div class="item">
@@ -8071,6 +8220,18 @@ function paintServices(el, d) {
       </div></div>`;
   }).join('') || `<div class="empty">${icon('pulse')}<div>No services running yet.</div><a class="btn primary" href="#modules">Explore modules</a></div>`);
 }
+/** Which module or deployment each running process belongs to: {name, port} by service name. */
+function serviceOwners({modules: m, deploys}) {
+  const owner = {};
+  m.core.forEach(x => owner[{ssh: 'sshd', web: 'caddy', tunnel: 'cloudflared', tailscale: 'tailscaled'}[x.id]] = {name: x.name, port: x.id === 'web' ? x.port : 0});
+  m.apps.forEach(x => (x.services || [x.id]).forEach((svc, i, all) => {
+    const locked = !!x.loginSetup?.pending;
+    owner[svc] = {name: all.length > 1 ? `${x.name} · ${svc.slice(x.id.length + 1)}` : x.name, port: i === all.length - 1 && x.openable !== false && !locked ? x.port : 0};
+  }));
+  deploys.forEach(x => owner['deploy-' + x.id] = {name: x.name, port: x.port});
+  owner['ai-llama'] = {name: 'AI · model on this phone', port: 0};
+  return owner;
+}
 function metricOf(d, m) {
   const s = d.status, mt = s.metrics, ram = 100 * (1 - s.ramFreeMb / s.ramTotalMb), disk = 100 * (1 - s.storageFreeMb / s.storageTotalMb);
   return {cpu: {v: mt.cpu, max: 100, text: `${mt.cpu.toFixed(0)}<small>%</small>`}, temp: {v: mt.cpuTemp ?? s.batteryTemp, max: 90, text: formatTemp(mt.cpuTemp ?? s.batteryTemp, prefs.units.temp)},
@@ -8079,7 +8240,9 @@ function metricOf(d, m) {
 }
 const actionsAvail = d => [...(d?.services || []).map(x => ({kind: 'restart', id: x.name, label: 'Restart ' + x.name})), ...(d?.deploys || []).map(x => ({kind: 'redeploy', id: x.id, label: 'Redeploy ' + x.name}))];
 const PAINT = {
-  health: {shell: () => '<div class="health-strip" id="ovHealth"><span class="dot"></span><span>Connecting to your home server…</span></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
+  health: {shell: () => '<div class="home-say" id="ovHealth"><b>Connecting to your home server…</b></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
+  phone: {shell: () => '<h2>This phone</h2><div class="card pad" id="ovPhone"><div class="skeleton" style="height:220px"></div></div>', paint: el => ovData && paintPhone(el, ovData), bare: true},
+  apps: {shell: () => '<h2>Your apps</h2><div id="ovApps"><div class="skeleton" style="height:96px"></div></div>', paint: el => ovData && paintApps(el, ovData), bare: true},
   vitals: {shell: () => `<div class="stats" id="ovStats">${tileSkel.repeat(6)}</div>`, paint: el => ovData && paintVitals(el, ovData), bare: true},
   reach: {shell: () => '<h2>Reach this phone</h2><div class="card pad reach" id="ovReach"><div class="skeleton" style="width:40%"></div></div>', paint: el => ovData && paintReach(el, ovData), bare: true},
   services: {shell: () => '<h2 id="ovSvcHead">Services</h2><div class="card" id="ovServices"><div class="item"><div class="skeleton grow"></div></div></div>', paint: el => ovData && paintServices(el, ovData), bare: true},

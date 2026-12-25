@@ -1679,7 +1679,8 @@ class Dashboard(private val ctx: Context) {
         }
 
         private const val COOKIE = "homedroid_session"
-        private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2")
+        private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2",
+            "Rubik-latin.woff2", "Rubik-latin-ext.woff2", "Rubik-cyrillic.woff2", "Rubik-arabic.woff2")
 
         private val SECURITY_HEADERS = mapOf(
             "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
