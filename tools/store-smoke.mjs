@@ -98,6 +98,11 @@ for (const m of load().filter(m => !wanted.size || wanted.has(m.id))) {
     failed.push(m.id);
     console.log(`FAIL ${m.id}: ${e.message}`);
     console.log(spawnSync('tail', ['-n', '60', log], {encoding: 'utf8'}).stdout);
-  } finally { await stop(procs); }
+  } finally {
+    await stop(procs);
+    // A runner's disk does not hold every app at once.
+    execFileSync('rm', ['-rf', work]);
+    spawnSync('docker', ['image', 'rm', '-f', ...Object.values(m.images)], {stdio: 'ignore'});
+  }
 }
 if (failed.length) { console.error(`Failed: ${failed.join(', ')}`); process.exit(1); }
