@@ -48,8 +48,9 @@ COMMENT = re.compile(r"^\s*(//|\*|/\*)")
 def names(text: str) -> str:
     """The product name in prose, and the forms that are part of a path or an identifier."""
     # Folders and User-Agents: one word, because a space in a path breaks too many shell scripts.
-    text = re.sub(rf"(?<=[/%\\])Homedroid(?![{W}]| backups)(?<!\\nHomedroid)", "SuperHomedroid", text)
-    text = re.sub(rf"(?<![{W}-])Homedroid(?=\\?/)", "SuperHomedroid", text)
+    # A slash that opens or closes a JavaScript regular expression, as in match(x, /by Homedroid/), is no path.
+    text = re.sub(rf"(?<=[/%\\])(?<![(,] /)Homedroid(?![{W}]| backups)(?<!\\nHomedroid)", "SuperHomedroid", text)
+    text = re.sub(rf"(?<![{W}-])Homedroid(?=\\?/)(?!/[gimsuy]*(?:[),;]|\.test\(|\.exec\())", "SuperHomedroid", text)
     text = re.sub(r"(?<=[“„«])Homedroid(?=[”“»])", "SuperHomedroid", text)
     text = re.sub(r'(?<="User-Agent", ")Homedroid(?=")|(?<=USER_AGENT = ")Homedroid(?=")', "SuperHomedroid", text)
     text = text.replace("DIRECT-hd-Homedroid", "DIRECT-hd-SuperHomedroid")
