@@ -6,7 +6,7 @@
   "website": "https://www.kavitareader.com",
   "description": "Read your e-books, comics and manga in the browser, and pick up where you stopped on any device. After signing in, add a library with the folder /books.",
   "port": 5000,
-  "size": "≈ 600 MB",
+  "size": "≈ 550 MB",
   "arches": [
     "arm64",
     "amd64"

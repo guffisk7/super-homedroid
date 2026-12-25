@@ -6,7 +6,7 @@
   "website": "https://docs.paperless-ngx.com",
   "description": "Scan or upload letters, bills and PDFs, and find them again by any word in them. Sign in as admin with the password under Connection details. The first start takes a few minutes.",
   "port": 8030,
-  "size": "≈ 3 GB",
+  "size": "≈ 2.8 GB",
   "arches": [
     "arm64",
     "amd64"

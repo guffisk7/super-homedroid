@@ -6,7 +6,7 @@
   "website": "https://ezbookkeeping.mayswind.net",
   "description": "Track what you spend and earn: accounts, categories, budgets, receipts and charts, in any currency. Sign in as admin with the password under Connection details, then set your own currency.",
   "port": 8088,
-  "size": "≈ 100 MB",
+  "size": "≈ 90 MB",
   "arches": [
     "arm64",
     "amd64"

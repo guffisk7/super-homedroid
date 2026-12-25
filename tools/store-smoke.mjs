@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {load} from './store.mjs';
-import {LOGINS} from './store-logins.mjs';
+import {LOGINS, WORKS} from './store-logins.mjs';
 
 const START_MS = 900_000, HOST_ARCH = {x64: 'amd64', arm64: 'arm64'}[process.arch];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -91,6 +91,7 @@ for (const m of load().filter(m => !wanted.size || wanted.has(m.id))) {
         if (!ok || wrong) throw new Error(`login check: right password ${ok ? 'accepted' : 'refused'}, wrong password ${wrong ? 'accepted' : 'refused'}`);
         console.log(`ok   ${m.id}: signs in with the generated password only`);
       }
+      if (round === 'first' && WORKS[m.id]) console.log(`ok   ${m.id}: ${await WORKS[m.id](m, m.connection?.username, secret)}`);
       await stop(procs); procs = [];
       if (http(m.port)) throw new Error('something still answers after it was stopped');
     }

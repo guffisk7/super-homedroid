@@ -6,7 +6,7 @@
   "website": "https://vikunja.io",
   "description": "To-do lists and projects for you and your household: lists, boards, calendars and reminders. Anyone who can open it can register an account, so keep it on a network you trust.",
   "port": 3456,
-  "size": "≈ 150 MB",
+  "size": "≈ 130 MB",
   "arches": [
     "arm64",
     "amd64"
@@ -21,6 +21,7 @@
       "env": {
         "VIKUNJA_SERVICE_INTERFACE": ":3456",
         "VIKUNJA_SERVICE_SECRET": "{{secret}}{{secret}}",
+        "VIKUNJA_CORS_ENABLE": "false",
         "VIKUNJA_DATABASE_TYPE": "sqlite",
         "VIKUNJA_DATABASE_PATH": "/db/vikunja.db",
         "VIKUNJA_FILES_BASEPATH": "/db/files",

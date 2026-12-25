@@ -16,7 +16,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {load} from './store.mjs';
-import {LOGINS} from './store-logins.mjs';
+import {LOGINS, WORKS} from './store-logins.mjs';
 
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
 if (!out) { console.error('usage: node tools/device-smoke.mjs <out> [id ...]'); process.exit(1); }
@@ -203,6 +203,7 @@ try {
         if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${c.password}`);
         if (!LOGINS[m.id](at, c.username, c.password) || LOGINS[m.id](at, c.username, 'wrong-password')) throw new Error('the login under Connection details does not work, or a wrong one does');
         console.log(`ok   ${m.id}: signs in with the login under Connection details only`);
+        if (WORKS[m.id]) console.log(`ok   ${m.id}: ${await WORKS[m.id](at, c.username, c.password)}`);
       }
     } catch (e) {
       failed.push(m.id);

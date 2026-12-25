@@ -6,7 +6,7 @@
   "website": "https://changedetection.io",
   "description": "Watches web pages and tells you when they change: prices, stock, news, documents. It asks only for a password, which is under Connection details.",
   "port": 5100,
-  "size": "≈ 900 MB",
+  "size": "≈ 1.3 GB",
   "arches": [
     "arm64",
     "amd64"
