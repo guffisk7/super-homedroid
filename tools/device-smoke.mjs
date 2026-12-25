@@ -149,9 +149,10 @@ async function startServer() {
 }
 
 /** Memory of everything the app runs, its programs under proot included, and how hot the phone is. */
+const memory = () => Math.round(tryShell('ps -A -o USER,RSS').split('\n').map(l => l.trim().split(/\s+/)).filter(l => l[0] === user).reduce((n, l) => n + Number(l[1]), 0) / 1024);
 async function vitals(when) {
-  const s = await api('status'), rss = tryShell('ps -A -o USER,RSS').split('\n').map(l => l.trim().split(/\s+/)).filter(l => l[0] === user).reduce((n, l) => n + Number(l[1]), 0);
-  console.log(`info ${when}: battery ${s.battery}% at ${s.batteryTemp} C${s.hot ? ' (too hot)' : ''}, ${s.ramFreeMb} of ${s.ramTotalMb} MB memory free, the app uses about ${Math.round(rss / 1024)} MB, ${s.storageFreeMb} MB storage free`);
+  const s = await api('status');
+  console.log(`info ${when}: battery ${s.battery}% at ${s.batteryTemp} C${s.hot ? ' (too hot)' : ''}, ${s.ramFreeMb} of ${s.ramTotalMb} MB memory free, the app uses about ${memory()} MB, ${s.storageFreeMb} MB storage free`);
 }
 
 const wanted = load().filter(m => !ids.length || ids.includes(m.id)), failed = [];
@@ -190,7 +191,7 @@ try {
 
   for (const m of wanted) {
     try {
-      const t = Date.now();
+      const t = Date.now(), before = memory();
       await api(`modules/${m.id}/install`, {});
       await job(`installing ${m.name}`, EMULATOR ? 20 : 45);
       await answers(m);
@@ -205,6 +206,8 @@ try {
         console.log(`ok   ${m.id}: signs in with the login under Connection details only`);
         if (WORKS[m.id]) console.log(`ok   ${m.id}: ${await WORKS[m.id](at, c.username, c.password)}`);
       }
+      await sleep(15000);
+      console.log(`info ${m.id}: uses about ${memory() - before} MB of memory`);
     } catch (e) {
       failed.push(m.id);
       console.log(`FAIL ${m.id}: ${e.message}`);

@@ -14,7 +14,9 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
   companion and its virtual camera.
 - Credits to Homedroid in the phone's Settings and the dashboard's Settings.
 - App store: apps that are described by data alone (`store/modules/`) and can reach phones without an app
-  update. The first eight: FreshRSS, Gitea, Homebox, IT Tools, linkding, Memos, ntfy and Uptime Kuma.
+  update. There are sixteen: changedetection.io,
+  ezBookkeeping, FreshRSS, Gitea, Homebox, IT Tools, Kavita, linkding, Mealie, Memos, ntfy, Paperless-ngx,
+  Radicale, SearXNG, Uptime Kuma and Vikunja.
   Looking for new apps online is off until you turn it on, and only a list signed by this project counts.
 - A new Home in the dashboard: one sentence that says what is wrong and offers the fix, your apps as windows of
   a house (lit when they run, dark when they are off), and a drawing of the phone filled to its battery level.

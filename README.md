@@ -91,14 +91,22 @@ app](store/README.md).
 
 | Store app | Memory | CPU |
 | --- | --- | --- |
+| changedetection.io | 150–300 MB | low |
+| ezBookkeeping | 30–80 MB | low |
 | FreshRSS | 40–100 MB | low |
 | Gitea | 120–250 MB | low |
 | Homebox | 50–120 MB | low |
 | IT Tools | 10–30 MB | low |
+| Kavita | 200–400 MB | low |
 | linkding | 120–200 MB | low |
+| Mealie | 250–400 MB | low |
 | Memos | 40–100 MB | low |
 | ntfy | 30–60 MB | low |
+| Paperless-ngx | 600–1100 MB | high |
+| Radicale | 40–80 MB | low |
+| SearXNG | 120–250 MB | low |
 | Uptime Kuma | 120–200 MB | low |
+| Vikunja | 40–100 MB | low |
 
 ## Good to know
 
