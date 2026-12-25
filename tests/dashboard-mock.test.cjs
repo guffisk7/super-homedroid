@@ -724,7 +724,7 @@ test('mock includes Vaultwarden and supports installing, running, notice and log
   const after = (await f.request('modules')).data.apps.find(a => a.id === 'vaultwarden');
   assert.equal(after.installed, true);
   assert.ok(['starting', 'running'].includes(after.state));
-  assert.match(after.notice, /HTTPS required/);
+  assert.match(after.notice, /Opens over HTTPS/);
   assert.match(after.notice, /\/var\/lib\/vaultwarden\/\.admin-token/);
   assert.doesNotMatch(after.notice, /VwDemoToken/);
   const logs = await f.request('services/vaultwarden/logs');

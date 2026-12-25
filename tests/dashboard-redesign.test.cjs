@@ -85,8 +85,8 @@ test('a masked login notice gets a button that reads the real text on demand', a
 });
 test('the in-app panel (localhost) links modules on 127.0.0.1 so cookies stay out of them', () => {
   const start = script.indexOf('function hostFor()');
-  const src = script.slice(start, script.indexOf('\n', script.indexOf('const appUrl', start)));
-  const url = (hostname) => vm.runInContext(`${src}; appUrl(8123)`, vm.createContext({node: null, cluster: null, location: {hostname, protocol: 'http:'}}));
+  const src = script.slice(start, script.indexOf('function ago(sec)', start));
+  const url = (hostname) => vm.runInContext(`${src}; appUrl(8123)`, vm.createContext({node: null, cluster: null, location: {hostname, host: hostname, protocol: 'http:'}}));
   assert.equal(url('localhost'), 'http://127.0.0.1:8123');
   assert.equal(url('192.168.1.5'), 'http://192.168.1.5:8123');
   assert.equal(url('phone.tailnet.ts.net'), 'http://phone.tailnet.ts.net:8123');
