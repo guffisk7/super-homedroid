@@ -1,23 +1,21 @@
 # MacroPads und Desktop-Webcam
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/desktop/)
-
 MacroPads macht dein Handy zu einem Deck aus eigenen Tasten für deine Computer. Öffne
-**Werkzeuge → MacroPads** in Homedroid. Das Deck füllt den Bildschirm, funktioniert im Hoch- oder
+**Werkzeuge → MacroPads** in Super Homedroid. Das Deck füllt den Bildschirm, funktioniert im Hoch- oder
 Querformat und hält das Display wach, solange es offen ist. Es folgt dem Design, den
-dynamischen Farben und der App-Sperre von Homedroid.
+dynamischen Farben und der App-Sperre von Super Homedroid.
 
 ## Einen Computer koppeln
 
-1. Starte den Homedroid-Server. Verbinde den Computer mit einer Adresse, die den
+1. Starte den Super-Homedroid-Server. Verbinde den Computer mit einer Adresse, die den
    Dashboard-Port des Handys erreichen kann (standardmäßig 8800).
 2. Tippe in MacroPads auf das Computersymbol, dann auf **Computer koppeln**.
-3. Installiere Homedroid Desktop aus den
-   [Homedroid-Releases](https://github.com/sudiptacmd/homedroid/releases).
+3. Installiere Super Homedroid Desktop aus den
+   [Super-Homedroid-Releases](https://github.com/guffisk7/super-homedroid/releases).
 4. Führe den Befehl aus, der auf dem Handy angezeigt wird, zum Beispiel:
 
    ```sh
-   homedroid-desktop pair http://192.168.1.20:8800 123456
+   super-homedroid-desktop pair http://192.168.1.20:8800 123456
    ```
 
    Du kannst Handy-Adresse und Code auch auf der lokalen Seite des Begleiters eingeben.
@@ -42,7 +40,7 @@ kann bedeuten, dass manche Computer die Aktion bereits ausgeführt haben.
 Das Startprofil enthält Medientasten, Lautstärke, Mikrofon stummschalten, Screenshot, Sperren,
 Browser, Kopieren/Einfügen und Rückgängig/Wiederholen. Tastenkürzel unterscheiden sich je nach Betriebssystem und Anwendung:
 Zum Beispiel ist Mikrofon stummschalten zunächst Strg+Umschalt+M und Sperren Meta+L. Passe diese
-an deinen Computer an. Auf einem Mac übersetzt Homedroid Desktop PC-Kürzel (Strg+C wird zu
+an deinen Computer an. Auf einem Mac übersetzt Super Homedroid Desktop PC-Kürzel (Strg+C wird zu
 Cmd+C, Meta+L sperrt den Bildschirm), sodass dasselbe Deck unter Windows, Linux und macOS funktioniert. Das Home-Assistant-Webhook-Beispiel ist **deaktiviert**, bis du
 seine URL ersetzt und die Taste ausdrücklich aktivierst.
 
@@ -176,7 +174,7 @@ ihre Taschenlampe, bevor du ihn startest. IPCam und Desktop-Webcam reservieren d
 bei einem Konflikt kommt 409 mit einer Erklärung. Langsame Clients erhalten das neueste Bild,
 keinen Rückstau. Stream-Trennungen geben Aufnahmeressourcen frei, sobald sie erkannt werden; hängende
 Socket-Schreibvorgänge werden nach 30 Sekunden geschlossen. Das Kamera-Panel des Desktop-Begleiters
-(und `homedroid-desktop webcam --zoom 1.5 --torch --ev 1 --wb daylight --rotate 90`) bietet
+(und `super-homedroid-desktop webcam --zoom 1.5 --torch --ev 1 --wb daylight --rotate 90`) bietet
 nur, was die gewählte Handykamera als unterstützt meldet: Quelle, Auflösung und Bildrate, Zoom, Taschenlampe, Fokus (kontinuierlich, automatisch, manueller Abstand, Tippen zum Fokussieren), Belichtungs-
 korrektur, AE/AWB-Sperre, Weißabgleich, manuelle ISO und Verschlusszeit, Stabilisierung,
 Anti-Banding und Spiegeln/Kippen/Drehen, was auf dem Handy vor der JPEG-

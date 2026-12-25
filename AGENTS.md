@@ -1,6 +1,6 @@
-# Homedroid Agent Standards
+# Super Homedroid Agent Standards
 
-Repository guidelines for contributors and coding agents working in Homedroid.
+Repository guidelines for contributors and coding agents working in Super Homedroid.
 
 ## Core Architecture & Constraints
 
@@ -60,7 +60,7 @@ Choose the highest-priority driver that works cleanly inside unrooted Android/pr
      is reported only after the registry's digest for the tag matched the one recorded at install;
      before a check it is `unknown`, a failed check is `error`, and an edited image reference is
      `outdated` without any network call. A `@sha256:` reference never moves.
-   - Ids of user containers start with `custom-`; no catalog id may. They run with Homedroid's own
+   - Ids of user containers start with `custom-`; no catalog id may. They run with Super Homedroid's own
      access (proot is not a security boundary), and the UI must keep saying so.
 
 ### When an app cannot be standardized under existing drivers
@@ -143,7 +143,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
 1. **Start with the catalog.** Find a similar app in `app/src/main/assets/apps.json` and use the
    update driver hierarchy above. Check the upstream license, supported CPU architectures, default
    port, launch command and data paths. For OCI images, check the image manifest and pin a version
-   or digest. Homedroid unpacks images and launches processes through `proot`, so check entrypoint
+   or digest. Super Homedroid unpacks images and launches processes through `proot`, so check entrypoint
    assumptions such as root privileges, Linux capabilities, mounts and low ports. Reuse the
    catalog's services, env and binds. Keep durable configuration and databases in `@data` and
    use `@storage` for a library that users can move to another volume.
@@ -169,7 +169,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
    for any Android or dashboard strings.
 3. **Exercise the shipped install path.** Use `tools/setup-dev.sh --emulator` if needed, then
    `source tools/dev.sh && ./gradlew assembleDebug`. Install the debug APK on a test emulator,
-   start Homedroid, and use `adb forward tcp:8800 tcp:8800` to reach the web dashboard. Install
+   start Super Homedroid, and use `adb forward tcp:8800 tcp:8800` to reach the web dashboard. Install
    the module from its card, open its UI, complete first-run setup and exercise the core feature
    with disposable data. Restart the module and confirm its data persists. Verify that installing,
    toggling (disable/enable), updating, and uninstalling the module leaves other running services
@@ -177,7 +177,7 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
    update status. Test a physical device separately when an ABI or hardware feature matters.
 4. **Measure and capture.** Sample module process PSS and CPU over a stated interval at idle
    and during a representative workload. Reuse the process sampling in `tools/bench.py` and
-   identify the module's processes separately from the rest of Homedroid. Record Android version,
+   identify the module's processes separately from the rest of Super Homedroid. Record Android version,
    ABI, test hardware and workload. Keep the same resource estimate in the asset, README and
    website. Capture a screenshot from the running module on the emulator after a successful test.
    Store screenshots, logs and measurement output outside the checkout while working.

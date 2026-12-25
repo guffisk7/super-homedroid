@@ -1,7 +1,5 @@
 # Deployen aus der CI
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/deploy/)
-
 Jedes Deployment hat sein eigenes Deploy-Token und sein eigenes GitHub-Webhook-Secret. Sie werden einmal angezeigt, wenn
 das Deployment erstellt wird oder wenn du neue erzeugst (`POST /api/deploys/<id>/token`); das
 Handy speichert nur einen Hash des Tokens. Damit kann die CI ohne das Dashboard-Passwort deployen:

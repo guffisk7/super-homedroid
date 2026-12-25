@@ -5,12 +5,12 @@ model, Android version, and the service's log (dashboard → Logs, or `files/log
 
 ## Where to post
 
-- **Issues** are for bugs and for changes to Homedroid itself.
-- **[Discussions](https://github.com/sudiptacmd/homedroid/discussions)** are for everything else:
-  - [Q&A](https://github.com/sudiptacmd/homedroid/discussions/categories/q-a) for setup help;
-  - [Module requests](https://github.com/sudiptacmd/homedroid/discussions/categories/module-requests) for new apps; upvote an existing request instead of opening a new one;
-  - [Phones & benchmarks](https://github.com/sudiptacmd/homedroid/discussions/categories/phones-benchmarks) for reports from your phone;
-  - [Translations](https://github.com/sudiptacmd/homedroid/discussions/categories/translations) to coordinate a language before you open a pull request (see [`docs/i18n.md`](docs/i18n.md)).
+- **Issues** are for bugs and for changes to Super Homedroid itself.
+- **[Discussions](https://github.com/guffisk7/super-homedroid/discussions)** are for everything else:
+  - [Q&A](https://github.com/guffisk7/super-homedroid/discussions/categories/q-a) for setup help;
+  - [Module requests](https://github.com/guffisk7/super-homedroid/discussions/categories/module-requests) for new apps; upvote an existing request instead of opening a new one;
+  - [Phones & benchmarks](https://github.com/guffisk7/super-homedroid/discussions/categories/phones-benchmarks) for reports from your phone;
+  - [Translations](https://github.com/guffisk7/super-homedroid/discussions/categories/translations) to coordinate a language before you open a pull request (see [`docs/i18n.md`](docs/i18n.md)).
 - Pull requests that add a module should link the request they implement.
 
 ## Development setup
@@ -88,7 +88,7 @@ from the signing computer before building a release update. Do not uninstall the
 to work around a signing mismatch.
 
 For camera hardware verification on a USB-connected ARM64 phone with USB debugging enabled,
-run `./tools/camera-hardware-test.ps1`. It installs a separate `dev.homedroid.cameratest`
+run `./tools/camera-hardware-test.ps1`. It installs a separate `io.github.guffisk7.superhomedroid.cameratest`
 package, tests dashboard authentication, live frames, rotation, bounded playable motion clips and each exposed camera,
 then removes only those test packages. It never replaces the release app. Rebuild with
 `./gradlew.bat assembleDebug` afterward to produce the normal application ID.
@@ -139,7 +139,7 @@ Things that don't work in an Android app sandbox, and how the catalog works arou
   (e.g. `UV_LINK_MODE=copy`, `git config core.createObject rename`).
 - **No System V IPC.** Services that need it (PostgreSQL) set `"sysvipc": true`.
 - **No `/dev/ashmem`, no raw USB or Bluetooth devices, no ports below 1024.**
-- **Some `/proc` files are hidden.** Homedroid provides stand-ins for `stat`, `loadavg`, `uptime`,
+- **Some `/proc` files are hidden.** Super Homedroid provides stand-ins for `stat`, `loadavg`, `uptime`,
   `version` and `vmstat`.
 
 ## Pull requests

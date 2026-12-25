@@ -142,7 +142,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       enabled: true,
       loginPending: Boolean(a.authSetup),
       notice: null,
-      storageDir: a.storage?.label === 'Media library' && self ? '/storage/7A1B-22F0/Homedroid/Media' : null,
+      storageDir: a.storage?.label === 'Media library' && self ? '/storage/7A1B-22F0/SuperHomedroid/Media' : null,
       update: !self ? (a.id === 'adguard' ? {status: 'current', installedVersion: '0.107.56-r0', availableVersion: '0.107.56-r0', error: null, checkedAt: Math.floor(now() / 1000) - 300} : null)
         : a.id === 'jellyfin' ? {status: 'outdated', installedVersion: '10.10.6-r0', availableVersion: '10.10.7-r0', error: null, checkedAt: Math.floor(now() / 1000) - 300}
         : a.id === 'qbittorrent' ? {status: 'current', installedVersion: '5.1.0-r0', availableVersion: '5.1.0-r0', error: null, checkedAt: Math.floor(now() / 1000) - 300}
@@ -205,7 +205,7 @@ function createPhone({id, name, model, ips, variant = 'self', online = true, and
       localModel: self ? 'qwen2.5-1.5b-instruct-q4_k_m.gguf' : null,
       files: self ? [{file: 'qwen2.5-1.5b-instruct-q4_k_m.gguf', bytes: 1117320736}] : [],
       contextSize: 4096, threads: 0, fallback: self ? 'openai/gpt-4o-mini' : '',
-      modelsDir: '/data/user/0/dev.homedroid/files/ai/models',
+      modelsDir: '/data/user/0/io.github.guffisk7.superhomedroid/files/ai/models',
       download: null, benchmarking: false,
       providers: self ? [{id: 'openai', type: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', hasKey: true, models: ['gpt-4o-mini', 'gpt-4.1', 'o4-mini']},
         {id: 'ollama-desktop', type: 'compatible', name: 'Ollama desktop', baseUrl: 'http://192.168.1.23:11434/v1', hasKey: false, models: ['llama3.1:8b', 'qwen2.5-coder:14b']}] : [],
@@ -426,7 +426,7 @@ function tailscaleJson(p) {
         ...tailscaleServeRoutes(p)}};
 }
 
-/** Public Funnel listen ports the tailnet allows, in the order Homedroid prefers them. */
+/** Public Funnel listen ports the tailnet allows, in the order Super Homedroid prefers them. */
 const FUNNEL_PORTS = [8443, 10000];
 
 /**
@@ -509,7 +509,7 @@ function modules(p) {
     if (a.installed) o.update = a.update || {status: 'unknown', installedVersion: null, availableVersion: null, error: null, checkedAt: Math.floor(now() / 1000)};
     if (a.installed && a.enabled && def.authSetup && a.loginPending) {
       o.loginSetup = {pending: true, localOnly: true};
-      o.notice = a.notice || 'First-run setup required — port 13378 stays closed until you set up the admin login in Homedroid.';
+      o.notice = a.notice || 'First-run setup required — port 13378 stays closed until you set up the admin login in Super Homedroid.';
     } else if (a.installed && a.enabled && a.notice) {
       o.notice = a.notice;
     }
@@ -564,7 +564,7 @@ function diagnostics(p, stamp = new Date()) {
   const iso = stamp.toISOString().replace(/\.\d+Z$/, 'Z'), mb = n => `${Math.round(n)} MB`;
   const up = Math.floor((now() - p.bootAt) / 1000), d = Math.floor(up / 86400), h = Math.floor(up % 86400 / 3600), m = Math.floor(up % 3600 / 60);
   const lines = [
-    'Homedroid diagnostics', `Generated: ${iso}`, 'Passwords, keys, tokens, public IP addresses, emails and device IDs are removed from the logs. Read the report before you share it.', '',
+    'Super Homedroid diagnostics', `Generated: ${iso}`, 'Passwords, keys, tokens, public IP addresses, emails and device IDs are removed from the logs. Read the report before you share it.', '',
     '== App ==', `Version: ${p.version} (11000)`, '',
     '== Device ==', `Model: ${p.model}`, `Android: ${p.android} (SDK 34)`, 'ABI: arm64-v8a, armeabi-v7a, armeabi',
     `RAM: ${mb(p.ramTotalMb * 0.38)} free of ${mb(p.ramTotalMb)}`, `Storage: ${mb(p.storageFreeMb)} free of ${mb(p.storageTotalMb)}`,
@@ -660,7 +660,7 @@ function aiJson(p) {
     localModel: a.localModel, localState, localError: localState === 'loading' ? 'Loading model' : null,
     contextSize: a.contextSize, threads: a.threads, effectiveThreads: a.threads || 4, fallback: a.fallback,
     modelsDir: a.modelsDir, modelsFree: free,
-    modelsDirs: [{path: null, label: 'Inside the app'}, {path: '/storage/7A1B-22F0/Android/data/dev.homedroid/files/models', label: 'SD card'}],
+    modelsDirs: [{path: null, label: 'Inside the app'}, {path: '/storage/7A1B-22F0/Android/data/io.github.guffisk7.superhomedroid/files/models', label: 'SD card'}],
     files: a.files, catalog: cat, download: a.download, providers: a.providers, models: aiModels(p),
   };
 }
@@ -706,7 +706,7 @@ const ROOT_MOCK = {};
 // ---- Root mock: keep-alive ----
 ROOT_MOCK['keep-alive'] = {
   settings: (posted, current) => current,
-  status: () => ({applied: true, time: Math.floor(Date.now() / 1000), package: 'dev.homedroid', sdk: 35, phantom: true}),
+  status: () => ({applied: true, time: Math.floor(Date.now() / 1000), package: 'io.github.guffisk7.superhomedroid', sdk: 35, phantom: true}),
 };
 // ---- End root mock: keep-alive ----
 
@@ -779,7 +779,7 @@ ROOT_MOCK['disks'] = {
       if (!c?.mount) s.ejected.delete(d.uuid); // like RootDisks.settings: saving the settings lifts an eject
       const mounted = f.enabled && !!c?.mount && !s.ejected.has(d.uuid), ro = mounted && !c.writable;
       const owned = s.owned.has(d.uuid) || d.type === 'vfat';
-      return {...d, mountable: true, state: mounted ? 'ours' : 'free', mounted, mountPoint: mounted ? `/data/user/0/dev.homedroid/files/disks/${d.uuid}` : '',
+      return {...d, mountable: true, state: mounted ? 'ours' : 'free', mounted, mountPoint: mounted ? `/data/user/0/io.github.guffisk7.superhomedroid/files/disks/${d.uuid}` : '',
         readOnly: ro, note: '', noteDetail: '', owned, hint: mounted && !ro && !owned ? 'own' : '', ejected: s.ejected.has(d.uuid)};
     });
     return {scanned: true, time: s.scanned, ns: 'nsenter', disks};
@@ -790,7 +790,7 @@ ROOT_MOCK['disks'] = {
     if (name !== 'eject' && name !== 'own') return null;
     const d = DISKS_FAKE.find(x => x.uuid.toLowerCase() === String(body.uuid || '').toLowerCase());
     const c = d && (f.settings.disks || []).find(x => x.uuid.toLowerCase() === d.uuid.toLowerCase());
-    if (!d || !f.enabled || !c?.mount || s.ejected.has(d.uuid)) return {ok: false, code: 'not_ours', detail: "That disk isn't mounted by Homedroid"};
+    if (!d || !f.enabled || !c?.mount || s.ejected.has(d.uuid)) return {ok: false, code: 'not_ours', detail: "That disk isn't mounted by Super Homedroid"};
     if (name === 'eject') { s.ejected.add(d.uuid); return {ok: true, code: 'ok'}; }
     if (!c.writable) return {ok: false, code: 'read_only', detail: 'The disk is mounted read-only'};
     s.owned.add(d.uuid); return {ok: true, code: 'ok'};

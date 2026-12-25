@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest a change to Homedroid itself. Request new apps in Discussions → Module requests
+description: Suggest a change to Super Homedroid itself. Request new apps in Discussions → Module requests
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like Homedroid to do?
+      label: What would you like Super Homedroid to do?
     validations:
       required: true
   - type: textarea

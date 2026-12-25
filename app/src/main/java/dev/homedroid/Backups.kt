@@ -81,7 +81,7 @@ class Backups(context: Context) {
         val t = all.first { BackupsCore.isInside(dest, it.root) }
         if (!t.root.isDirectory) throw IOException("${t.label} isn't connected")
         if (Storage.needsAccess(t.volume) && !Storage.hasAccess(ctx)) {
-            throw IOException("Homedroid needs All files access to write to ${t.label}; allow it in the phone's settings")
+            throw IOException("Super Homedroid needs All files access to write to ${t.label}; allow it in the phone's settings")
         }
         return dest
     }

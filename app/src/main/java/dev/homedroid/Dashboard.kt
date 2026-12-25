@@ -130,7 +130,7 @@ class Dashboard(private val ctx: Context) {
                 }
             }
             if (installed && !up && !gates.containsKey(app.id) && reachable(app.port)) {
-                if (ungated.add(app.id)) Jobs.line("${app.name}: its own settings keep it on port ${app.port}, without the Homedroid login")
+                if (ungated.add(app.id)) Jobs.line("${app.name}: its own settings keep it on port ${app.port}, without the Super Homedroid login")
             } else ungated.remove(app.id)
         }
     }
@@ -1094,7 +1094,7 @@ class Dashboard(private val ctx: Context) {
         for (p in listOf(
             cfg.sshPort, cfg.dashboardPort, cfg.webPort, Terminal.port(cfg.sshPort), ClusterState.PORT,
             AiCore.PORT, AiCore.LOCAL_PORT, SolverCore.PORT,
-        )) put(p, "Homedroid")
+        )) put(p, "Super Homedroid")
     }
 
     private fun moduleConnection(id: String): Response {
@@ -1117,7 +1117,7 @@ class Dashboard(private val ctx: Context) {
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
         if (action == "gate-on" || action == "gate-off") {
-            if (apps.catalog.none { it.id == id && it.gate != null }) return Response.error(404, "This module has no Homedroid login")
+            if (apps.catalog.none { it.id == id && it.gate != null }) return Response.error(404, "This module has no Super Homedroid login")
             cfg.gateOff = if (action == "gate-off") cfg.gateOff + id else cfg.gateOff - id
             return Response.ok()
         }
@@ -1484,7 +1484,7 @@ class Dashboard(private val ctx: Context) {
         }
         if (body.has("sshPort")) {
             val port = body.optInt("sshPort", -1)
-            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use")
+            if (!Config.validPort(port)) return Response.error(400, "Choose a port between 1024 and 65535 that Super Homedroid doesn't use")
             if (port != cfg.sshPort) {
                 if (!portFree(port) || deploys.usesPort(port)) return Response.error(409, "Another app on the phone is already using port $port")
                 cfg.sshPort = port

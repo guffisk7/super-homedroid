@@ -60,7 +60,7 @@ class CameraHardwareTest : Instrumentation() {
     }
     private fun testDashboardAuthProtectsEveryCameraRoute() {
         val ctx = targetContext
-        check(ctx.packageName == "dev.homedroid.cameratest")
+        check(ctx.packageName == "io.github.guffisk7.superhomedroid.cameratest")
         val cfg = Config(ctx)
         cfg.dashboardAuth = "{}"
         cfg.dashboardPassword = "hardware-test-password"
@@ -98,7 +98,7 @@ class CameraHardwareTest : Instrumentation() {
     }
     fun testContinuousMonitoringAndPlayableBoundedMotionClips() {
         val ctx = instrumentation.targetContext
-        assertEquals("dev.homedroid.cameratest", ctx.packageName)
+        assertEquals("io.github.guffisk7.superhomedroid.cameratest", ctx.packageName)
         Config(ctx).cameraEnabled = true
         Config(ctx).autostart = false
         val activity = instrumentation.startActivitySync(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

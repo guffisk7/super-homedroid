@@ -75,7 +75,7 @@ class PortForwards(
     private fun bindAddress(rule: PortForwardCore.Rule): InetAddress? = when (rule.bind) {
         "localhost" -> InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
         "tailscale" -> PortForwardCore.tailscaleAddress(interfaceAddresses())?.let { InetAddress.getByAddress(it) }
-            ?: throw java.io.IOException("This phone has no Tailscale interface address. Homedroid's own Tailscale (userspace) reaches \"This phone only\" rules instead.")
+            ?: throw java.io.IOException("This phone has no Tailscale interface address. Super Homedroid's own Tailscale (userspace) reaches \"This phone only\" rules instead.")
         else -> null
     }
 

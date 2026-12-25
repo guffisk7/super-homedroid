@@ -10,18 +10,18 @@ mod ui;
 
 use std::{io, sync::atomic::Ordering, time::Duration};
 
-const HELP: &str = "Homedroid Desktop: webcam + MacroPads companion for your Homedroid phone
+const HELP: &str = "Super Homedroid Desktop: webcam + MacroPads companion for your Super Homedroid phone
 
 Usage:
-  homedroid-desktop [ui]                    Open the local control page (also runs MacroPads)
-  homedroid-desktop pair <address[:port]> <code>
+  super-homedroid-desktop [ui]                    Open the local control page (also runs MacroPads)
+  super-homedroid-desktop pair <address[:port]> <code>
                                             Pair with the phone (6-digit code from the phone)
-  homedroid-desktop run [--webcam]          Run MacroPads (and optionally the webcam)
-  homedroid-desktop webcam [options]        Run the webcam, MacroPads and the local page
-  homedroid-desktop status                  Show pairing, connection and camera statistics
-  homedroid-desktop unpair                  Forget the pairing on this computer
-  homedroid-desktop install-camera          Windows 11: register the virtual camera (administrator, once)
-  homedroid-desktop --help
+  super-homedroid-desktop run [--webcam]          Run MacroPads (and optionally the webcam)
+  super-homedroid-desktop webcam [options]        Run the webcam, MacroPads and the local page
+  super-homedroid-desktop status                  Show pairing, connection and camera statistics
+  super-homedroid-desktop unpair                  Forget the pairing on this computer
+  super-homedroid-desktop install-camera          Windows 11: register the virtual camera (administrator, once)
+  super-homedroid-desktop --help
 
 Webcam options:
   --camera back|front|<id>   phone camera (default back)
@@ -52,7 +52,7 @@ fn status() -> io::Result<()> {
     let c = config::Config::load()?;
     match http::json("127.0.0.1:8891", "", "GET", "/api/status", None) {
         Ok(s) => {
-            println!("Homedroid Desktop is running");
+            println!("Super Homedroid Desktop is running");
             println!(
                 "  phone:       {} ({})",
                 s["phone"].as_str().unwrap_or("-"),
@@ -91,9 +91,9 @@ fn status() -> io::Result<()> {
             }
         }
         Err(_) => {
-            println!("Homedroid Desktop is not running.");
+            println!("Super Homedroid Desktop is not running.");
             if c.token.is_empty() {
-                println!("  Not paired. Run: homedroid-desktop pair <phone-address> <code>");
+                println!("  Not paired. Run: super-homedroid-desktop pair <phone-address> <code>");
             } else {
                 println!("  Paired with {} ({})", c.phone, c.address);
             }
@@ -165,7 +165,9 @@ fn serve(command: &str, args: &[String]) -> io::Result<()> {
     let listener = ui::bind()?;
     let app = app::App::new(config::Config::load()?, options, camera_on)?;
     app.start();
-    println!("Homedroid Desktop: http://127.0.0.1:8891  (stream: http://127.0.0.1:8891/stream)");
+    println!(
+        "Super Homedroid Desktop: http://127.0.0.1:8891  (stream: http://127.0.0.1:8891/stream)"
+    );
     if dry {
         println!("Dry run: MacroPads actions are logged, not performed.");
     }
@@ -199,19 +201,19 @@ fn run() -> io::Result<()> {
             Ok(())
         }
         "--version" | "-V" => {
-            println!("homedroid-desktop {}", env!("CARGO_PKG_VERSION"));
+            println!("super-homedroid-desktop {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         "pair" => {
             if args.len() != 3 {
                 return Err(usage(
-                    "Usage: homedroid-desktop pair <phone-address[:port]> <6-digit-code>",
+                    "Usage: super-homedroid-desktop pair <phone-address[:port]> <6-digit-code>",
                 ));
             }
             let c = app::pair(&args[1], &args[2])?;
             c.save()?;
             println!(
-                "Paired with {}. Run `homedroid-desktop` to connect.",
+                "Paired with {}. Run `super-homedroid-desktop` to connect.",
                 c.phone
             );
             Ok(())
@@ -235,7 +237,7 @@ fn run() -> io::Result<()> {
             {
                 platform::install_camera()?;
                 println!(
-                    "Camera registered. Start the webcam to see \"Homedroid Camera\" in your apps."
+                    "Camera registered. Start the webcam to see \"Super Homedroid Camera\" in your apps."
                 );
                 Ok(())
             }
@@ -256,7 +258,7 @@ fn run() -> io::Result<()> {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("homedroid-desktop: {e}");
+        eprintln!("super-homedroid-desktop: {e}");
         std::process::exit(1);
     }
 }

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Homedroid's helper for the media automation apps: Prowlarr, Radarr, Sonarr and Seerr.
-# Written into Alpine by Homedroid on every start; edits are overwritten.
+# Super Homedroid's helper for the media automation apps: Prowlarr, Radarr, Sonarr and Seerr.
+# Written into Alpine by Super Homedroid on every start; edits are overwritten.
 #
 #   media-stack install <app>   download the pinned build and write its first settings
 #   media-stack run <app>       start the app and connect it to the others
@@ -77,7 +77,7 @@ install_app() {
   fi
   mkdir -p "$R/var/lib/$app"
   # First settings only on first install. Keep Forms active while the initial account is
-  # created through the app's API key. Updates come with Homedroid.
+  # created through the app's API key. Updates come with Super Homedroid.
   if [ ! -s "$R/var/lib/$app/config.xml" ]; then
     # It holds the API key: readable by its owner only, and in place only once complete.
     ( umask 077; cat > "$R/var/lib/$app/config.xml.new" ) <<XML
@@ -92,7 +92,7 @@ install_app() {
   <AuthenticationRequired>Enabled</AuthenticationRequired>
   <LaunchBrowser>False</LaunchBrowser>
   <UpdateMechanism>External</UpdateMechanism>
-  <UpdateMechanismMessage>Updated with Homedroid: Apps, then Update.</UpdateMechanismMessage>
+  <UpdateMechanismMessage>Updated with Super Homedroid: Apps, then Update.</UpdateMechanismMessage>
   <AnalyticsEnabled>False</AnalyticsEnabled>
   <LogLevel>info</LogLevel>
 </Config>
@@ -162,7 +162,7 @@ call() { # app method path [json]
 up() { installed "$1" && call "$1" GET /system/status >/dev/null 2>&1; }
 wait_up() { i=0; until up "$1"; do i=$((i + 1)); [ $i -gt 120 ] && return 1; sleep 5; done; }
 
-# Fresh installs and affected existing installs have Forms enabled but no Homedroid account.
+# Fresh installs and affected existing installs have Forms enabled but no Super Homedroid account.
 # Use the authenticated host settings API while Forms remains enabled, preserving all other
 # settings. Sonarr 5 creates its own "sonarr" account with a random password when it starts
 # (InitialUserService) and logs that password under "Auth". Only an untouched generated account
@@ -313,7 +313,7 @@ add_to_prowlarr() { # radarr|sonarr
   log "Prowlarr now gives its indexers to $(title "$1")"
 }
 
-# The Cloudflare solver (Homedroid's FlareSolverr-compatible module) is added as an indexer proxy with a "flaresolverr" tag. Prowlarr only sends an
+# The Cloudflare solver (Super Homedroid's FlareSolverr-compatible module) is added as an indexer proxy with a "flaresolverr" tag. Prowlarr only sends an
 # indexer through a proxy when both carry the same tag, so nothing changes until the user tags an
 # indexer that Cloudflare blocks.
 add_flaresolverr() {
@@ -446,7 +446,7 @@ seerr_add() { # radarr|sonarr folder
 }
 seerr_link() {
   apk info -e curl jq >/dev/null 2>&1 || apk add --no-cache curl jq >/dev/null
-  echo "Homedroid media stack: open Seerr, choose Jellyfin and sign in at 127.0.0.1, port 8096. Radarr and Sonarr are added after that."
+  echo "Super Homedroid media stack: open Seerr, choose Jellyfin and sign in at 127.0.0.1, port 8096. Radarr and Sonarr are added after that."
   while :; do
     if [ "$(seerr GET /settings/public 2>/dev/null | jq -r .initialized)" = true ]; then
       ok=1

@@ -25,7 +25,7 @@ fn json_reply(s: &mut TcpStream, status: u16, v: &Value) -> io::Result<()> {
 pub fn bind() -> io::Result<TcpListener> {
     TcpListener::bind("127.0.0.1:8891").map_err(|e| {
         invalid(format!(
-            "Cannot bind 127.0.0.1:8891 (is Homedroid Desktop already running?): {e}"
+            "Cannot bind 127.0.0.1:8891 (is Super Homedroid Desktop already running?): {e}"
         ))
     })
 }
@@ -169,7 +169,7 @@ fn stream(s: &mut TcpStream, app: &App) -> io::Result<()> {
             s,
             503,
             "text/plain",
-            b"Enable the webcam in Homedroid Desktop first",
+            b"Enable the webcam in Super Homedroid Desktop first",
         );
     }
     write!(s,"HTTP/1.1 200 OK\r\nContent-Type: multipart/x-mixed-replace; boundary=hdframe\r\nCache-Control: no-store\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nCross-Origin-Resource-Policy: same-origin\r\n\r\n")?;

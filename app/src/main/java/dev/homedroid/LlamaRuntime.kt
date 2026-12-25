@@ -96,7 +96,7 @@ class LlamaRuntime(context: Context) {
             tgz.inputStream().use { s -> val buf = ByteArray(1 shl 16); while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
             md.digest().joinToString("") { "%02x".format(it) }
         }
-        if (got != want) return "That runtime doesn't belong to this version of Homedroid (checksum mismatch)"
+        if (got != want) return "That runtime doesn't belong to this version of Super Homedroid (checksum mismatch)"
         val next = File(dir.parentFile, "runtime.new")
         next.deleteRecursively()
         GZIPInputStream(tgz.inputStream().buffered(), 1 shl 16).use { Tar(next).extract(it) }
@@ -276,7 +276,7 @@ class LlamaRuntime(context: Context) {
 
     companion object {
         private val refreshing = java.util.concurrent.atomic.AtomicBoolean(false)
-        private const val REPO = "sudiptacmd/homedroid"
+        private const val REPO = "guffisk7/super-homedroid"
 
         /**
          * argv that runs [program] from [dir] through the system linker, with the runtime's

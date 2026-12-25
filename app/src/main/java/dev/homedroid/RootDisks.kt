@@ -183,7 +183,7 @@ object RootDisks : RootFeature {
                 if (!RootDisksCore.validUuid(uuid)) return RootCore.Outcome(false, "invalid_uuid", "Not a valid disk UUID")
                 readScan(ctx, shell)?.let { return it }
                 val part = scan?.parts?.firstOrNull { it.uuid.equals(uuid, true) }
-                if (part == null || part.state != RootDisksCore.State.OURS) return RootCore.Outcome(false, "not_ours", "That disk isn't mounted by Homedroid")
+                if (part == null || part.state != RootDisksCore.State.OURS) return RootCore.Outcome(false, "not_ours", "That disk isn't mounted by Super Homedroid")
                 if (action == "eject") {
                     ejected += part.uuid
                     val err = unmount(shell, part.mountPoint, pid)

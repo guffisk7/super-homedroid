@@ -82,7 +82,7 @@ test('macropads: key capture, validation, moving and resizing', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({ctrlKey: true, shiftKey: true, code: 'KeyM', key: 'M'}))), ['ctrl', 'shift', 'm']);
   assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({metaKey: true, key: 'Meta', code: 'MetaLeft'}))), ['meta']); assert.deepEqual(JSON.parse(JSON.stringify(H.mpCombo({key: 'F5', code: 'F5'}))), ['f5']);
   assert.equal(H.mpEventKey({key: 'ArrowUp'}), 'up'); assert.equal(H.mpEventKey({key: ' '}), 'space'); assert.equal(H.mpEventKey({key: 'Dead'}), '');
-  assert.equal(H.pairCommand('phone:8800', '123456'), 'homedroid-desktop pair phone:8800 123456'); assert.equal(H.fmtCode('123456'), '123 456');
+  assert.equal(H.pairCommand('phone:8800', '123456'), 'super-homedroid-desktop pair phone:8800 123456'); assert.equal(H.fmtCode('123456'), '123 456');
   const deck = JSON.parse(JSON.stringify(require('./dashboard-mock/extras.cjs').starterDeck()));
   assert.deepEqual(JSON.parse(JSON.stringify(H.macroProblems(deck))), []);
   const bad = JSON.parse(JSON.stringify(deck)); bad.profiles[0].pages[0].buttons[0].action = {kind: 'hotkey', keys: ['ctrl', 'ctrl']}; bad.profiles[0].pages[0].buttons[1].col = bad.profiles[0].pages[0].buttons[0].col; bad.profiles[0].pages[0].buttons[1].row = 0;

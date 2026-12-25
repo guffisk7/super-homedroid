@@ -251,10 +251,10 @@ not a device line
 
     @Test fun modulesOnAMountedDiskAreFound() {
         val mp = "$root/1A2B-3C4D"
-        assertTrue(RootDisksCore.isUnder("$mp/Homedroid/Media", mp))
+        assertTrue(RootDisksCore.isUnder("$mp/SuperHomedroid/Media", mp))
         assertTrue(RootDisksCore.isUnder(mp, mp))
         assertFalse(RootDisksCore.isUnder("$mp-other/x", mp))
-        assertFalse(RootDisksCore.isUnder("/storage/emulated/0/Homedroid", mp))
+        assertFalse(RootDisksCore.isUnder("/storage/emulated/0/SuperHomedroid", mp))
         assertFalse(RootDisksCore.isUnder(null, mp))
     }
 
@@ -333,12 +333,12 @@ not a device line
 
     @Test fun ownTouchesOnlyTheHomedroidFolder() {
         val s = RootDisksCore.ownScript(RootDisksCore.Ns.SAME, 7, "$root/X-1", 10293, 10293, "ext4")
-        assertTrue("mkdir -p -m 770 '$root/X-1/Homedroid'" in s)
+        assertTrue("mkdir -p -m 770 '$root/X-1/SuperHomedroid'" in s)
         // chmod follows links, so the mode is set when the folder is made and never changed afterwards.
         assertFalse("chmod" in s)
-        assertTrue("chown -h 10293:10293 '$root/X-1/Homedroid'" in s)
+        assertTrue("chown -h 10293:10293 '$root/X-1/SuperHomedroid'" in s)
         // Never follows a "Homedroid" symlink planted on a crafted disk.
-        assertTrue("[ ! -L '$root/X-1/Homedroid' ]" in s)
+        assertTrue("[ ! -L '$root/X-1/SuperHomedroid' ]" in s)
         assertTrue(s.indexOf("[ ! -L") < s.indexOf("chown"))
         assertFalse(Regex("chown [^']*'$root/X-1'").containsMatchIn(s))
         assertFalse("-R" in s)

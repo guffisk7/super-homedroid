@@ -99,7 +99,7 @@ object RootPortsCore {
     fun skippedText(skipped: List<Skipped>): String = skipped.joinToString("; ") {
         when (it.reason) {
             "web_off" -> "port 80: the web server is off"
-            "no_https" -> "port 443: Homedroid has no HTTPS listener"
+            "no_https" -> "port 443: Super Homedroid has no HTTPS listener"
             "dns_off" -> "port 53: AdGuard Home isn't installed or is switched off"
             else -> "${it.key}: ${it.reason}"
         }

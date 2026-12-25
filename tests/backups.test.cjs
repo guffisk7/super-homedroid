@@ -19,7 +19,7 @@ function load(language) {
   const body = {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null};
   class MutationObserver { observe() {} takeRecords() { return []; } }
   const ctx = vm.createContext({navigator: {language}, localStorage: {getItem: () => null}, MutationObserver, Intl, Date,
-    document: {documentElement: {lang: 'en', dir: 'ltr'}, body, title: 'Homedroid'}});
+    document: {documentElement: {lang: 'en', dir: 'ltr'}, body, title: 'Super Homedroid'}});
   vm.runInContext(`${copySection}\n${helpers}\nthis.api = {DASH, t, bkSplit, bkBody, bkProblem, bkDayName, bkAgo, bkWhen};`, ctx);
   return ctx.api;
 }
@@ -40,10 +40,10 @@ test('markers are present and the page is wired into the dashboard', () => {
 });
 
 test('the destination splits into a drive and a folder, and is put back together', () => {
-  const vols = [{path: '/storage/emulated/0'}, {path: '/storage/7A1B-22F0'}, {path: '/storage/7A1B-22F0/Homedroid/x'}];
+  const vols = [{path: '/storage/emulated/0'}, {path: '/storage/7A1B-22F0'}, {path: '/storage/7A1B-22F0/SuperHomedroid/x'}];
   assert.deepEqual(plain(EN.bkSplit('/storage/7A1B-22F0', vols)), {volume: '/storage/7A1B-22F0', folder: ''});
   assert.deepEqual(plain(EN.bkSplit('/storage/7A1B-22F0/Backups/nas', vols)), {volume: '/storage/7A1B-22F0', folder: 'Backups/nas'});
-  assert.deepEqual(plain(EN.bkSplit('/storage/7A1B-22F0/Homedroid/x/y', vols)), {volume: '/storage/7A1B-22F0/Homedroid/x', folder: 'y'}, 'the longest drive wins');
+  assert.deepEqual(plain(EN.bkSplit('/storage/7A1B-22F0/SuperHomedroid/x/y', vols)), {volume: '/storage/7A1B-22F0/SuperHomedroid/x', folder: 'y'}, 'the longest drive wins');
   assert.deepEqual(plain(EN.bkSplit('/storage/7A1B-22F0-other', vols)), {volume: '/storage/7A1B-22F0-other', folder: '', unknown: true}, 'a lookalike name is not that drive');
   assert.deepEqual(plain(EN.bkSplit('/mnt/gone/Backups', vols)), {volume: '/mnt/gone/Backups', folder: '', unknown: true}, 'an unplugged drive keeps its saved path');
   assert.deepEqual(plain(EN.bkSplit('', vols)), {volume: '', folder: '', unknown: false});
@@ -128,10 +128,10 @@ function page(language, {fail, settings, results, running = false, job, files} =
       {label: 'USB drive', path: '/storage/7A1B-22F0', removable: true, free: 12e9, needsAccess: true}],
     results: results ?? {jellyfin: {module: 'jellyfin', time: Date.now() - 600_000, ok: true, error: null, file: 'jellyfin-20261216T033000Z.hdmove', bytes: 25165824, scheduled: true},
       filex: {module: 'filex', time: Date.now() - 3_600_000, ok: false, error: 'Not enough space: filex needs about 25 MB and the drive has 3 MB free', file: null, bytes: 0, scheduled: false}},
-    nextRun: Date.UTC(2026, 11, 18, 3, 30), destinationError: null, running, folder: 'Homedroid backups', ext: 'hdmove', minKeep: 1, maxKeep: 50};
+    nextRun: Date.UTC(2026, 11, 18, 3, 30), destinationError: null, running, folder: 'Super Homedroid backups', ext: 'hdmove', minKeep: 1, maxKeep: 50};
   const box = vm.createContext({
     navigator: {language}, localStorage: {getItem: () => null}, MutationObserver: class { observe() {} takeRecords() { return []; } }, Intl, Date, Promise, Object, JSON, Math, Array, Set, String, Number,
-    document: {documentElement: {lang: 'en', dir: 'ltr'}, body: {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null}, title: 'Homedroid',
+    document: {documentElement: {lang: 'en', dir: 'ltr'}, body: {nodeType: 1, matches: () => false, closest: () => null, getAttribute: () => null, childNodes: [], firstElementChild: null}, title: 'Super Homedroid',
       addEventListener() {}},
     $: sel => nodes[sel], esc, icon: n => `<svg data-icon="${n}"></svg>`, setHTML: (node, h) => { node.innerHTML = h; },
     notice: (kind, text) => `<div class="notice ${kind}">${text}</div>`, mailBullets: items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`,
@@ -167,7 +167,7 @@ test('the page is drawn in each language: status, form, results and where backup
     assert.match(form, /name="time"[^>]*value="03:30"/); assert.match(form, /name="keep" min="1" max="50"[^>]*value="7"/);
     assert.match(results, /jellyfin-20261216T033000Z\.hdmove/); assert.match(results, /Not enough space: filex needs about 25 MB/);
     assert.equal((results.match(/data-act="bkRun" data-id=/g) || []).length, 2, 'a button for each listed module');
-    assert.match(how, /\/storage\/7A1B-22F0\/Backups\/Homedroid backups\/&lt;module&gt;\/|\/storage\/7A1B-22F0\/Backups\/&lt;module&gt;\//);
+    assert.match(how, /\/storage\/7A1B-22F0\/Backups\/Super Homedroid backups\/&lt;module&gt;\/|\/storage\/7A1B-22F0\/Backups\/&lt;module&gt;\//);
     assert.match(how, /\.hdmove/);
     assert.doesNotMatch(all, /undefined|\[object|NaN/, locale);
     assert.match(form, /needs All files access|·/); // the SD-less drive needs access in this fixture
@@ -298,7 +298,7 @@ const SAVE = {enabled: true, modules: ['jellyfin'], destination: '/storage/7A1B-
 test('mock: defaults, then settings are validated like BackupsCore does', async t => {
   const m = await mock(t);
   const first = (await m.request('backups')).data;
-  assert.equal(first.settings.enabled, false); assert.equal(first.folder, 'Homedroid backups'); assert.equal(first.ext, 'hdmove'); assert.equal(first.nextRun, null);
+  assert.equal(first.settings.enabled, false); assert.equal(first.folder, 'Super Homedroid backups'); assert.equal(first.ext, 'hdmove'); assert.equal(first.nextRun, null);
   assert.ok(first.volumes.some(v => v.path === '/storage/7A1B-22F0' && v.removable)); assert.ok(first.modules.some(x => x.id === 'jellyfin'));
   const saved = await m.request('backups', 'POST', SAVE);
   assert.equal(saved.status, 200); assert.deepEqual(saved.data.settings.schedule, {kind: 'weekly', days: [1, 5], time: '04:30'}); assert.ok(saved.data.nextRun > Date.now());

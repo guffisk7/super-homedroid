@@ -12,7 +12,6 @@ on:
 
 permissions:
   contents: write
-  actions: write # start the Website workflow once the release is published
 
 jobs:
   release:
@@ -87,7 +86,7 @@ jobs:
           mkdir dist
           for apk in app/build/outputs/apk/release/app-*-release.apk; do
             abi=$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')
-            cp "$apk" "dist/homedroid-$version-$abi.apk"
+            cp "$apk" "dist/super-homedroid-$version-$abi.apk"
           done
           cp native/out/llama-runtime-*.tar.gz dist/
           (cd dist && sha256sum *.apk *.tar.gz > SHA256SUMS)
@@ -103,15 +102,5 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
-            gh release create "$TAG" dist/* --title "Homedroid ${TAG#v}" --notes-file "$notes" $pre
+            gh release create "$TAG" dist/* --title "Super Homedroid ${TAG#v}" --notes-file "$notes" $pre
           fi
-
-      # A release created with GITHUB_TOKEN doesn't start "on: release" workflows, so start these
-      # here. Both do nothing yet if the Desktop workflow hasn't uploaded its archives; it starts
-      # them again when it has.
-      - name: Update the website and prepare the docs branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run pages.yml --ref main
-          gh workflow run release-docs.yml --ref main -f tag="$TAG"

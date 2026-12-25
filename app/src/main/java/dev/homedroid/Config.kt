@@ -214,7 +214,7 @@ class Config(ctx: Context) {
         set(v) = prefs.edit().putString("tailscale_login_server_applied", v).apply()
 
     var tailscaleHostname: String
-        get() = prefs.getString("tailscale_hostname", null) ?: "homedroid"
+        get() = prefs.getString("tailscale_hostname", null) ?: "super-homedroid"
         set(v) = prefs.edit().putString("tailscale_hostname", v).apply()
 
     var tailscaleExitNode: Boolean

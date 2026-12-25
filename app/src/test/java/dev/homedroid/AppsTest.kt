@@ -130,7 +130,7 @@ class AppsTest {
         assertNull(abs.storageShared)
         assertEquals("audiobookshelf", abs.authSetup?.kind)
         assertEquals("config", abs.authSetup?.dataDir)
-        assertEquals("msg", abs.noticePattern!!.find("Homedroid audiobookshelf: msg")!!.groupValues[1])
+        assertEquals("msg", abs.noticePattern!!.find("Super Homedroid audiobookshelf: msg")!!.groupValues[1])
         assertEquals("$1", abs.noticeText)
         val server = abs.services.single()
         assertEquals(abs.port.toString(), server.env["PORT"])
@@ -271,7 +271,7 @@ class AppsTest {
         assertEquals(listOf("@data/config" to "/config", "@storage" to "/downloads"), ytSvc.binds)
 
         val opencode = byId.getValue("opencode")
-        assertFalse("the web interface has no Homedroid proxy, so no Open button to a LAN address", opencode.openable)
+        assertFalse("the web interface has no Super Homedroid proxy, so no Open button to a LAN address", opencode.openable)
         assertEquals(listOf("arm64", "amd64"), opencode.arches)
         assertEquals("stamp", opencode.update.kind)
         assertEquals("/usr/local/share/opencode.version", opencode.update.file)

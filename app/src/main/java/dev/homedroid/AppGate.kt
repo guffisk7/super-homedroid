@@ -112,21 +112,21 @@ object GateCore {
     /** The login page's words, chosen from the browser's Accept-Language header. */
     class Copy(val lang: String, val lead: String, val password: String, val logIn: String, val wrong: String, val locked: String)
     val COPY = listOf(
-        Copy("en", "Log in with the Homedroid dashboard password, shown in the Homedroid app on the phone.", "Password", "Log in",
+        Copy("en", "Log in with the Super Homedroid dashboard password, shown in the Super Homedroid app on the phone.", "Password", "Log in",
             "Incorrect password", "Too many password attempts. Try again in %1 seconds."),
-        Copy("pt-BR", "Entre com a senha do painel do Homedroid, exibida no app Homedroid do celular.", "Senha", "Entrar",
+        Copy("pt-BR", "Entre com a senha do painel do Super Homedroid, exibida no app Super Homedroid do celular.", "Senha", "Entrar",
             "Senha incorreta", "Muitas tentativas de senha. Tente de novo em %1 segundos."),
-        Copy("ar", "سجّل الدخول بكلمة مرور لوحة تحكم Homedroid الظاهرة في تطبيق Homedroid على الهاتف.", "كلمة المرور", "تسجيل الدخول",
+        Copy("ar", "سجّل الدخول بكلمة مرور لوحة تحكم Super Homedroid الظاهرة في تطبيق Super Homedroid على الهاتف.", "كلمة المرور", "تسجيل الدخول",
             "كلمة المرور غير صحيحة", "محاولات كثيرة لكلمة المرور. حاول مجددًا بعد %1 ثانية."),
-        Copy("ru", "Войдите с паролем панели Homedroid — он показан в приложении Homedroid на телефоне.", "Пароль", "Войти",
+        Copy("ru", "Войдите с паролем панели Super Homedroid — он показан в приложении Super Homedroid на телефоне.", "Пароль", "Войти",
             "Неверный пароль", "Слишком много попыток ввода пароля. Повторите через %1 с."),
-        Copy("de", "Melde dich mit dem Homedroid-Dashboard-Passwort an, das in der Homedroid-App auf dem Handy angezeigt wird.", "Passwort", "Anmelden",
+        Copy("de", "Melde dich mit dem Super-Homedroid-Dashboard-Passwort an, das in der Super-Homedroid-App auf dem Handy angezeigt wird.", "Passwort", "Anmelden",
             "Falsches Passwort", "Zu viele Passwortversuche. Versuche es in %1 Sekunden erneut."),
-        Copy("es", "Inicia sesión con la contraseña del panel de Homedroid, que aparece en la app Homedroid del teléfono.", "Contraseña", "Iniciar sesión",
+        Copy("es", "Inicia sesión con la contraseña del panel de Super Homedroid, que aparece en la app Super Homedroid del teléfono.", "Contraseña", "Iniciar sesión",
             "Contraseña incorrecta", "Demasiados intentos de contraseña. Vuelve a intentarlo en %1 segundos."),
-        Copy("zh-TW", "請使用 Homedroid 控制台密碼登入，密碼顯示在手機上的 Homedroid 應用程式中。", "密碼", "登入",
+        Copy("zh-TW", "請使用 Super Homedroid 控制台密碼登入，密碼顯示在手機上的 Super Homedroid 應用程式中。", "密碼", "登入",
             "密碼錯誤", "密碼嘗試次數過多。請在 %1 秒後再試。"),
-        Copy("zh-CN", "请使用 Homedroid 控制台密码登录，密码显示在手机上的 Homedroid 应用中。", "密码", "登录",
+        Copy("zh-CN", "请使用 Super Homedroid 控制台密码登录，密码显示在手机上的 Super Homedroid 应用中。", "密码", "登录",
             "密码错误", "密码尝试次数过多。请在 %1 秒后再试。"),
     )
 
@@ -157,7 +157,7 @@ object GateCore {
     /** A self-contained page (no scripts, no outside resources) with the login form. */
     fun loginPage(app: String, next: String, error: String?, c: Copy = COPY[0]): String = """<!doctype html>
 <html lang="${c.lang}" dir="${if (c.lang == "ar") "rtl" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark"><title>${esc(app)} · Homedroid</title>
+<meta name="color-scheme" content="light dark"><title>${esc(app)} · Super Homedroid</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:Canvas;color:CanvasText}
 form{width:min(340px,90vw);display:flex;flex-direction:column;gap:12px}h1{font-size:20px;margin:0}p{margin:0;opacity:.8}
 input,button{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #8888}button{cursor:pointer}.bad{color:#c62828}</style></head>
@@ -254,7 +254,7 @@ class AppGate(
                 }
             }
             GateCore.Action.REDIRECT_TO_LOGIN -> Response(302, ByteArray(0), "text/plain", mapOf("Location" to GateCore.loginUrl(r.target)))
-            GateCore.Action.UNAUTHORIZED -> Response.error(401, "Log in to the Homedroid dashboard first")
+            GateCore.Action.UNAUTHORIZED -> Response.error(401, "Log in to the Super Homedroid dashboard first")
             GateCore.Action.PROXY -> proxied(r, signedIn, verified)
         }
     }
@@ -273,7 +273,7 @@ class AppGate(
         val upstream = try {
             GateAuthCore.connect(internalPort, source)
         } catch (_: IOException) {
-            val msg = "$name isn't running. Start it from the Homedroid dashboard (Modules)."
+            val msg = "$name isn't running. Start it from the Super Homedroid dashboard (Modules)."
             out.write(("HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${msg.toByteArray().size}\r\n" +
                 "Connection: close\r\n\r\n$msg").toByteArray())
             out.flush()

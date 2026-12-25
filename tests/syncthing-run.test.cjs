@@ -87,7 +87,7 @@ test('fresh default config pins wlan0 LAN IP and sets alwaysLocalNet', t => {
   assert.equal(res.argv[0], 'serve');
 });
 
-test('DHCP IP change refreshes Homedroid-pinned listen addresses without duplicating alwaysLocalNet', t => {
+test('DHCP IP change refreshes Super Homedroid-pinned listen addresses without duplicating alwaysLocalNet', t => {
   const stale = [
     '<configuration version="37">',
     '  <options><alwaysLocalNet>0.0.0.0/0</alwaysLocalNet><alwaysLocalNet>::/0</alwaysLocalNet>',

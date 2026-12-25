@@ -26,9 +26,9 @@ class LibraryDeleteCoreTest {
 
     @Test fun warningNamesTheFolderAndEveryAppSharingIt() {
         assertEquals(
-            "Every file in the media library is deleted: /storage/emulated/0/Homedroid/Media. " +
+            "Every file in the media library is deleted: /storage/emulated/0/SuperHomedroid/Media. " +
                 "qBittorrent, Radarr and Sonarr use it too and will lose it as well. This can't be undone.",
-            LibraryDeleteCore.warning("Media library", "/storage/emulated/0/Homedroid/Media", listOf("qBittorrent", "Radarr", "Sonarr")),
+            LibraryDeleteCore.warning("Media library", "/storage/emulated/0/SuperHomedroid/Media", listOf("qBittorrent", "Radarr", "Sonarr")),
         )
         assertEquals(
             "Every file in the media library is deleted: inside the app. Jellyfin uses it too and will lose it as well. This can't be undone.",
@@ -43,7 +43,7 @@ class LibraryDeleteCoreTest {
     private val volumes = listOf("/storage/emulated/0", "/storage/1A2B-3C4D")
 
     @Test fun allowsAnAppsOwnLibraryFolder() {
-        assertNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Homedroid/Media", volumes))
+        assertNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/SuperHomedroid/Media", volumes))
         assertNull(LibraryDeleteCore.refuseWipe("/storage/1A2B-3C4D/Media", volumes))
         assertNull(LibraryDeleteCore.refuseWipe("/data/user/0/dev.homedroid/files/appdata/immich/storage", volumes))
         assertNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Photos", volumes))
@@ -57,14 +57,14 @@ class LibraryDeleteCoreTest {
     @Test fun refusesSharedTopLevelFolders() {
         for (p in listOf("/storage/emulated/0/DCIM", "/storage/emulated/0/Download", "/storage/1A2B-3C4D/Movies", "/sdcard/Music"))
             assertNotNull(p, LibraryDeleteCore.refuseWipe(p, volumes))
-        assertNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Movies/Homedroid", volumes))
+        assertNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Movies/SuperHomedroid", volumes))
     }
 
     @Test fun normalisesBeforeComparing() {
-        assertNotNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Homedroid/..", volumes))
+        assertNotNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/SuperHomedroid/..", volumes))
         assertNotNull(LibraryDeleteCore.refuseWipe("//storage//emulated/./0", volumes))
         assertNotNull(LibraryDeleteCore.refuseWipe("relative/Media", volumes))
-        assertNotNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/Homedroid/Media/../../DCIM", volumes))
+        assertNotNull(LibraryDeleteCore.refuseWipe("/storage/emulated/0/SuperHomedroid/Media/../../DCIM", volumes))
     }
 
     @Test fun refusesAnUnknownVolumeRootPassedIn() {

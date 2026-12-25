@@ -1,8 +1,6 @@
 # Dein eigener Mailserver
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/mail/)
-
-Homedroid kann [Stalwart](https://stalw.art) betreiben, einen Mailserver mit SMTP (Senden und
+Super Homedroid kann [Stalwart](https://stalw.art) betreiben, einen Mailserver mit SMTP (Senden und
 Empfangen zwischen Servern), IMAP und JMAP (für deine Mail-Apps) und einer Web-Verwaltung. Installiere ihn
 unter **Module → Mailserver (Stalwart)** und öffne dann **Mail** im Dashboard: Ein Einrichtungs-
 assistent stellt ein paar Fragen, zeigt die DNS-Einträge, die du hinzufügen musst, prüft, ob alles
@@ -105,7 +103,7 @@ Für `example.com` mit dem Mailserver `mail.example.com` unter `203.0.113.7`:
 Hinweise:
 
 - **DKIM**-Schlüssel werden beim ersten Start des Servers erzeugt. Sagt die Mail-Seite „ausstehend“,
-  starte den Server und lade sie neu. Homedroid nutzt einen 2048-Bit-RSA-Schlüssel und rotiert ihn nicht,
+  starte den Server und lade sie neu. Super Homedroid nutzt einen 2048-Bit-RSA-Schlüssel und rotiert ihn nicht,
   weil eine Rotation neue DNS-Einträge bräuchte.
 - Ein 2048-Bit-DKIM-Wert ist länger als die 255 Zeichen, die ein DNS-String fassen kann. Die meisten DNS-
   Oberflächen teilen ihn für dich, wenn du den ganzen Wert einfügst. Falls deine das nicht tut, zeigt die Seite
@@ -134,7 +132,7 @@ Drücke auf der Mail-Seite **Prüfen**. Sie untersucht:
 - deine öffentliche IP-Adresse, ob der Mail-Hostname darauf führt und ob ihr Reverse
   DNS den Server nennt,
 - jeden DNS-Eintrag, über öffentliches DNS abgefragt (Cloudflare, mit Google als Ausweichlösung),
-  im Vergleich zu dem, was Homedroid erwartet.
+  im Vergleich zu dem, was Super Homedroid erwartet.
 
 Die Prüfungen laufen **vom Handy aus**, können also nicht beweisen, dass das Internet es erreichen kann. Der echte
 Test ist, von einem anderen Anbieter (zum Beispiel Gmail) eine Nachricht an `du@deine-domain` zu senden und
@@ -165,7 +163,7 @@ Stalwart startet mit einem selbstsignierten Zertifikat, sodass Mail-Apps einmal 
 Andere Mailserver akzeptieren bei der Zustellung an dich im Allgemeinen ein nicht vertrauenswürdiges Zertifikat, aber
 ein vertrauenswürdiges ist besser.
 
-Homedroid kann nicht selbst ein Let's-Encrypt-Zertifikat besorgen: Dafür braucht es Port 80 oder 443
+Super Homedroid kann nicht selbst ein Let's-Encrypt-Zertifikat besorgen: Dafür braucht es Port 80 oder 443
 (für Apps gesperrt) oder eine DNS-API. Um ein vertrauenswürdiges Zertifikat zu nutzen, besorge eines für
 `mail.example.com` anderswo (zum Beispiel eine DNS-Challenge mit `certbot` oder `lego` auf einem Computer)
 und füge Zertifikat und privaten Schlüssel in das Zertifikatsformular der Mail-Seite ein.
@@ -183,7 +181,7 @@ Netzwerk gesperrt, bieten viele Anbieter auch 2525 oder 465 an.
 ## Über einen VPS empfangen (keine Portweiterleitung zu Hause)
 
 Ein VPS mit öffentlicher IP nimmt Mail auf Port 25 an und reicht sie über eine private
-Verbindung an das Handy weiter. Tailscale (in Homedroid eingebaut) ist am einfachsten. Auf dem VPS, ebenfalls mit Tailscale:
+Verbindung an das Handy weiter. Tailscale (in Super Homedroid eingebaut) ist am einfachsten. Auf dem VPS, ebenfalls mit Tailscale:
 
 ```sh
 socat TCP-LISTEN:25,fork,reuseaddr TCP:<phone-tailscale-ip>:2525
@@ -205,7 +203,7 @@ Hostnamen auf den VPS zeigen. Hinweise:
 ## Akku, Verfügbarkeit und Backups
 
 - Der Server läuft, solange Homedroids Server läuft. Lass das Handy laden, mit
-  ausgeschalteter Akkuoptimierung für Homedroid, und gib ihm eine feste Adresse in deinem Netzwerk.
+  ausgeschalteter Akkuoptimierung für Super Homedroid, und gib ihm eine feste Adresse in deinem Netzwerk.
   Stalwart braucht merklich mehr Arbeitsspeicher als die meisten anderen Apps hier (Datenbank, Spamfilter und
   Weboberfläche); Handys mit 2 GB RAM oder weniger können Probleme bekommen.
 - Beim ersten Start lädt Stalwart seine Weboberfläche und einige Spam- und Standortdaten
@@ -227,7 +225,7 @@ Hostnamen auf den VPS zeigen. Hinweise:
 | IMAP, TLS | 9930 | 993 | Braucht Login |
 | Web-Verwaltung, JMAP, Autoconfig | 8825 | 80 (optional) | Einfaches HTTP; im eigenen Netzwerk lassen |
 
-Diese vermeiden die Ports, die Homedroid und seine anderen Apps nutzen (8080, 8800, 8801, 8443, 8022,
+Diese vermeiden die Ports, die Super Homedroid und seine anderen Apps nutzen (8080, 8800, 8801, 8443, 8022,
 3000, 8096, 8081, 8123, 2283, 8282 bis 8284).
 
 ## Fehlerbehebung

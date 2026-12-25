@@ -26,7 +26,7 @@ object Leftovers {
     fun sweepOnce(ctx: Context, paths: Paths, specs: () -> List<Spec>) {
         if (swept) return
         swept = true
-        val log = { line: String -> Log.w("Homedroid", line); Jobs.line(line) }
+        val log = { line: String -> Log.w("Super Homedroid", line); Jobs.line(line) }
         try {
             val filesDirs = listOf(paths.root.path, paths.root.canonicalPath, "/data/data/${ctx.packageName}/files")
             LeftoversCore.sweep(

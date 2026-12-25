@@ -137,7 +137,7 @@ object CustomAppsCore {
             throw IllegalArgumentException("Description must be 240 characters or fewer")
         }
         if (raw.port != 0 && (raw.port !in 1024..65535 || raw.port in RESERVED_PORTS)) {
-            throw IllegalArgumentException("Choose port 0 (none) or a port between 1024 and 65535 not reserved by Homedroid")
+            throw IllegalArgumentException("Choose port 0 (none) or a port between 1024 and 65535 not reserved by Super Homedroid")
         }
         if (raw.env.size > MAX_ENV) {
             throw IllegalArgumentException("At most $MAX_ENV environment variables are allowed")
@@ -439,7 +439,7 @@ object CustomAppsCore {
         }
     }
 
-    private const val NOT_APPLIED = "%1 is not supported and was skipped. The image runs with Homedroid’s own access"
+    private const val NOT_APPLIED = "%1 is not supported and was skipped. The image runs with Super Homedroid’s own access"
     private const val IGNORED = "Ignored %1: it is not supported"
     private const val NETWORK = "Network setting %1 is ignored: the container shares the phone’s network"
 
@@ -704,7 +704,7 @@ object CustomAppsCore {
             return current
         }
         if (hostPort in RESERVED_PORTS) {
-            warnings += warning("Port %1 is reserved by Homedroid; choose another port", "$hostPort")
+            warnings += warning("Port %1 is reserved by Super Homedroid; choose another port", "$hostPort")
             return current
         }
         if (protocol != "tcp") return current

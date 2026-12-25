@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Homedroid</string>
+    <string name="app_name">Super Homedroid</string>
     <!-- Kept for older layouts; the live screens use the keys below. -->
     <string name="start">Запустить сервер</string>
     <string name="stop">Остановить сервер</string>
@@ -51,7 +51,7 @@
     <string name="label_apps">Приложения</string>
     <string name="label_settings">Настройки</string>
     <string name="label_dashboard">Панель управления</string>
-    <string name="label_lock">Homedroid</string>
+    <string name="label_lock">Super Homedroid</string>
     <string name="label_dock">Dock</string>
 
     <!-- Overview (landing screen). -->
@@ -103,7 +103,7 @@
     <string name="home_connect_wifi_share">Подключитесь к Wi-Fi, чтобы поделиться адресом</string>
     <string name="home_dashboard_address">Адрес панели</string>
     <string name="home_share">Поделиться</string>
-    <string name="home_share_text">Панель Homedroid: %1$s</string>
+    <string name="home_share_text">Панель Super Homedroid: %1$s</string>
     <string name="home_share_title">Поделиться панелью</string>
     <string name="home_dashboard_login">Вход на панель</string>
     <string name="home_dashboard_login_body">Вводите этот пароль, когда открываете панель с другого устройства.</string>
@@ -118,7 +118,7 @@
     <string name="home_restarting">Перезапускаем %1$s…</string>
     <string name="home_camera_permission">Разрешите камеру и микрофон, чтобы снимать из панели управления</string>
     <string name="home_camera_error">Камера не запустилась: %1$s</string>
-    <string name="home_standby_description">Экран ожидания. Нажмите, чтобы вернуться в Homedroid.</string>
+    <string name="home_standby_description">Экран ожидания. Нажмите, чтобы вернуться в Super Homedroid.</string>
     <string name="home_server_online">Сервер в сети · работает: %1$d</string>
     <string name="home_server_starting">Сервер запускается</string>
     <string name="home_server_off">Сервер выключен</string>
@@ -166,14 +166,14 @@
     <string name="service_ai">ИИ (llama.cpp)</string>
 
     <!-- App lock screen. -->
-    <string name="lock_title">Homedroid заблокирован</string>
+    <string name="lock_title">Super Homedroid заблокирован</string>
     <string name="lock_subtitle">Введите PIN, чтобы продолжить.</string>
     <string name="lock_pin">PIN</string>
     <string name="lock_wrong_pin">Неверный PIN</string>
     <string name="lock_wait">Слишком много неверных PIN. Повторите через %1$d с.</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="lock_biometric">Использовать отпечаток или лицо</string>
-    <string name="lock_biometric_title">Разблокировать Homedroid</string>
+    <string name="lock_biometric_title">Разблокировать Super Homedroid</string>
     <string name="lock_use_pin">Использовать PIN</string>
 
     <string name="settings_language">Язык</string>
@@ -238,7 +238,7 @@
     <string name="settings_memory_logs">Хранить журналы только в памяти</string>
     <string name="settings_memory_logs_body">Бережёт память телефона. Журналы служб, установки, SSH и веб-доступа пропадают при перезапуске сервера</string>
     <string name="settings_root">Root</string>
-    <string name="settings_root_body">Для телефонов с root через Magisk, KernelSU или APatch. По умолчанию выключено; Homedroid никогда сам не получает root на телефоне</string>
+    <string name="settings_root_body">Для телефонов с root через Magisk, KernelSU или APatch. По умолчанию выключено; Super Homedroid никогда сам не получает root на телефоне</string>
     <string name="settings_root_switch">Функции root</string>
     <string name="settings_root_manage">Управление функциями root</string>
     <string name="settings_root_manage_body">Модули без завершения, стандартные порты, USB-диски и другое</string>
@@ -246,7 +246,7 @@
     <string name="settings_root_off">Выключено. При включении менеджер root запросит разрешение</string>
     <string name="settings_root_pending">Ожидание доступа root: ответьте на запрос на телефоне</string>
     <string name="settings_root_granted">Доступ root предоставлен</string>
-    <string name="settings_root_denied">В доступе root отказано. Разрешите Homedroid в менеджере root и попробуйте снова</string>
+    <string name="settings_root_denied">В доступе root отказано. Разрешите Super Homedroid в менеджере root и попробуйте снова</string>
     <!-- root feature: keep-alive -->
 
     <!-- end root feature: keep-alive -->
@@ -299,7 +299,7 @@
     <string name="settings_mcp_token_body">Скопируйте в свой MCP-клиент</string>
     <string name="settings_mcp_token">Токен доступа</string>
     <string name="settings_app_lock">Блокировка приложения</string>
-    <string name="settings_app_lock_body">Запрашивать PIN, прежде чем кто-либо откроет Homedroid на этом телефоне.</string>
+    <string name="settings_app_lock_body">Запрашивать PIN, прежде чем кто-либо откроет Super Homedroid на этом телефоне.</string>
     <string name="settings_pin_lock">PIN-блокировка</string>
     <string name="settings_pin_lock_body">От 4 до 8 цифр</string>
     <string name="settings_change_pin">Сменить PIN</string>
@@ -338,7 +338,7 @@
     <string name="settings_app_silent">Устанавливать обновления приложения без запроса</string>
     <string name="settings_app_silent_body">Нужен Android 12 или новее. Android всё равно может попросить подтверждение на телефоне.</string>
     <string name="settings_app_auto">Проверять обновления приложения каждый день</string>
-    <string name="settings_app_auto_body">Сама устанавливает новую версию Homedroid. Нужна опция выше.</string>
+    <string name="settings_app_auto_body">Сама устанавливает новую версию Super Homedroid. Нужна опция выше.</string>
     <string name="settings_modules_auto">Обновлять модули автоматически</string>
     <string name="settings_modules_auto_body">Раз в день, в окне ниже, если есть обновления</string>
     <string name="settings_modules_window">Окно обновления</string>
@@ -354,7 +354,7 @@
     <string name="settings_days_weekdays">По будням</string>
     <string name="settings_days_weekends">По выходным</string>
     <string name="settings_hours_short">%1$d ч</string>
-    <string name="settings_version">Homedroid %1$s\nВаш старый телефон — теперь домашний сервер.</string>
+    <string name="settings_version">Super Homedroid %1$s\nВаш старый телефон — теперь домашний сервер.</string>
     <string name="settings_burn_in_on_body">Нетронутый Обзор превращается в тусклые часы, сдвигающиеся каждую минуту</string>
     <string name="settings_burn_in_off_body">Выключено: Обзор остаётся как есть, пока экран включён</string>
     <string name="settings_minutes_short">%1$d мин</string>
@@ -370,7 +370,7 @@
     <string name="settings_mcp_no_ip">Вкл · подключитесь к Wi-Fi, чтобы воспользоваться</string>
     <string name="settings_mcp_write_body">Ассистенты смогут перезапускать службы, обновлять развёртывания и будить устройства</string>
     <string name="settings_mcp_readonly_body">Только чтение: ассистенты могут смотреть, но ничего не менять</string>
-    <string name="settings_battery_ok">Оптимизация батареи отключена для Homedroid</string>
+    <string name="settings_battery_ok">Оптимизация батареи отключена для Super Homedroid</string>
     <string name="settings_battery_action">Разрешите, чтобы сервер продолжал работать с выключенным экраном</string>
     <string name="settings_allowed">Разрешено</string>
     <string name="settings_action_needed">Нужно действие</string>
@@ -381,8 +381,8 @@
     <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Модули, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
     <string name="settings_ssh_port_sheet_body">Другой SSH-сервер на телефоне (например, Termux) уже может занимать порт %1$d.</string>
     <string name="settings_port">Порт</string>
-    <string name="settings_port_support">1024–65535. Homedroid использует 8080, 8800 и 8801.</string>
-    <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Homedroid</string>
+    <string name="settings_port_support">1024–65535. Super Homedroid использует 8080, 8800 и 8801.</string>
+    <string name="settings_port_error">Выберите порт от 1024 до 65535, не занятый Super Homedroid</string>
     <string name="settings_port_taken">Порт %1$d уже занят другим приложением на телефоне</string>
     <string name="settings_ssh_port_changed">SSH теперь использует порт %1$d</string>
     <string name="settings_restarting_suffix">. Службы перезапускаются.</string>
@@ -414,7 +414,7 @@
     <string name="settings_new_token_body">Ассистенты с текущим токеном перестанут работать, пока вы не выдадите им новый.</string>
     <string name="settings_new_token_made">Новый токен создан</string>
     <string name="settings_set_pin">Задать PIN</string>
-    <string name="settings_pin_sheet_body">Используйте от 4 до 8 цифр. Он понадобится, чтобы открыть Homedroid на этом телефоне.</string>
+    <string name="settings_pin_sheet_body">Используйте от 4 до 8 цифр. Он понадобится, чтобы открыть Super Homedroid на этом телефоне.</string>
     <string name="settings_current_pin">Текущий PIN</string>
     <string name="settings_new_pin">Новый PIN</string>
     <string name="settings_confirm_pin">Повторите новый PIN</string>
@@ -426,7 +426,7 @@
     <string name="settings_pin_changed">PIN изменён</string>
     <string name="settings_app_lock_on">Блокировка приложения включена</string>
     <string name="settings_lock_off_title">Выключить блокировку приложения?</string>
-    <string name="settings_lock_off_body">Введите PIN для подтверждения. После этого любой, у кого есть этот телефон, сможет открыть Homedroid.</string>
+    <string name="settings_lock_off_body">Введите PIN для подтверждения. После этого любой, у кого есть этот телефон, сможет открыть Super Homedroid.</string>
     <string name="settings_pin">PIN</string>
     <string name="settings_turn_off">Выключить</string>
     <string name="settings_app_lock_off">Блокировка приложения выключена</string>
@@ -455,7 +455,7 @@
     <string name="settings_keys_saved">Ключи SSH сохранены</string>
     <string name="apps_search">Поиск приложений</string>
     <string name="apps_no_matches">Нет подходящих приложений</string>
-    <string name="apps_custom_not_isolated">Свой образ: без изоляции Docker. Он работает с доступом самого Homedroid, включая общую память, — запускайте только те образы, которым доверяете.</string>
+    <string name="apps_custom_not_isolated">Свой образ: без изоляции Docker. Он работает с доступом самого Super Homedroid, включая общую память, — запускайте только те образы, которым доверяете.</string>
     <string name="apps_filter_all">Все</string>
     <string name="apps_filter_running">Запущенные</string>
     <string name="apps_filter_installed">Установленные</string>
@@ -506,7 +506,7 @@
     <string name="minecraft_version_fetch_failed">Не удалось загрузить версии Paper (%1$s)</string>
     <string name="minecraft_version_switching">Переключаем сервер на Paper %1$s…</string>
     <string name="minecraft_version_confirm_title">Переключить сервер на Paper %1$s?</string>
-    <string name="minecraft_version_confirm_message">Homedroid скачает Paper %1$s и нужную ему среду Java, сохранив текущие мир и настройки.</string>
+    <string name="minecraft_version_confirm_message">Super Homedroid скачает Paper %1$s и нужную ему среду Java, сохранив текущие мир и настройки.</string>
     <string name="minecraft_version_downgrade_title">Откатиться на Paper %1$s?</string>
     <string name="minecraft_version_downgrade_message">В папке Minecraft найден существующий мир. Миры, сохранённые на %1$s, могут не открыться корректно после отката на %2$s.</string>
     <string name="minecraft_version_confirm_action">Сменить версию</string>
@@ -616,7 +616,7 @@
     <string name="module_audiobookshelf_description">Слушайте аудиокниги и подкасты стримингом и синхронизируйте прогресс между устройствами.</string>
     <string name="module_audiobookshelf_library">Библиотека аудиокниг</string>
     <string name="module_audiobookshelf_resources">Прямое воспроизведение почти не грузит ЦП. Сканирование и конвертация аудио могут грузить сильнее.</string>
-    <string name="module_audiobookshelf_notice_local_setup">Нужна настройка при первом запуске — порт 13378 остаётся закрытым, пока вы не создадите вход администратора в Homedroid.</string>
+    <string name="module_audiobookshelf_notice_local_setup">Нужна настройка при первом запуске — порт 13378 остаётся закрытым, пока вы не создадите вход администратора в Super Homedroid.</string>
     <string name="module_audiobookshelf_notice_lan_ready">Учётная запись администратора создана; Audiobookshelf теперь доступен в вашей сети.</string>
     <string name="apps_setup_login">Настроить вход</string>
     <string name="apps_setup_notice">Завершите настройку сейчас: первый, кто откроет %1$s, станет его администратором. Откройте и создайте свою учётную запись раньше остальных в вашей сети.</string>
@@ -663,20 +663,20 @@
     <string name="disclosure_continue">Продолжить</string>
     <string name="disclosure_not_now">Не сейчас</string>
     <string name="disclosure_camera_mic_title">Камера и микрофон</string>
-    <string name="disclosure_camera_mic_body">Homedroid использует камеру и микрофон только для IP-камеры, которую вы включаете: видео и звук передаются в вашу собственную сеть, а клипы сохраняются на этом телефоне. Ничего не отправляется ни в Homedroid, ни третьим лицам. Далее Android задаст вопрос. Камеру можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
+    <string name="disclosure_camera_mic_body">Super Homedroid использует камеру и микрофон только для IP-камеры, которую вы включаете: видео и звук передаются в вашу собственную сеть, а клипы сохраняются на этом телефоне. Ничего не отправляется ни в Super Homedroid, ни третьим лицам. Далее Android задаст вопрос. Камеру можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
     <string name="disclosure_camera_title">Камера для веб-камеры Desktop</string>
-    <string name="disclosure_camera_body">Homedroid использует камеру только для того, чтобы передавать этот телефон как веб-камеру на ваш компьютер с Homedroid Desktop. Видео идёт напрямую на этот компьютер по вашей сети и больше никуда не отправляется. Далее Android задаст вопрос. Веб-камеру можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
+    <string name="disclosure_camera_body">Super Homedroid использует камеру только для того, чтобы передавать этот телефон как веб-камеру на ваш компьютер с Super Homedroid Desktop. Видео идёт напрямую на этот компьютер по вашей сети и больше никуда не отправляется. Далее Android задаст вопрос. Веб-камеру можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
     <string name="disclosure_battery_title">Работа в фоновом режиме</string>
-    <string name="disclosure_battery_body">Ваши серверы останавливаются, когда Android усыпляет Homedroid. Если разрешить Homedroid игнорировать оптимизацию батареи, они продолжат работать при выключенном экране. Это ничего не читает и не передаёт и расходует энергию, только пока работают ваши модули. Далее Android задаст вопрос. Отключить это можно в любой момент в настройках Android.</string>
+    <string name="disclosure_battery_body">Ваши серверы останавливаются, когда Android усыпляет Super Homedroid. Если разрешить Super Homedroid игнорировать оптимизацию батареи, они продолжат работать при выключенном экране. Это ничего не читает и не передаёт и расходует энергию, только пока работают ваши модули. Далее Android задаст вопрос. Отключить это можно в любой момент в настройках Android.</string>
     <string name="disclosure_storage_title">Доступ к файлам</string>
-    <string name="disclosure_storage_body">Homedroid использует доступ к файлам только для хранения данных модулей, медиатек и резервных копий на USB-накопителях, SD-картах или общих папках, которые вы выберете. Файлы остаются на этом телефоне и в выбранном вами хранилище, ничего не загружается. Далее Android задаст вопрос. Отозвать доступ можно в любой момент в настройках Android.</string>
+    <string name="disclosure_storage_body">Super Homedroid использует доступ к файлам только для хранения данных модулей, медиатек и резервных копий на USB-накопителях, SD-картах или общих папках, которые вы выберете. Файлы остаются на этом телефоне и в выбранном вами хранилище, ничего не загружается. Далее Android задаст вопрос. Отозвать доступ можно в любой момент в настройках Android.</string>
     <string name="disclosure_full_screen_title">Показ поверх экрана блокировки</string>
     <string name="disclosure_full_screen_body">Режим Dock может открываться сам, когда телефон начинает заряжаться, в том числе поверх экрана блокировки. Это нужно только для показа часов и экрана Dock. Ничего не собирается и не передаётся. Далее Android откроет свои настройки. Отключить это можно в любой момент там.</string>
     <string name="disclosure_nearby_wifi_title">Устройства Wi-Fi поблизости</string>
     <string name="disclosure_nearby_wifi_body">Ретранслятору Wi-Fi нужно это разрешение, чтобы создавать точку доступа на этом телефоне и управлять ею. Оно не используется для определения вашего местоположения или слежки. Ничего никуда не отправляется. Далее Android задаст вопрос. Ретранслятор можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
-    <string name="disclosure_install_updates_title">Установка обновлений Homedroid</string>
-    <string name="disclosure_install_updates_body">Чтобы обновить Homedroid из панели управления, Android должен разрешить Homedroid «Установку неизвестных приложений». Homedroid использует это только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление. Далее Android откроет свои настройки. Отключить это можно в любой момент там же.</string>
-    <string name="update_allow_notification_title">Разрешить обновления Homedroid</string>
+    <string name="disclosure_install_updates_title">Установка обновлений Super Homedroid</string>
+    <string name="disclosure_install_updates_body">Чтобы обновить Super Homedroid из панели управления, Android должен разрешить Super Homedroid «Установку неизвестных приложений». Super Homedroid использует это только для установки собственных обновлений: они проверяются по SHA256SUMS выпуска и должны быть подписаны тем же ключом, что и это приложение. Больше ничего он не устанавливает, а Android по-прежнему просит подтвердить каждое обновление. Далее Android откроет свои настройки. Отключить это можно в любой момент там же.</string>
+    <string name="update_allow_notification_title">Разрешить обновления Super Homedroid</string>
     <string name="update_allow_notification_text">Нажмите, чтобы узнать причину и открыть настройку Android</string>
     <string name="battery_guard_channel">Защита батареи</string>
     <string name="battery_guard_critical_title">Батарея %1$d%% и не заряжается</string>

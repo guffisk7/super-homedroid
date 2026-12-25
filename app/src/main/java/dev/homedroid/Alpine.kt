@@ -413,7 +413,7 @@ class Alpine(private val ctx: Context, private val paths: Paths) {
         shim.writeText(
             """
             |#!/bin/sh
-            |# Written by Homedroid on every start; edits are overwritten.
+            |# Written by Super Homedroid on every start; edits are overwritten.
             |case " ${'$'}* " in
             |*_v4l2m2m*) ;;
             |*) exec /usr/lib/jellyfin-ffmpeg/ffmpeg "${'$'}@" ;;

@@ -3,7 +3,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ask for an app to run as a Homedroid module. Search first, and upvote an existing request
+        Ask for an app to run as a Super Homedroid module. Search first, and upvote an existing request
         instead of opening a new one. Requests with clear details and votes are picked up first.
   - type: input
     id: app
@@ -22,7 +22,7 @@ body:
     id: packaging
     attributes:
       label: How is it published?
-      description: Homedroid runs Alpine packages, container images and pinned release binaries without root.
+      description: Super Homedroid runs Alpine packages, container images and pinned release binaries without root.
       multiple: true
       options:
         - Alpine package (apk)

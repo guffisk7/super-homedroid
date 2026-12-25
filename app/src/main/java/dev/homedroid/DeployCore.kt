@@ -296,7 +296,7 @@ object Balancer {
         (listOf("127.0.0.1:$localPort") + peers.mapNotNull { (h, p) -> upstream(h, p) }).distinct()
 
     fun snippet(sites: List<Site>): String = buildString {
-        append("# Managed by Homedroid: load-balanced deployments. Changes here are overwritten.\n")
+        append("# Managed by Super Homedroid: load-balanced deployments. Changes here are overwritten.\n")
         for (s in sites.sortedBy { it.id }) {
             if (s.upstreams.isEmpty()) continue
             val b = s.balance

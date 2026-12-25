@@ -24,7 +24,7 @@ import java.time.format.ResolverStyle
  */
 object BackupsCore {
     /** Folder made under the destination; everything this feature writes or deletes is inside it. */
-    const val FOLDER = "Homedroid backups"
+    const val FOLDER = "Super Homedroid backups"
     const val EXT = "hdmove"
     const val PARTIAL_EXT = "partial"
     const val MIN_KEEP = 1
@@ -147,9 +147,9 @@ object BackupsCore {
         fun fail(m: String) = kotlin.Result.failure<File>(IllegalArgumentException(m))
         val p = path.trim()
         if (p.isEmpty()) return fail("Pick where to keep the backups")
-        if (!p.startsWith("/") || '\u0000' in p) return fail("That folder isn't on a drive Homedroid can see")
-        val dir = try { File(p).canonicalFile } catch (_: Exception) { return fail("That folder isn't on a drive Homedroid can see") }
-        if (roots.none { isInside(dir, it) }) return fail("That folder isn't on a drive Homedroid can see")
+        if (!p.startsWith("/") || '\u0000' in p) return fail("That folder isn't on a drive Super Homedroid can see")
+        val dir = try { File(p).canonicalFile } catch (_: Exception) { return fail("That folder isn't on a drive Super Homedroid can see") }
+        if (roots.none { isInside(dir, it) }) return fail("That folder isn't on a drive Super Homedroid can see")
         return kotlin.Result.success(dir)
     }
 

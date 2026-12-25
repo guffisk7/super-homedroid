@@ -1,23 +1,21 @@
 # MacroPads and Desktop webcam
 
-**Video:** [Watch the setup on the Homedroid website](https://homedroid.seltiv.com/guides/desktop/)
-
 MacroPads turns your phone into a deck of custom buttons for your computers. Open
-**Tools → MacroPads** in Homedroid. The deck fills the screen, works in portrait or
-landscape, and keeps the display awake while open. It follows Homedroid's theme,
+**Tools → MacroPads** in Super Homedroid. The deck fills the screen, works in portrait or
+landscape, and keeps the display awake while open. It follows Super Homedroid's theme,
 dynamic colors and app lock.
 
 ## Pair a computer
 
-1. Start Homedroid's server. Connect the computer to an address that can reach the
+1. Start Super Homedroid's server. Connect the computer to an address that can reach the
    phone's dashboard port (8800 by default).
 2. In MacroPads, tap the computer icon, then **Pair a computer**.
-3. Install Homedroid Desktop from
-   [Homedroid releases](https://github.com/sudiptacmd/homedroid/releases).
+3. Install Super Homedroid Desktop from
+   [Super Homedroid releases](https://github.com/guffisk7/super-homedroid/releases).
 4. Run the command shown on the phone, for example:
 
    ```sh
-   homedroid-desktop pair http://192.168.1.20:8800 123456
+   super-homedroid-desktop pair http://192.168.1.20:8800 123456
    ```
 
    You can also enter the phone address and code in the companion's local page.
@@ -42,7 +40,7 @@ can mean some computers already performed the action.
 The starter profile includes media keys, volume, microphone mute, screenshot, lock,
 browser, copy/paste and undo/redo. Shortcuts vary by operating system and application:
 for example, microphone mute is initially Ctrl+Shift+M and lock is Meta+L. Edit these
-for your computer. On a Mac, Homedroid Desktop translates PC shortcuts (Ctrl+C becomes
+for your computer. On a Mac, Super Homedroid Desktop translates PC shortcuts (Ctrl+C becomes
 Cmd+C, Meta+L locks the screen), so the same deck works on Windows, Linux and macOS. The Home Assistant webhook example is **disabled** until you
 replace its URL and explicitly enable the button.
 
@@ -177,7 +175,7 @@ its torch before starting it. IPCam and Desktop webcam reserve the camera exclus
 a conflict returns 409 with an explanation. Slow clients receive the newest frame,
 not a backlog. Stream disconnects release capture resources when detected; stalled
 socket writes are closed after 30 seconds. The desktop companion's Camera panel
-(and `homedroid-desktop webcam --zoom 1.5 --torch --ev 1 --wb daylight --rotate 90`) offers
+(and `super-homedroid-desktop webcam --zoom 1.5 --torch --ev 1 --wb daylight --rotate 90`) offers
 only what the selected phone camera reports it supports: source, resolution and frame
 rate, zoom, torch, focus (continuous, auto, manual distance, tap to focus), exposure
 compensation, AE/AWB lock, white balance, manual ISO and shutter, stabilization,

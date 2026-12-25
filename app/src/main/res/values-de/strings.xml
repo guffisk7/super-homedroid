@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Homedroid</string>
+    <string name="app_name">Super Homedroid</string>
     <!-- Kept for older layouts; the live screens use the keys below. -->
     <string name="start">Server starten</string>
     <string name="stop">Server stoppen</string>
@@ -51,7 +51,7 @@
     <string name="label_apps">Apps</string>
     <string name="label_settings">Einstellungen</string>
     <string name="label_dashboard">Bedienfeld</string>
-    <string name="label_lock">Homedroid</string>
+    <string name="label_lock">Super Homedroid</string>
     <string name="label_dock">Dock</string>
 
     <!-- Overview (landing screen). -->
@@ -103,7 +103,7 @@
     <string name="home_connect_wifi_share">Verbinde dich mit dem WLAN, um eine Adresse zu teilen</string>
     <string name="home_dashboard_address">Dashboard-Adresse</string>
     <string name="home_share">Teilen</string>
-    <string name="home_share_text">Homedroid-Dashboard: %1$s</string>
+    <string name="home_share_text">Super-Homedroid-Dashboard: %1$s</string>
     <string name="home_share_title">Dashboard teilen</string>
     <string name="home_dashboard_login">Dashboard-Login</string>
     <string name="home_dashboard_login_body">Melde dich mit diesem Passwort an, wenn du das Dashboard von einem anderen Gerät öffnest.</string>
@@ -118,7 +118,7 @@
     <string name="home_restarting">%1$s wird neu gestartet…</string>
     <string name="home_camera_permission">Erlaube Kamera und Mikrofon, um die Kamera vom Bedienfeld aus zu nutzen</string>
     <string name="home_camera_error">Die Kamera konnte nicht gestartet werden: %1$s</string>
-    <string name="home_standby_description">Standby-Bildschirm. Tippe, um zu Homedroid zurückzukehren.</string>
+    <string name="home_standby_description">Standby-Bildschirm. Tippe, um zu Super Homedroid zurückzukehren.</string>
     <string name="home_server_online">Server online · %1$d aktiv</string>
     <string name="home_server_starting">Server startet</string>
     <string name="home_server_off">Server aus</string>
@@ -162,14 +162,14 @@
     <string name="service_ai">KI (llama.cpp)</string>
 
     <!-- App lock screen. -->
-    <string name="lock_title">Homedroid ist gesperrt</string>
+    <string name="lock_title">Super Homedroid ist gesperrt</string>
     <string name="lock_subtitle">Gib deine PIN ein, um fortzufahren.</string>
     <string name="lock_pin">PIN</string>
     <string name="lock_wrong_pin">Falsche PIN</string>
     <string name="lock_wait">Zu viele falsche PINs. Versuche es in %1$d s erneut.</string>
     <string name="lock_unlock">Entsperren</string>
     <string name="lock_biometric">Fingerabdruck oder Gesicht verwenden</string>
-    <string name="lock_biometric_title">Homedroid entsperren</string>
+    <string name="lock_biometric_title">Super Homedroid entsperren</string>
     <string name="lock_use_pin">PIN verwenden</string>
 
     <string name="settings_language">Sprache</string>
@@ -232,7 +232,7 @@
     <string name="settings_memory_logs">Logs nur im Arbeitsspeicher halten</string>
     <string name="settings_memory_logs_body">Schont den Speicher des Handys. Dienst-, Installations-, SSH- und Web-Zugriffslogs gehen verloren, wenn der Server neu startet</string>
     <string name="settings_root">Root</string>
-    <string name="settings_root_body">Für Handys mit Root über Magisk, KernelSU oder APatch. Standardmäßig aus; Homedroid rootet ein Handy nie selbst</string>
+    <string name="settings_root_body">Für Handys mit Root über Magisk, KernelSU oder APatch. Standardmäßig aus; Super Homedroid rootet ein Handy nie selbst</string>
     <string name="settings_root_switch">Root-Funktionen</string>
     <string name="settings_root_manage">Root-Funktionen verwalten</string>
     <string name="settings_root_manage_body">Module am Leben halten, Standardports, USB-Datenträger und mehr</string>
@@ -240,7 +240,7 @@
     <string name="settings_root_off">Aus. Beim Einschalten wird dein Root-Manager um Zugriff gebeten</string>
     <string name="settings_root_pending">Warte auf Root-Zugriff: Beantworte die Abfrage auf dem Handy</string>
     <string name="settings_root_granted">Root-Zugriff gewährt</string>
-    <string name="settings_root_denied">Root-Zugriff verweigert. Erlaube Homedroid in deinem Root-Manager und versuche es dann erneut</string>
+    <string name="settings_root_denied">Root-Zugriff verweigert. Erlaube Super Homedroid in deinem Root-Manager und versuche es dann erneut</string>
     <!-- root feature: keep-alive -->
 
     <!-- end root feature: keep-alive -->
@@ -293,7 +293,7 @@
     <string name="settings_mcp_token_body">In deinen MCP-Client kopieren</string>
     <string name="settings_mcp_token">Zugriffstoken</string>
     <string name="settings_app_lock">App-Sperre</string>
-    <string name="settings_app_lock_body">Verlangt eine PIN, bevor jemand Homedroid auf diesem Handy öffnen kann.</string>
+    <string name="settings_app_lock_body">Verlangt eine PIN, bevor jemand Super Homedroid auf diesem Handy öffnen kann.</string>
     <string name="settings_pin_lock">PIN-Sperre</string>
     <string name="settings_pin_lock_body">4 bis 8 Ziffern</string>
     <string name="settings_change_pin">PIN ändern</string>
@@ -330,7 +330,7 @@
     <string name="settings_app_silent">App-Updates ohne Nachfrage installieren</string>
     <string name="settings_app_silent_body">Erfordert Android 12 oder neuer. Android kann dich trotzdem auf dem Handy um Bestätigung bitten.</string>
     <string name="settings_app_auto">Täglich nach App-Updates suchen</string>
-    <string name="settings_app_auto_body">Installiert eine neue Homedroid-Version selbstständig. Erfordert die Option darüber.</string>
+    <string name="settings_app_auto_body">Installiert eine neue Super-Homedroid-Version selbstständig. Erfordert die Option darüber.</string>
     <string name="settings_modules_auto">Module automatisch aktualisieren</string>
     <string name="settings_modules_auto_body">Einmal täglich im Zeitfenster unten, wenn Updates verfügbar sind</string>
     <string name="settings_modules_window">Update-Zeitfenster</string>
@@ -346,7 +346,7 @@
     <string name="settings_days_weekdays">Werktage</string>
     <string name="settings_days_weekends">Wochenenden</string>
     <string name="settings_hours_short">%1$d Std.</string>
-    <string name="settings_version">Homedroid %1$s\nDein altes Handy, jetzt ein Home-Server.</string>
+    <string name="settings_version">Super Homedroid %1$s\nDein altes Handy, jetzt ein Home-Server.</string>
     <string name="settings_burn_in_on_body">Eine unberührte Übersicht wird zu einer gedimmten Uhr, die sich jede Minute bewegt</string>
     <string name="settings_burn_in_off_body">Aus: Die Übersicht bleibt unverändert, solange der Bildschirm an ist</string>
     <string name="settings_minutes_short">%1$d Min.</string>
@@ -362,7 +362,7 @@
     <string name="settings_mcp_no_ip">Ein · verbinde dich mit dem WLAN, um es zu nutzen</string>
     <string name="settings_mcp_write_body">Assistenten können Dienste neu starten, erneut bereitstellen und Geräte aufwecken</string>
     <string name="settings_mcp_readonly_body">Nur lesen: Assistenten dürfen ansehen, aber nichts ändern</string>
-    <string name="settings_battery_ok">Die Akkuoptimierung ist für Homedroid aus</string>
+    <string name="settings_battery_ok">Die Akkuoptimierung ist für Super Homedroid aus</string>
     <string name="settings_battery_action">Erlaube es, damit dein Server bei ausgeschaltetem Bildschirm weiterläuft</string>
     <string name="settings_allowed">Erlaubt</string>
     <string name="settings_action_needed">Handlung erforderlich</string>
@@ -373,8 +373,8 @@
     <string name="settings_repeater_details">Netzwerk: %1$s\nPassphrase: %2$s\nProxy: %3$s\nSOCKS5: %4$s\nAuto-Konfiguration: %5$s\n\nDas Web-Dashboard (Module, WLAN-Repeater) hat einen QR-Code und eine Schritt-für-Schritt-Hilfe für jedes Gerät.</string>
     <string name="settings_ssh_port_sheet_body">Ein anderer SSH-Server auf dem Handy (etwa der von Termux) nutzt %1$d möglicherweise bereits.</string>
     <string name="settings_port">Port</string>
-    <string name="settings_port_support">1024–65535. Homedroid nutzt 8080, 8800 und 8801.</string>
-    <string name="settings_port_error">Wähle einen Port zwischen 1024 und 65535, den Homedroid nicht nutzt</string>
+    <string name="settings_port_support">1024–65535. Super Homedroid nutzt 8080, 8800 und 8801.</string>
+    <string name="settings_port_error">Wähle einen Port zwischen 1024 und 65535, den Super Homedroid nicht nutzt</string>
     <string name="settings_port_taken">Eine andere App auf dem Handy nutzt Port %1$d bereits</string>
     <string name="settings_ssh_port_changed">SSH nutzt jetzt Port %1$d</string>
     <string name="settings_restarting_suffix">. Dienste werden neu gestartet.</string>
@@ -406,7 +406,7 @@
     <string name="settings_new_token_body">Assistenten, die das aktuelle Token verwenden, funktionieren nicht mehr, bis du ihnen das neue gibst.</string>
     <string name="settings_new_token_made">Neues Token erstellt</string>
     <string name="settings_set_pin">PIN festlegen</string>
-    <string name="settings_pin_sheet_body">Nutze 4 bis 8 Ziffern. Du brauchst sie, um Homedroid auf diesem Handy zu öffnen.</string>
+    <string name="settings_pin_sheet_body">Nutze 4 bis 8 Ziffern. Du brauchst sie, um Super Homedroid auf diesem Handy zu öffnen.</string>
     <string name="settings_current_pin">Aktuelle PIN</string>
     <string name="settings_new_pin">Neue PIN</string>
     <string name="settings_confirm_pin">Neue PIN bestätigen</string>
@@ -418,7 +418,7 @@
     <string name="settings_pin_changed">PIN geändert</string>
     <string name="settings_app_lock_on">App-Sperre ist an</string>
     <string name="settings_lock_off_title">App-Sperre ausschalten?</string>
-    <string name="settings_lock_off_body">Gib zur Bestätigung deine PIN ein. Danach kann jeder mit diesem Handy Homedroid öffnen.</string>
+    <string name="settings_lock_off_body">Gib zur Bestätigung deine PIN ein. Danach kann jeder mit diesem Handy Super Homedroid öffnen.</string>
     <string name="settings_pin">PIN</string>
     <string name="settings_turn_off">Ausschalten</string>
     <string name="settings_app_lock_off">App-Sperre ist aus</string>
@@ -489,7 +489,7 @@
     <string name="minecraft_version_fetch_failed">Paper-Versionen konnten nicht geladen werden (%1$s)</string>
     <string name="minecraft_version_switching">Server wird auf Paper %1$s umgestellt…</string>
     <string name="minecraft_version_confirm_title">Server auf Paper %1$s umstellen?</string>
-    <string name="minecraft_version_confirm_message">Homedroid lädt Paper %1$s und die benötigte Java-Laufzeit herunter und behält deine bestehende Welt und Einstellungen.</string>
+    <string name="minecraft_version_confirm_message">Super Homedroid lädt Paper %1$s und die benötigte Java-Laufzeit herunter und behält deine bestehende Welt und Einstellungen.</string>
     <string name="minecraft_version_downgrade_title">Auf Paper %1$s zurückstufen?</string>
     <string name="minecraft_version_downgrade_message">In deinem Minecraft-Ordner wurde eine bestehende Welt gefunden. Mit %1$s gespeicherte Welten lassen sich nach dem Zurückstufen auf %2$s eventuell nicht sauber laden.</string>
     <string name="minecraft_version_confirm_action">Version wechseln</string>
@@ -594,7 +594,7 @@
     <string name="module_audiobookshelf_description">Streame Hörbücher und Podcasts und synchronisiere deinen Hörfortschritt geräteübergreifend.</string>
     <string name="module_audiobookshelf_library">Hörbuch-Bibliothek</string>
     <string name="module_audiobookshelf_resources">Direktwiedergabe braucht wenig CPU. Scans und Audiokonvertierung können mehr brauchen.</string>
-    <string name="module_audiobookshelf_notice_local_setup">Ersteinrichtung erforderlich — Port 13378 bleibt geschlossen, bis du den Admin-Login in Homedroid einrichtest.</string>
+    <string name="module_audiobookshelf_notice_local_setup">Ersteinrichtung erforderlich — Port 13378 bleibt geschlossen, bis du den Admin-Login in Super Homedroid einrichtest.</string>
     <string name="module_audiobookshelf_notice_lan_ready">Admin-Konto erstellt; Audiobookshelf ist jetzt in deinem Netzwerk erreichbar.</string>
     <string name="apps_setup_login">Login einrichten</string>
     <string name="apps_setup_notice">Schließe die Einrichtung jetzt ab: Wer %1$s zuerst öffnet, wird sein Administrator. Öffne es und erstelle dein Konto, bevor es jemand anderes in deinem Netzwerk tut.</string>
@@ -641,22 +641,22 @@
     <string name="disclosure_continue">Weiter</string>
     <string name="disclosure_not_now">Nicht jetzt</string>
     <string name="disclosure_camera_mic_title">Kamera und Mikrofon</string>
-    <string name="disclosure_camera_mic_body">Homedroid nutzt Kamera und Mikrofon nur für die IP-Kamera, die du einschaltest: Sie streamt Video und Audio in dein eigenes Netzwerk und speichert Clips auf diesem Handy. Nichts wird an Homedroid oder Dritte gesendet. Als Nächstes fragt Android nach. Du kannst die Kamera jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
+    <string name="disclosure_camera_mic_body">Super Homedroid nutzt Kamera und Mikrofon nur für die IP-Kamera, die du einschaltest: Sie streamt Video und Audio in dein eigenes Netzwerk und speichert Clips auf diesem Handy. Nichts wird an Super Homedroid oder Dritte gesendet. Als Nächstes fragt Android nach. Du kannst die Kamera jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
     <string name="disclosure_camera_title">Kamera für die Desktop-Webcam</string>
-    <string name="disclosure_camera_body">Homedroid nutzt die Kamera nur, um dieses Handy als Webcam für deinen eigenen Computer mit Homedroid Desktop bereitzustellen. Das Video geht direkt über dein Netzwerk an diesen Computer, nirgendwo sonst hin. Als Nächstes fragt Android nach. Du kannst die Webcam jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
+    <string name="disclosure_camera_body">Super Homedroid nutzt die Kamera nur, um dieses Handy als Webcam für deinen eigenen Computer mit Super Homedroid Desktop bereitzustellen. Das Video geht direkt über dein Netzwerk an diesen Computer, nirgendwo sonst hin. Als Nächstes fragt Android nach. Du kannst die Webcam jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
     <string name="disclosure_battery_title">Im Hintergrund ausführen</string>
-    <string name="disclosure_battery_body">Deine Server stoppen, wenn Android Homedroid in den Ruhezustand versetzt. Wenn du Homedroid erlaubst, die Akkuoptimierung zu ignorieren, laufen sie bei ausgeschaltetem Bildschirm weiter. Es liest oder teilt nichts und verbraucht nur Strom, solange deine Module laufen. Als Nächstes fragt Android nach. Du kannst es jederzeit in den Android-Einstellungen ausschalten.</string>
+    <string name="disclosure_battery_body">Deine Server stoppen, wenn Android Super Homedroid in den Ruhezustand versetzt. Wenn du Super Homedroid erlaubst, die Akkuoptimierung zu ignorieren, laufen sie bei ausgeschaltetem Bildschirm weiter. Es liest oder teilt nichts und verbraucht nur Strom, solange deine Module laufen. Als Nächstes fragt Android nach. Du kannst es jederzeit in den Android-Einstellungen ausschalten.</string>
     <string name="disclosure_storage_title">Zugriff auf Dateien</string>
-    <string name="disclosure_storage_body">Homedroid nutzt den Dateizugriff nur, um Moduldaten, Medienbibliotheken und Backups auf USB-Laufwerken, SD-Karten oder von dir gewählten freigegebenen Ordnern abzulegen. Die Dateien bleiben auf diesem Handy und dem von dir gewählten Speicher; nichts wird hochgeladen. Als Nächstes fragt Android nach. Du kannst es jederzeit in den Android-Einstellungen widerrufen.</string>
+    <string name="disclosure_storage_body">Super Homedroid nutzt den Dateizugriff nur, um Moduldaten, Medienbibliotheken und Backups auf USB-Laufwerken, SD-Karten oder von dir gewählten freigegebenen Ordnern abzulegen. Die Dateien bleiben auf diesem Handy und dem von dir gewählten Speicher; nichts wird hochgeladen. Als Nächstes fragt Android nach. Du kannst es jederzeit in den Android-Einstellungen widerrufen.</string>
     <string name="disclosure_full_screen_title">Über dem Sperrbildschirm anzeigen</string>
     <string name="disclosure_full_screen_body">Der Dock-Modus kann sich von selbst öffnen, wenn das Handy zu laden beginnt, auch über dem Sperrbildschirm. Das dient nur dazu, die Uhr und deinen Dock-Bildschirm anzuzeigen. Es wird nichts erfasst oder geteilt. Als Nächstes öffnet Android seine Einstellungen. Du kannst es dort jederzeit ausschalten.</string>
     <string name="disclosure_nearby_wifi_title">WLAN-Geräte in der Nähe</string>
     <string name="disclosure_nearby_wifi_body">Der WLAN-Repeater braucht diese Berechtigung, um einen Hotspot auf diesem Handy zu erstellen und zu verwalten. Sie wird nicht verwendet, um deinen Standort zu ermitteln oder dich zu verfolgen. Nichts wird irgendwohin gesendet. Als Nächstes fragt Android nach. Du kannst den Repeater jederzeit ausschalten oder die Berechtigung in den Android-Einstellungen widerrufen.</string>
-    <string name="disclosure_install_updates_title">Homedroid-Updates installieren</string>
-    <string name="disclosure_install_updates_body">Um Homedroid über sein Dashboard zu aktualisieren, muss in Android „Unbekannte Apps installieren“ für Homedroid eingeschaltet sein. Homedroid nutzt das nur, um seine eigenen Updates zu installieren; diese werden anhand der SHA256SUMS des Releases geprüft und müssen mit demselben Schlüssel wie diese App signiert sein. Es installiert nichts anderes, und Android bittet dich weiterhin, jedes Update zu bestätigen. Als Nächstes öffnet Android seine Einstellungen. Du kannst es dort jederzeit ausschalten.</string>
-    <string name="update_allow_notification_title">Homedroid-Updates erlauben</string>
+    <string name="disclosure_install_updates_title">Super-Homedroid-Updates installieren</string>
+    <string name="disclosure_install_updates_body">Um Super Homedroid über sein Dashboard zu aktualisieren, muss in Android „Unbekannte Apps installieren“ für Super Homedroid eingeschaltet sein. Super Homedroid nutzt das nur, um seine eigenen Updates zu installieren; diese werden anhand der SHA256SUMS des Releases geprüft und müssen mit demselben Schlüssel wie diese App signiert sein. Es installiert nichts anderes, und Android bittet dich weiterhin, jedes Update zu bestätigen. Als Nächstes öffnet Android seine Einstellungen. Du kannst es dort jederzeit ausschalten.</string>
+    <string name="update_allow_notification_title">Super-Homedroid-Updates erlauben</string>
     <string name="update_allow_notification_text">Tippen, um den Grund zu lesen und die Android-Einstellung zu öffnen</string>
-    <string name="apps_custom_not_isolated">Eigenes Image: nicht wie bei Docker isoliert. Es läuft mit den Zugriffsrechten von Homedroid, einschließlich des gemeinsamen Speichers, den Homedroid erreicht. Führe nur Images aus, denen du vertraust.</string>
+    <string name="apps_custom_not_isolated">Eigenes Image: nicht wie bei Docker isoliert. Es läuft mit den Zugriffsrechten von Super Homedroid, einschließlich des gemeinsamen Speichers, den Super Homedroid erreicht. Führe nur Images aus, denen du vertraust.</string>
     <string name="apps_filter_all">Alle</string>
     <string name="apps_filter_running">Aktiv</string>
     <string name="apps_filter_installed">Installiert</string>

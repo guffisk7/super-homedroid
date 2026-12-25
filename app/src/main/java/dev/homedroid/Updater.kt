@@ -27,7 +27,7 @@ import java.net.URL
  * Android 12 and later once Homedroid itself installed the version being replaced.
  */
 object Updater {
-    private const val REPO = "sudiptacmd/homedroid"
+    private const val REPO = "guffisk7/super-homedroid"
     private const val CHANNEL = "updates"
     private const val NOTIFICATION_ID = 2
     private const val CHECK_EVERY_MS = 6 * 3600_000L
@@ -199,7 +199,7 @@ object Updater {
             l.optString("sums").takeIf { it.startsWith("https://") }, l.optString("apk").takeIf { it.startsWith("https://") },
         )?.let { return "App auto-update: $it" }
         return installLatest(ctx, auto = true)?.let { "App auto-update: $it" }
-            ?: "App auto-update: installing Homedroid ${l.optString("version")}"
+            ?: "App auto-update: installing Super Homedroid ${l.optString("version")}"
     }
 
     /** Installs an APK uploaded from the browser. */
@@ -242,7 +242,7 @@ object Updater {
         // Android 10 leaves signingInfo empty for archives unless GET_SIGNATURES is asked for too.
         val info = pm.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES)
             ?: throw IOException("That file isn't an Android app")
-        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not Homedroid")
+        if (info.packageName != ctx.packageName) throw IOException("That APK is ${info.packageName}, not Super Homedroid")
         val mine = installed(ctx)
         if (UpdaterCore.isDowngrade(versionCode(info), versionCode(mine))) {
             throw IOException("That APK is an older version (${info.versionName}); Android won't downgrade")
@@ -295,7 +295,7 @@ object Updater {
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
-        conn.setRequestProperty("User-Agent", "Homedroid/${installed(ctx).versionName}")
+        conn.setRequestProperty("User-Agent", "SuperHomedroid/${installed(ctx).versionName}")
         conn.setRequestProperty("Accept", if ("api.github.com" in url) "application/vnd.github+json" else "application/octet-stream")
         if (conn.responseCode != 200) throw IOException("${conn.responseCode} from ${URL(url).host}")
         return conn
@@ -351,7 +351,7 @@ object Updater {
                 NOTIFICATION_ID,
                 Notification.Builder(ctx, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle("Homedroid update ready")
+                    .setContentTitle("Super Homedroid update ready")
                     .setContentText("Tap to install it")
                     .setContentIntent(tap)
                     .setAutoCancel(true)

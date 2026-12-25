@@ -1,7 +1,7 @@
 # Vaultwarden (Bitwarden-Passwortmanager)
 
 Vaultwarden ist ein quelloffener, Bitwarden-kompatibler Passwortmanager-Server, geschrieben in Rust.
-Homedroid installiert Vaultwarden (`vaultwarden` + `vaultwarden-web-vault` aus Alpine Linux),
+Super Homedroid installiert Vaultwarden (`vaultwarden` + `vaultwarden-web-vault` aus Alpine Linux),
 gebunden an Loopback (`127.0.0.1:8000`), wobei alle verschlüsselten Tresoreinträge, Anhänge und
 Schlüssel lokal auf deinem Handy in `/var/lib/vaultwarden` gespeichert werden. Da Vaultwarden nur an
 `127.0.0.1` bindet, werden Zugangsdaten und `/admin`-Logins nie über unverschlüsseltes LAN-
@@ -12,10 +12,10 @@ Die offiziellen **Bitwarden**-Apps (Android, iOS, Desktop, Browser-Erweiterungen
 
 ## Installieren
 
-1. Öffne im Homedroid-Web-Dashboard **Module** (oder in der Homedroid-Handy-App **Apps**).
+1. Öffne im Super-Homedroid-Web-Dashboard **Module** (oder in der Super-Homedroid-Handy-App **Apps**).
 2. Wähle **Installieren** bei **Vaultwarden**.
 3. Wenn die Installation abgeschlossen ist, zeigt die Karte **läuft** auf Port **8000**. Bei der Erstinstallation
-   erzeugt Homedroid ein zufälliges Admin-Token mit 24 Zeichen, speichert dessen Argon2id-Hash in
+   erzeugt Super Homedroid ein zufälliges Admin-Token mit 24 Zeichen, speichert dessen Argon2id-Hash in
    `/var/lib/vaultwarden/.env` und schreibt das anfängliche Klartext-Token nur in
    `/var/lib/vaultwarden/.admin-token` (Berechtigungen `0600`), ohne es zu protokollieren.
 
@@ -30,7 +30,7 @@ und sogar `http://localhost:8000`, wird vom Web Vault abgelehnt mit
 ### Option 1: Cloudflare Tunnel (empfohlen für alle Bitwarden-Apps)
 
 Cloudflare Tunnel gibt deinem Handy eine gültige öffentliche `https://`-Adresse ohne Router-Port-
-Weiterleitung, auch hinter CGNAT oder mit mobilen Daten, und bleibt über Homedroid-Neustarts hinweg aktiv:
+Weiterleitung, auch hinter CGNAT oder mit mobilen Daten, und bleibt über Super-Homedroid-Neustarts hinweg aktiv:
 
 1. **Richte vor dem Öffnen einer öffentlichen Route die Konten ein oder sperre Registrierungen:** Frische Installationen haben offene
    Registrierungen aus, Installationen von vor dieser Änderung erlauben sie aber noch, und das Deaktivieren von Registrierungen
@@ -39,7 +39,7 @@ Weiterleitung, auch hinter CGNAT oder mit mobilen Daten, und bleibt über Homedr
      Sitzung) und entferne in `/admin` den Haken bei **Allow new signups**, **oder**
    - Hänge eine **Cloudflare-Access**-Richtlinie an, die `vault.example.com` auf dich beschränkt, bis
      du die Kontoeinrichtung abgeschlossen und Registrierungen ausgeschaltet hast.
-2. Schalte **Cloudflare Tunnel** in den Homedroid-**Modulen** ein (öffne im
+2. Schalte **Cloudflare Tunnel** in den Super Homedroid-**Modulen** ein (öffne im
    Dashboard die **Einrichtungsanleitung**, falls du noch keinen Tunnel erstellt hast).
 3. Öffne in Cloudflare Zero Trust die **Public hostnames** deines Tunnels (oder **Published
    application routes**) und klicke auf **Add**.
@@ -54,7 +54,7 @@ durch sein Argon2id-Token geschützt und behalte optional eine Cloudflare-Access
 
 Wenn du Vaultwarden lieber privat in deinem eigenen Tailnet halten willst (nicht im öffentlichen Internet):
 
-1. Schalte **Tailscale** in den Homedroid-**Modulen** ein und melde dich an.
+1. Schalte **Tailscale** in den Super Homedroid-**Modulen** ein und melde dich an.
 2. Schalte in den [Tailscale-DNS-Einstellungen](https://login.tailscale.com/admin/dns) sowohl
    **MagicDNS** als auch **HTTPS Certificates** ein.
 3. Führe über SSH (oder in einem HTTPS-Dashboard) aus:
@@ -66,8 +66,8 @@ Wenn du Vaultwarden lieber privat in deinem eigenen Tailnet halten willst (nicht
 4. Dein Tresor ist nun in deinem Tailnet unter
    `https://<device-name>.<your-tailnet>.ts.net:8443` mit einem gültigen HTTPS-Zertifikat erreichbar.
 
-Hinweis: Wenn die Tailscale-Einstellung **HTTPS-Adresse für dieses Dashboard** in Homedroid auf **Aus** oder
-**Tailnet** steht, setzt Homedroid die Serve-Routen zurück (`serve reset` / `funnel reset`), sobald der
+Hinweis: Wenn die Tailscale-Einstellung **HTTPS-Adresse für dieses Dashboard** in Super Homedroid auf **Aus** oder
+**Tailnet** steht, setzt Super Homedroid die Serve-Routen zurück (`serve reset` / `funnel reset`), sobald der
 Server startet, neu startet oder eine App installiert wird, und stellt nur im Modus
 **Tailnet** die Dashboard-Route wieder her, wodurch Port `8443` entfällt. Wiederhole nach jedem Server-Neustart oder jeder App-Installation
 den obigen Befehl (`tailscale serve --bg --https=8443 http://127.0.0.1:8000`, nicht einen Reset-
@@ -121,7 +121,7 @@ normal registrieren.
    Beispiel `https://vault.example.com`) und klicke auf **Save**.
 4. Lade unter **Users** deine eigene E-Mail-Adresse ein, öffne dann die Tresor-URL, wähle **Create
    account** und registriere dich mit dieser Adresse und einem starken Master-Passwort. Weder Vaultwarden
-   noch Homedroid können deinen verschlüsselten Tresor wiederherstellen, wenn das Master-Passwort verloren geht.
+   noch Super Homedroid können deinen verschlüsselten Tresor wiederherstellen, wenn das Master-Passwort verloren geht.
 5. Entferne bei einer Installation von vor dieser Änderung außerdem den Haken bei **Allow new signups** unter **General
    settings** (und prüfe, dass **Users** nur deine Konten auflistet), bevor du eine öffentliche
    Cloudflare-Route öffnest.
@@ -155,7 +155,7 @@ bw login
   exportieren**, wähle **.json (verschlüsselt)** (passwortgeschützt) und speichere Kopien außerhalb des Handys.
 - **Serverdaten:** Vaultwarden hält seine SQLite-Datenbank (`db.sqlite3`), Anhänge, RSA-
   Signaturschlüssel (`rsa_key.pem`) und Admin-Überschreibungen (`config.json`) in
-  `/var/lib/vaultwarden` in Alpine. Du kannst Tabellen schreibgeschützt auf der Seite **Datenbanken** von Homedroid ansehen oder aus Alpine ein Online-SQLite-Backup
+  `/var/lib/vaultwarden` in Alpine. Du kannst Tabellen schreibgeschützt auf der Seite **Datenbanken** von Super Homedroid ansehen oder aus Alpine ein Online-SQLite-Backup
   (`db_YYYYMMDD_HHMMSS.sqlite3` in
   `/var/lib/vaultwarden`) erstellen:
 
@@ -164,9 +164,9 @@ bw login
   ```
 
 - **Cluster-Umzug:** Da `/var/lib/vaultwarden` in den `data`-
-  Pfaden des Moduls deklariert ist, überträgt der **Cluster**-Umzug von Homedroid deinen gesamten Tresor samt Schlüsseln auf ein anderes gekoppeltes
+  Pfaden des Moduls deklariert ist, überträgt der **Cluster**-Umzug von Super Homedroid deinen gesamten Tresor samt Schlüsseln auf ein anderes gekoppeltes
   Handy, während Vaultwarden pausiert.
-- **Updates:** Nutze **Nach Updates suchen** und **Aktualisieren** in den Homedroid-**Modulen** oder **Apps**,
+- **Updates:** Nutze **Nach Updates suchen** und **Aktualisieren** in den Super Homedroid-**Modulen** oder **Apps**,
   um `vaultwarden` und `vaultwarden-web-vault` über Alpine ohne Datenverlust zu aktualisieren.
 
 ## Fehlerbehebung
@@ -199,4 +199,4 @@ bw login
     abgelehnt wird, während das neue Token sich bei `/admin` anmeldet.
 - **Keine E-Mails zur Verifizierung oder für Passwort-Hinweise:** Vaultwarden konfiguriert SMTP standardmäßig
   nicht. Du kannst SMTP-Zugangsdaten in `/admin` unter **SMTP Email Settings** hinterlegen (oder das
-  Homedroid-Modul **Mailserver (Stalwart)** nutzen), wenn du E-Mail-Benachrichtigungen und Einladungen willst.
+  Super-Homedroid-Modul **Mailserver (Stalwart)** nutzen), wenn du E-Mail-Benachrichtigungen und Einladungen willst.

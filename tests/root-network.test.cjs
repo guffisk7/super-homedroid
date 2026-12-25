@@ -55,7 +55,7 @@ test('ports: the three checkboxes follow the saved settings and the active mappi
   assert.match(h, /data-port="http" checked/); assert.match(h, /data-port="dns" checked/);
   assert.doesNotMatch(h, /data-port="https" checked/); assert.match(h, /data-port="https"[^>]*disabled/);
   assert.ok(h.includes('Port 80 goes to 8080 (tcp)')); assert.ok(h.includes('Port 53 goes to 1053 (udp)'));
-  assert.ok(h.includes('Port 443 isn’t mapped: Homedroid has no HTTPS listener.'));
+  assert.ok(h.includes('Port 443 isn’t mapped: Super Homedroid has no HTTPS listener.'));
   assert.ok(h.includes('translate="no"'));
   // Defaults when nothing is saved: web on, DNS off.
   const d = await draw('en', {ports: {}});

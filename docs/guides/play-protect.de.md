@@ -1,33 +1,33 @@
-# Google Play Protect: warum es Homedroid markiert und was du tun kannst
+# Google Play Protect: warum es Super Homedroid markiert und was du tun kannst
 
-Diese Anleitung richtet sich an die Maintainer. Per Sideload installierte Homedroid-Builds können Warnungen von Google Play Protect
+Diese Anleitung richtet sich an die Maintainer. Per Sideload installierte Super-Homedroid-Builds können Warnungen von Google Play Protect
 auslösen („Von Play Protect blockiert“, „Unsichere App blockiert“ oder die Aufforderung, die App zu scannen). Diese Seite
 erklärt, warum das passiert und was wir dagegen tun, ohne eine Funktion zu entfernen.
 
 ## Warum es passiert
 
-Play Protect bewertet Apps anhand von Signalen, nicht anhand von Beweisen. Mehrere davon treffen auf Homedroid zu:
+Play Protect bewertet Apps anhand von Signalen, nicht anhand von Beweisen. Mehrere davon treffen auf Super Homedroid zu:
 
 1. **Berechtigungskombination.** Kamera, Mikrofon, Start beim Booten, Vollbild-Intents, Ausnahme von der Akkuoptimierung, Installieren von Paketen und
    Zugriff auf alle Dateien in einer App wirken auf Heuristiken wie Stalkerware, obwohl
    jede einen dokumentierten, für Nutzer sichtbaren Zweck hat (siehe [../permissions.de.md](../permissions.de.md)).
-2. **Heruntergeladener und ausgeführter Code.** Homedroid lädt nach der Installation proot, ein Alpine-Rootfs und Modul-
+2. **Heruntergeladener und ausgeführter Code.** Super Homedroid lädt nach der Installation proot, ein Alpine-Rootfs und Modul-
    Binärdateien herunter und führt sie aus. Alles, was Code holt und ausführt, wird genauer geprüft.
 3. **Sideloading und kleine Nutzerbasis.** Eine App außerhalb von Google Play mit wenigen Installationen und ohne Historie
    hat keinen Ruf, und unbekannte Signaturidentitäten werden vorsichtig behandelt.
 4. **Selbst-Update.** `REQUEST_INSTALL_PACKAGES` (genutzt von `Updater.kt`) ist ein klassisches Dropper-Signal.
 
-Homedroid behält sein einzelnes APK und jede Berechtigung. Stattdessen legen wir offen, was passiert, dokumentieren
+Super Homedroid behält sein einzelnes APK und jede Berechtigung. Stattdessen legen wir offen, was passiert, dokumentieren
 alles und bauen Reputation auf.
 
 ## Was die App selbst tut
 
 Vor jeder sensiblen Berechtigung oder Sonderzugriffsanfrage (Kamera und Mikrofon, nur Kamera,
-WLAN-Geräte in der Nähe, Speicher, Akkuoptimierung, Vollbild-Intent) zeigt Homedroid eine kurze
+WLAN-Geräte in der Nähe, Speicher, Akkuoptimierung, Vollbild-Intent) zeigt Super Homedroid eine kurze
 Erklärung mit **Weiter** und **Nicht jetzt**. Der Text steht in den `disclosure_*`-Strings in allen sechs
 Katalogen, und die Logik, die die Erklärung auswählt, steckt in `DisclosureCore.kt`. Das Selbst-Update startet
 im Web-Dashboard, das selbst keinen Handybildschirm anzeigen kann. Solange Android
-„Unbekannte Apps installieren“ für Homedroid nicht erlaubt hat, zeigt der Bereich **Einstellungen → Updates** im Dashboard dieselbe Art
+„Unbekannte Apps installieren“ für Super Homedroid nicht erlaubt hat, zeigt der Bereich **Einstellungen → Updates** im Dashboard dieselbe Art
 Erklärung (sie wird nur für Homedroids eigene Updates genutzt, gegen `SHA256SUMS` geprüft, mit demselben
 Schlüssel signiert; nichts anderes wird installiert) mit einer Schaltfläche **Auf dem Handy anzeigen**. Sie bittet das Handy, die
 `INSTALL_UPDATES`-Erklärung anzuzeigen und danach Androids Einstellung zu öffnen. Die Prüfung läuft lokal (`canRequestPackageInstalls()`),
@@ -42,7 +42,7 @@ Komponenten sind `exported="false"`, und Backups sind aus, damit Geheimnisse nie
 ### (a) Android-Entwicklerverifizierung
 
 Google führt eine Entwicklerverifizierung für Apps ein, die außerhalb von Play auf zertifizierten Android-
-Geräten installiert werden. Registriere die Entwickleridentität, dann den Paketnamen `dev.homedroid` und das
+Geräten installiert werden. Registriere die Entwickleridentität, dann den Paketnamen `io.github.guffisk7.superhomedroid` und das
 Release-Signaturzertifikat in der Android Developer Console. Einführungstermine, Kontotypen
 (auch ein kostenloser Tarif für Hobbyisten und Studierende) und genaue Anforderungen ändern sich, also prüfe
 Googles aktuelle Android-Entwicklerdokumentation (Suche nach „Android developer verification“),

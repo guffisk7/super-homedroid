@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measures Homedroid on a phone: idle RAM and CPU, battery, network, transcoding, thermals, uptime.
+"""Measures Super Homedroid on a phone: idle RAM and CPU, battery, network, transcoding, thermals, uptime.
 
-Runs on your computer and talks to the phone over adb and Homedroid's SSH server, so the
-phone needs USB debugging, Homedroid running, and your SSH key added in the app.
+Runs on your computer and talks to the phone over adb and Super Homedroid's SSH server, so the
+phone needs USB debugging, Super Homedroid running, and your SSH key added in the app.
 
     tools/bench.py                          # everything except the long tests
     tools/bench.py --battery-minutes 30     # also measure battery use over 30 idle minutes
@@ -22,7 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-PKG = "dev.homedroid"
+PKG = "io.github.guffisk7.superhomedroid"
 SSH_PORT = 8022
 
 
@@ -37,7 +37,7 @@ class Phone:
         return subprocess.run(self.adb_base + list(args), capture_output=True, text=True, check=check).stdout
 
     def sh(self, script, timeout=600):
-        """Runs a shell script on the phone as Homedroid (mksh, with `alpine` available)."""
+        """Runs a shell script on the phone as Super Homedroid (mksh, with `alpine` available)."""
         r = subprocess.run(self.ssh_base + [script], capture_output=True, text=True, timeout=timeout,
                            stdin=subprocess.DEVNULL)
         if r.returncode != 0 and not r.stdout:
@@ -49,7 +49,7 @@ class Phone:
             self.adb("forward", f"tcp:{port}", f"tcp:{port}")
 
 
-# Processes owned by Homedroid's uid: CPU ticks (utime+stime) and PSS in kB, one line each.
+# Processes owned by Super Homedroid's uid: CPU ticks (utime+stime) and PSS in kB, one line each.
 PROBE = r"""
 for d in /proc/[0-9]*; do
   [ -O "$d" ] || continue

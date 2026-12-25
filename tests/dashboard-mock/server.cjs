@@ -95,7 +95,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if ('autostart' in b && typeof b.autostart !== 'boolean') fail(400, 'Invalid startup preference');
     if ('memoryOnlyLogs' in b && typeof b.memoryOnlyLogs !== 'boolean') fail(400, 'Invalid log storage preference');
     if ('sshPort' in b) {
-      if (!Number.isInteger(b.sshPort) || b.sshPort < 1024 || b.sshPort > 65535 || [8800, 8801, 8080].includes(b.sshPort)) fail(400, "Choose a port between 1024 and 65535 that Homedroid doesn't use");
+      if (!Number.isInteger(b.sshPort) || b.sshPort < 1024 || b.sshPort > 65535 || [8800, 8801, 8080].includes(b.sshPort)) fail(400, "Choose a port between 1024 and 65535 that Super Homedroid doesn't use");
       if (p.apps.some(a => a.installed && a.enabled && a.def.port === b.sshPort)) fail(409, `Another app on the phone is already using port ${b.sshPort}`);
     }
     if ('appsDns' in b) {
@@ -152,7 +152,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     }
     const a = need(p.apps.find(x => x.def.id === id), 'No such module');
     if (action === 'gate-on' || action === 'gate-off') {
-      if (!a.def.gate) fail(404, 'This module has no Homedroid login');
+      if (!a.def.gate) fail(404, 'This module has no Super Homedroid login');
       a.gateOff = action === 'gate-off';
       return ok;
     }
@@ -258,7 +258,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (/\.(jpg|png)$/i.test(file.name)) return F.frame(8);
     if (/\.wav$/i.test(file.name)) return F.wav();
     if (/\.(mp4|webm)$/i.test(file.name)) return fs.readFileSync(path.join(__dirname, 'sample.webm'));
-    return Buffer.from(`# ${file.name}\nHomedroid mock file. Uploads preserve their actual contents in memory.\n`);
+    return Buffer.from(`# ${file.name}\nSuper Homedroid mock file. Uploads preserve their actual contents in memory.\n`);
   }
   function fileType(name) { return /\.(jpg|png)$/i.test(name) ? 'image/png' : /\.(mp4|webm)$/i.test(name) ? 'video/webm' : /\.wav$/i.test(name) ? 'audio/wav' : 'text/plain; charset=utf-8'; }
   const visibleFileRoots = p => p.files.filter(root => p.apps.find(a => a.def.id === root.id)?.installed ?? true);
@@ -365,7 +365,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (!a.enabled) fail(409, 'Turn on AI first');
       const model = need(F.aiModels(p).find(x => x.id === b.model), 'No such model');
       res.writeHead(200, {'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Homedroid-Where': model.local ? 'local' : 'cloud', 'X-Homedroid-Model': model.name, 'X-Homedroid-Note': 'Simulated response for visual testing'});
-      const words = 'This is a simulated reply from your Homedroid demo. **Your server is online.** You can manage services in Modules, browse Files, or check the Cluster for other phones. No message was sent to a cloud service.'.split(' ');
+      const words = 'This is a simulated reply from your Super Homedroid demo. **Your server is online.** You can manage services in Modules, browse Files, or check the Cluster for other phones. No message was sent to a cloud service.'.split(' ');
       let i = 0;
       const tick = () => { if (res.destroyed) return; if (i === words.length) return res.end('data: [DONE]\n\n'); res.write('data: ' + JSON.stringify({choices: [{delta: {content: words[i++] + ' '}}]}) + '\n\n'); later(tick, 35); }; tick(); return;
     }
@@ -584,7 +584,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     }
     if (method === 'GET' && action === 'diagnostics') {
       const t = new Date(), pad = n => String(n).padStart(2, '0');
-      const name = `homedroid-diagnostics-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}.txt`;
+      const name = `super-homedroid-diagnostics-${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}-${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}.txt`;
       const body = Buffer.from(F.diagnostics(p, t));
       res.writeHead(200, {'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}"`, 'Cache-Control': 'no-store', 'Content-Length': body.length});
       return res.end(body);
@@ -658,7 +658,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         const image = String(body.image || '').trim();
         if (!image || /\s/.test(image) || image.includes('..')) fail(400, 'Enter a valid container image, like traefik/whoami:v1.10.3 or ghcr.io/org/app:tag');
         const port = Number(body.port || 0);
-        if (!Number.isInteger(port) || (port !== 0 && (port < 1024 || port > 65535 || port === 8080 || port === 8800 || port === 8801))) fail(400, 'Choose port 0 (none) or a port between 1024 and 65535 not reserved by Homedroid');
+        if (!Number.isInteger(port) || (port !== 0 && (port < 1024 || port > 65535 || port === 8080 || port === 8800 || port === 8801))) fail(400, 'Choose port 0 (none) or a port between 1024 and 65535 not reserved by Super Homedroid');
         return {
           id, name, image, description: String(body.description || '').trim(), port, openable: port > 0 && body.openable !== false,
           env: body.env && typeof body.env === 'object' ? body.env : {},
@@ -693,7 +693,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
             if (image) { args.push(t); continue; }
             if (t === '--name') name = toks[i++] || '';
             else if (t === '-p' || t === '--publish') { const pNum = Number(String(toks[i++] || '').split(':')[0]); if (pNum >= 1024 && pNum <= 65535) port = pNum; else if (pNum > 0) warnings.push({text: 'Port %1 cannot be used: choose 1024 to 65535 and set the app to listen there', args: [String(pNum)]}); }
-            else if (t === '--privileged') warnings.push({text: '%1 is not supported and was skipped. The image runs with Homedroid’s own access', args: [t]});
+            else if (t === '--privileged') warnings.push({text: '%1 is not supported and was skipped. The image runs with Super Homedroid’s own access', args: [t]});
             else if (t === '-e' || t === '--env') { const kv = toks[i++] || ''; const eq = kv.indexOf('='); if (eq > 0) env[kv.slice(0, eq)] = kv.slice(eq + 1); }
             else if (t === '-v' || t === '--volume') { const parts = String(toks[i++] || '').split(':'); if (parts.length >= 2) volumes.push({name: slugify(parts[0]) || 'data', guestPath: parts[1]}); }
             else if (!t.startsWith('-')) image = t;
@@ -1103,7 +1103,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     const accept = crypto.createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
     socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
     const frame = (data, op = 2) => { data = Buffer.from(data); const h = Buffer.alloc(data.length < 126 ? 2 : 4); h[0] = 0x80 | op; h[1] = data.length < 126 ? data.length : 126; if (h.length === 4) h.writeUInt16BE(data.length, 2); if (!socket.destroyed) socket.write(Buffer.concat([h, data])); };
-    frame('\x1b[36mHomedroid demo terminal\x1b[0m\r\nSimulated shell; try help, whoami, uptime or ls.\r\n$ ');
+    frame('\x1b[36mSuper Homedroid demo terminal\x1b[0m\r\nSimulated shell; try help, whoami, uptime or ls.\r\n$ ');
     let buffer = head, line = '';
     const parse = () => {
       while (buffer.length >= 2) {
@@ -1139,6 +1139,6 @@ module.exports = {createMockServer, CSP};
 if (require.main === module) {
   const port = Number(process.env.PORT || 8787), host = process.env.HOST || '127.0.0.1';
   const server = createMockServer();
-  server.listen(port, host, () => console.log(`Homedroid mock: http://${host}:${server.address().port} — password: demo`));
+  server.listen(port, host, () => console.log(`Super Homedroid mock: http://${host}:${server.address().port} — password: demo`));
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { server.close(); server.closeAllConnections(); });
 }

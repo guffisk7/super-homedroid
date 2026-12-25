@@ -1,4 +1,4 @@
-// The start commands that move apps behind Homedroid's login, run against configurations as users
+// The start commands that move apps behind Super Homedroid's login, run against configurations as users
 // have them: the defaults move, anything the user chose is left alone.
 'use strict';
 const {test} = require('node:test');

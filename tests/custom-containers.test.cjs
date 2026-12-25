@@ -142,7 +142,7 @@ test('every import warning and the isolation wording have a dashboard translatio
   assert.ok(templates.length > 15, `found ${templates.length}`);
   const rows = html.slice(html.indexOf('const DASH_ROWS = ['), html.indexOf('// ---- rows end'));
   for (const text of templates) assert.ok(rows.includes(`['${text}',`), `no DASH_ROWS row for: ${text}`);
-  for (const text of ['Not isolated like Docker: runs with Homedroid’s own access.', 'A custom image runs with Homedroid’s own access.']) {
+  for (const text of ['Not isolated like Docker: runs with Super Homedroid’s own access.', 'A custom image runs with Super Homedroid’s own access.']) {
     assert.ok(script.includes(text) && rows.includes(`['${text}`), text);
   }
 });

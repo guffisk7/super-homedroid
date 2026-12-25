@@ -235,7 +235,7 @@ object LeftoversCore {
         var left = first
         if (left.isNotEmpty()) {
             for ((name, list) in first.entries.groupBy({ it.value }, { it.key.pid })) {
-                log("Stopping leftover $name from a previous Homedroid process (pid ${list.joinToString()})")
+                log("Stopping leftover $name from a previous Super Homedroid process (pid ${list.joinToString()})")
             }
             send(left, force = false)
             left = await(graceMs)

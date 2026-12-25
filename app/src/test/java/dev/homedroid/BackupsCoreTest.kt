@@ -150,7 +150,7 @@ class BackupsCoreTest {
     }
 
     @Test fun backupFolderIsOurOwn() {
-        assertEquals(File("/d/Homedroid backups/jf"), BackupsCore.backupDir(File("/d"), "jf"))
+        assertEquals(File("/d/Super Homedroid backups/jf"), BackupsCore.backupDir(File("/d"), "jf"))
     }
 
     // --- schedule ---

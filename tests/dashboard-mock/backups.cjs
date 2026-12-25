@@ -2,7 +2,7 @@
 // Mock of /api/backups (Backups.kt + BackupsCore.kt): settings with the same validation, the phone's volumes, a "Back up now"
 // job, last results per module and retention. A destination under a folder called "full" simulates a drive without room, one
 // under "gone" a drive that was unplugged; the real phone reports both as a failed result.
-const FOLDER = 'Homedroid backups', EXT = 'hdmove';
+const FOLDER = 'Super Homedroid backups', EXT = 'hdmove';
 const VOLUMES = [
   {label: 'Phone storage', path: '/storage/emulated/0', removable: false, free: 98_311_221_248, needsAccess: false},
   {label: 'USB drive', path: '/storage/7A1B-22F0', removable: true, free: 12_884_901_888, needsAccess: false},
@@ -45,7 +45,7 @@ function validate(b, known, fail) {
   if (enabled && !destination) fail(400, 'Pick where to keep the backups');
   if (destination) {
     const parts = destination.split('/');
-    if (!destination.startsWith('/') || parts.includes('..') || !VOLUMES.some(v => destination === v.path || destination.startsWith(v.path + '/'))) fail(400, "That folder isn't on a drive Homedroid can see");
+    if (!destination.startsWith('/') || parts.includes('..') || !VOLUMES.some(v => destination === v.path || destination.startsWith(v.path + '/'))) fail(400, "That folder isn't on a drive Super Homedroid can see");
   }
   return {enabled, modules: ids, destination: destination.replace(/\/+$/, ''), keep, library: !!b.library,
     schedule: {kind: sc.kind || 'daily', days: sc.kind === 'weekly' ? [...days].sort() : [1, 2, 3, 4, 5, 6, 7], time: `${tm[1].padStart(2, '0')}:${tm[2]}`}};
@@ -61,7 +61,7 @@ function destinationError(dest) {
   if (!dest) return null;
   if (/\/gone(\/|$)/.test(dest)) return "The backup destination isn't available: is the drive connected?";
   const vol = VOLUMES.find(v => dest === v.path || dest.startsWith(v.path + '/'));
-  return vol && vol.needsAccess ? `Homedroid needs All files access to write to ${vol.label}; allow it in the phone's settings` : null;
+  return vol && vol.needsAccess ? `Super Homedroid needs All files access to write to ${vol.label}; allow it in the phone's settings` : null;
 }
 
 /** Handles /api/backups[/run]; [job] starts a job like the other mock actions and returns the ok body. */

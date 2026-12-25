@@ -54,8 +54,8 @@ test('keep-alive shows the adb commands for the real package, as copyable text',
     'adb shell cmd appops set dev.homedroid.test RUN_ANY_IN_BACKGROUND allow', 'adb shell am set-standby-bucket dev.homedroid.test active'])
     assert.ok(h.includes(cmd), cmd);
   assert.match(h, /<pre [^>]*translate="no"/);
-  const old = card(await page('keep-alive', {status: {package: 'dev.homedroid', phantom: false}}), 'keep-alive');
-  assert.ok(!old.includes('device_config') && old.includes('whitelist +dev.homedroid'));
+  const old = card(await page('keep-alive', {status: {package: 'io.github.guffisk7.superhomedroid', phantom: false}}), 'keep-alive');
+  assert.ok(!old.includes('device_config') && old.includes('whitelist +io.github.guffisk7.superhomedroid'));
   const copied = [];
   p.box.copyText = (text, what) => copied.push([text, what]);
   const text = h.match(/data-text="([^"]*)"/)[1].replace(/&#39;/g, "'");
@@ -97,7 +97,7 @@ test('cpu: says what to do before a scan, and when a phone offers a single gover
 });
 
 const DAYS = [1, 3, 5];
-test('reboot: shows the next reboot and warns when Homedroid will not start again', async () => {
+test('reboot: shows the next reboot and warns when Super Homedroid will not start again', async () => {
   const next = Math.floor(Date.parse('2030-01-07T04:00:00Z') / 1000);
   const ok = card(await page('reboot', {status: {time: '04:00', days: DAYS, minUptimeHours: 12, nextRun: next, running: true, autostart: true}}), 'reboot');
   assert.ok(ok.includes('Next reboot: <bdi translate="no">'), ok);
@@ -183,5 +183,5 @@ test('mock: reboot validates the schedule and reports the next run and autostart
 test('mock: keep-alive reports the package and Android version for the adb commands', async t => {
   const r = await mock(t);
   const s = (await r('root')).data.features['keep-alive'].status;
-  assert.equal(s.package, 'dev.homedroid'); assert.equal(s.phantom, true);
+  assert.equal(s.package, 'io.github.guffisk7.superhomedroid'); assert.equal(s.phantom, true);
 });

@@ -64,7 +64,7 @@ class GateCoreTest {
             head.lines().filter { line -> spoofed.keys.any { line.startsWith("$it:") } })
         assertTrue("an IPv6 zone is left out", GateCore.requestHead("GET", "/", emptyMap(), "h", "c", "fe80::1%wlan0").contains("x-forwarded-for: fe80::1\r\n"))
         val kept = GateCore.requestHead("GET", "/", mapOf("cookie" to "${LoopbackTrustCore.PANEL_COOKIE}=s; a=1"), "h", "c", "::1", version = "HTTP/1.0")
-        assertTrue("the panel cookie stays with Homedroid", kept.contains("cookie: a=1\r\n") && !kept.contains(LoopbackTrustCore.PANEL_COOKIE))
+        assertTrue("the panel cookie stays with Super Homedroid", kept.contains("cookie: a=1\r\n") && !kept.contains(LoopbackTrustCore.PANEL_COOKIE))
         assertTrue(kept.startsWith("GET / HTTP/1.0\r\n"))
     }
 

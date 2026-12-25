@@ -13,7 +13,7 @@ import java.io.InputStream
 object MinecraftCore {
     const val EULA_URL = "https://aka.ms/MinecraftEULA"
     const val FILL_BASE = "https://fill.papermc.io/v3"
-    const val USER_AGENT = "Homedroid"
+    const val USER_AGENT = "SuperHomedroid"
 
     /** The heap the run script gives Java when homedroid.txt doesn't say otherwise. */
     const val DEFAULT_MEMORY_MB = 1024

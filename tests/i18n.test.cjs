@@ -274,30 +274,6 @@ test("migrated screens carry no hardcoded UI text", () => {
   }
 });
 
-test("website locale routes expose a scalable language selector", () => {
-  const pages = [
-    ["site/index.html", 'lang="en"', 'href="/pt-br/"'],
-    ["site/faq/index.html", 'lang="en"', 'href="/pt-br/faq/"'],
-    ["site/pt-br/index.html", 'lang="pt-BR"', 'href="/"'],
-    ["site/pt-br/faq/index.html", 'lang="pt-BR"', 'href="/faq/"'],
-    ["site/community/index.html", 'lang="en"', 'href="/pt-br/community/"'],
-    ["site/pt-br/community/index.html", 'lang="pt-BR"', 'href="/community/"'],
-    ["site/ru/index.html", 'lang="ru"', 'href="/"'],
-    ["site/ru/faq/index.html", 'lang="ru"', 'href="/faq/"'],
-    ["site/ru/community/index.html", 'lang="ru"', 'href="/community/"'],
-  ];
-  for (const [file, language, alternate] of pages) {
-    const html = read(path.join(root, file));
-    assert.ok(html.includes(`<html ${language}`), `${file} has wrong document language`);
-    assert.match(html, /class="nav-language"/, `${file} has no language selector`);
-    assert.ok(html.includes(alternate), `${file} does not link to its alternate locale`);
-  }
-  const englishFaq = read(path.join(root, "site/faq/index.html"));
-  const portugueseFaq = read(path.join(root, "site/pt-br/faq/index.html"));
-  assert.doesNotMatch(englishFaq, /Is Homedroid available in Portuguese/i);
-  assert.doesNotMatch(portugueseFaq, /O Homedroid está disponível em português/i);
-});
-
 test("HolyArrs says before install that its metadata server counts installs, in every catalogue", () => {
   const res = path.join(root, "app/src/main/res");
   const dirs = fs.readdirSync(res).filter((d) => fs.existsSync(path.join(res, d, "strings.xml")));

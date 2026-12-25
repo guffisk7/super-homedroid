@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-const TITLE: &str = "Homedroid Desktop";
+const TITLE: &str = "Super Homedroid Desktop";
 const TIMEOUT: Duration = Duration::from_secs(60);
 /// The longest request a dialog shows. Longer ones are refused rather than cut, so nothing
 /// runs that was not on screen.

@@ -15,7 +15,7 @@ function load(language, saved) {
   const observed = [];
   class MutationObserver { constructor() {} observe(...a) { observed.push(a); } takeRecords() { return []; } }
   const ctx = vm.createContext({navigator: {language}, localStorage: {getItem: () => saved ?? null}, MutationObserver,
-    document: {documentElement, body, title: 'Homedroid'}, Intl});
+    document: {documentElement, body, title: 'Super Homedroid'}, Intl});
   const api = vm.runInContext(`${section}\n({DASH, DASH_ROWS, DASH_LOCALES, dashLocale, t, i18nTree})`, ctx);
   return {...api, documentElement, observed};
 }
@@ -108,7 +108,7 @@ test('page titles, navigation and section blurbs in the static markup all have r
   for (const m of body.matchAll(/class="sub"[^>]*>([^<>]{10,300})</g)) texts.add(m[1].replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim());
   const missing = [...texts].filter(s => /[A-Za-z]{3}/.test(s) && !base.DASH.has(s));
   // Technical names and placeholders that stay as they are.
-  const keep = new Set(['Homedroid', 'MCP', 'Tailscale', 'IPCam', 'Direct Share', 'Wake on LAN', 'Alpine', 'Shell', 'Ping', 'Whois', 'CPU', 'GPU', 'Hex']);
+  const keep = new Set(['Super Homedroid', 'MCP', 'Tailscale', 'IPCam', 'Direct Share', 'Wake on LAN', 'Alpine', 'Shell', 'Ping', 'Whois', 'CPU', 'GPU', 'Hex']);
   const real = missing.filter(s => !keep.has(s) && !/^[\w.:/@-]+$/.test(s));
   assert.ok(real.length < 40, `static copy without a row (${real.length}): ${real.slice(0, 25).join(' | ')}`);
 });

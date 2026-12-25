@@ -1,7 +1,7 @@
-# Homedroid Desktop
+# Super Homedroid Desktop
 
 A small companion program (one static binary, about 1 MB, no runtime, no async framework) that
-connects your computer to your Homedroid phone:
+connects your computer to your Super Homedroid phone:
 
 - **Webcam**: the phone's camera becomes a webcam. On Linux it feeds a `v4l2loopback` device,
   on Windows 11 a virtual camera (beta), and everywhere it is re-served as an MJPEG
@@ -15,8 +15,8 @@ format is in [`docs/desktop-protocol.md`](../docs/desktop-protocol.md).
 
 ## Install
 
-Download `homedroid-desktop-<version>-<platform>` from the
-[GitHub releases](https://github.com/sudiptacmd/homedroid/releases) page (Linux x86_64/aarch64
+Download `super-homedroid-desktop-<version>-<platform>` from the
+[GitHub releases](https://github.com/guffisk7/super-homedroid/releases) page (Linux x86_64/aarch64
 static, Windows x86_64, macOS universal) and unpack it.
 
 Check what you downloaded before running it. `SHA256SUMS-desktop.txt` in the same release lists
@@ -25,18 +25,18 @@ shows it was built by this repository's Desktop workflow (needs the [GitHub CLI]
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS-desktop.txt
-gh attestation verify homedroid-desktop-*-linux-x86_64.tar.gz --repo sudiptacmd/homedroid
+gh attestation verify super-homedroid-desktop-*-linux-x86_64.tar.gz --repo guffisk7/super-homedroid
 ```
 
-On Windows, `Get-FileHash homedroid-desktop-*.zip` gives the checksum to compare. The binaries
+On Windows, `Get-FileHash super-homedroid-desktop-*.zip` gives the checksum to compare. The binaries
 themselves are not code-signed (that needs a paid certificate), so Windows SmartScreen and macOS
 Gatekeeper still warn on first run; the provenance above is what ties them to this source.
 
 On Linux/macOS:
 
 ```sh
-tar xf homedroid-desktop-*-linux-x86_64.tar.gz
-./homedroid-desktop
+tar xf super-homedroid-desktop-*-linux-x86_64.tar.gz
+./super-homedroid-desktop
 ```
 
 With no arguments it starts the local control page at <http://127.0.0.1:8891> (and opens it in
@@ -49,11 +49,11 @@ On the phone open **Desktop** and tap **Pair a computer**; it shows a 6-digit co
 minutes. Then either use the page above or:
 
 ```sh
-homedroid-desktop pair 192.168.1.20 123456      # port 8800 is the default
-homedroid-desktop run                           # MacroPads
-homedroid-desktop webcam --camera back --size 1280x720 --fps 30 --quality 80 [--mirror]
-homedroid-desktop status                        # connection, fps, latency, virtual camera
-homedroid-desktop unpair                        # forget the pairing on this computer
+super-homedroid-desktop pair 192.168.1.20 123456      # port 8800 is the default
+super-homedroid-desktop run                           # MacroPads
+super-homedroid-desktop webcam --camera back --size 1280x720 --fps 30 --quality 80 [--mirror]
+super-homedroid-desktop status                        # connection, fps, latency, virtual camera
+super-homedroid-desktop unpair                        # forget the pairing on this computer
 ```
 
 `webcam` and `run --webcam` also run MacroPads and the local page. `--no-browser` stops the page
@@ -61,8 +61,8 @@ opening a browser, `--dry-run` validates and logs MacroPads actions without perf
 Remove the computer on the phone to revoke its token.
 
 Config (token, address, "Allow commands") is a JSON file, mode 0600:
-`~/.config/homedroid-desktop/config.json` (`$XDG_CONFIG_HOME` respected), or
-`%APPDATA%\Homedroid\desktop.json` on Windows. `"allowCommands": false` and
+`~/.config/super-homedroid-desktop/config.json` (`$XDG_CONFIG_HOME` respected), or
+`%APPDATA%\SuperHomedroid\desktop.json` on Windows. `"allowCommands": false` and
 `"askBeforeCommands": true` by default.
 
 ## Linux webcam (v4l2loopback)
@@ -73,11 +73,11 @@ Install the kernel module, then create a device:
 # Debian / Ubuntu            sudo apt install v4l2loopback-dkms
 # Fedora (RPM Fusion)        sudo dnf install akmod-v4l2loopback
 # Arch                       sudo pacman -S v4l2loopback-dkms linux-headers
-sudo modprobe v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"
+sudo modprobe v4l2loopback exclusive_caps=1 card_label="Super Homedroid Camera"
 ```
 
 To load it at every boot: `echo v4l2loopback | sudo tee /etc/modules-load.d/v4l2loopback.conf`
-and `echo 'options v4l2loopback exclusive_caps=1 card_label="Homedroid Camera"' | sudo tee
+and `echo 'options v4l2loopback exclusive_caps=1 card_label="Super Homedroid Camera"' | sudo tee
 /etc/modprobe.d/v4l2loopback.conf`. The first loopback device found is used (`--device
 /dev/videoN` picks one). Frames are JPEG-decoded on the computer and written as YUYV; when
 frames arrive faster than they are consumed only the newest is kept (no queueing). Without the
@@ -91,7 +91,7 @@ module the preview and `/stream` still work, and `status` says how to fix it.
 
   ```sh
   sudo modprobe uinput
-  echo 'KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660"' | sudo tee /etc/udev/rules.d/70-homedroid-input.rules
+  echo 'KERNEL=="uinput", SUBSYSTEM=="misc", GROUP="input", MODE="0660"' | sudo tee /etc/udev/rules.d/70-super-homedroid-input.rules
   sudo udevadm control --reload-rules && sudo udevadm trigger
   sudo usermod -aG input $USER      # then log out and in
   ```
@@ -99,7 +99,7 @@ module the preview and `/stream` still work, and `status` says how to fix it.
   uinput types ASCII directly; other characters use the GTK/IBus `Ctrl+Shift+U` hex entry.
   `mouse` `move` is relative here (a virtual device cannot know the screen).
 - **Windows**: `SendInput` (Unicode text with `KEYEVENTF_UNICODE`, `VK_MEDIA_*`/`VK_VOLUME_*`).
-  It cannot type into elevated windows unless Homedroid Desktop is elevated too.
+  It cannot type into elevated windows unless Super Homedroid Desktop is elevated too.
 - **macOS**: CoreGraphics events (grant *Accessibility* in System Settings, and again after
   replacing the binary). Media and volume buttons press the hardware media keys, so whatever is
   playing reacts. Pads are written with PC shortcuts and translated on the Mac: Ctrl+… becomes
@@ -112,16 +112,16 @@ module the preview and `/stream` still work, and `status` says how to fix it.
 
 ## Windows virtual camera (Windows 11, beta)
 
-`homedroid-desktop.exe` plus `homedroid_vcam.dll` (a COM media source for
+`super-homedroid-desktop.exe` plus `super_homedroid_vcam.dll` (a COM media source for
 `MFCreateVirtualCamera`) are in the Windows zip. Keep them in one folder and run **once from an
 elevated prompt**:
 
 ```bat
-homedroid-desktop.exe install-camera
-homedroid-desktop.exe webcam
+super-homedroid-desktop.exe install-camera
+super-homedroid-desktop.exe webcam
 ```
 
-"Homedroid Camera (Windows Virtual Camera)" then appears to Windows apps while the webcam runs,
+"Super Homedroid Camera (Windows Virtual Camera)" then appears to Windows apps while the webcam runs,
 at 1280x720 and 30 fps (scaled and letterboxed). It offers NV12 first and bottom-up RGB32; apps
 using DirectShow (such as OBS) also see YUY2 through Windows' bridge. Windows loads the camera
 into its Frame Server service, so the companion shares frames through a memory section that only
@@ -180,16 +180,16 @@ RUSTFLAGS="-C linker=rust-lld -C link-self-contained=yes" \
   cargo build --release --target x86_64-unknown-linux-musl
 ```
 
-Windows: `cargo build --release --workspace` (MSVC) produces `homedroid-desktop.exe` and
-`homedroid_vcam.dll`. Tests: `cargo test` (parsers, key names, JPEG to YUYV, config, action
+Windows: `cargo build --release --workspace` (MSVC) produces `super-homedroid-desktop.exe` and
+`super_homedroid_vcam.dll`. Tests: `cargo test` (parsers, key names, JPEG to YUYV, config, action
 validation). `tests/mock_phone.py` is a fake phone for manual end-to-end runs:
 
 ```sh
 python3 tests/mock_phone.py &                         # pairing code 123456 on 127.0.0.1:18800
-homedroid-desktop pair 127.0.0.1:18800 123456
-homedroid-desktop webcam --no-browser --dry-run
+super-homedroid-desktop pair 127.0.0.1:18800 123456
+super-homedroid-desktop webcam --no-browser --dry-run
 ```
 
 ## License
 
-GPL-3.0-only, like the rest of Homedroid.
+GPL-3.0-only, like the rest of Super Homedroid.

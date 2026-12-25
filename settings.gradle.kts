@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "homedroid"
+rootProject.name = "super-homedroid"
 include(":app")

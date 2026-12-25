@@ -76,7 +76,7 @@ object DomainsCore {
                 val port = o.optInt("port", 0)
                 // Not Caddy's own port, and not the dashboard's: Caddy is a loopback client, so the
                 // dashboard would see every visitor as 127.0.0.1.
-                if (port !in 1..65535 || port in setOf(8080, 8800, 8801)) fail("Enter the local port the service listens on (not 8080, 8800 or 8801, Homedroid's own)")
+                if (port !in 1..65535 || port in setOf(8080, 8800, 8801)) fail("Enter the local port the service listens on (not 8080, 8800 or 8801, Super Homedroid's own)")
                 else Result.success(JSONObject().put("type", "port").put("port", port))
             }
             else -> fail("Unknown target type \"${type.take(20)}\"")
@@ -157,7 +157,7 @@ object DomainsCore {
      * may import too, but discards the access log instead of writing it.
      */
     fun caddyConfig(sites: List<Site>, firewall: String?, logFile: String?, port: Int = 8080): String = buildString {
-        append("# Managed by Homedroid; changes here are overwritten. Edit domains in the dashboard.\n\n")
+        append("# Managed by Super Homedroid; changes here are overwritten. Edit domains in the dashboard.\n\n")
         if (logFile == null) append("(homedroid-log) {\n\tlog {\n\t\toutput discard\n\t}\n}\n\n")
         else {
             append("(homedroid-log) {\n\tlog {\n\t\toutput file ").append(quote(logFile)).append(" {\n")
@@ -207,7 +207,7 @@ object DomainsCore {
     /** What earlier versions wrote; replaced in place by [ensureCaddyfile]. */
     private const val OLD_CLIENT_IP_HEADERS = "client_ip_headers Cf-Connecting-Ip X-Forwarded-For"
     private val TRUSTED = listOf(
-        "\t# Added by Homedroid: the tunnel connects from this phone and names the visitor in X-Forwarded-For.",
+        "\t# Added by Super Homedroid: the tunnel connects from this phone and names the visitor in X-Forwarded-For.",
         "\tservers {",
         "\t\ttrusted_proxies static 127.0.0.1/8 ::1",
         CLIENT_IP_HEADERS,
@@ -271,7 +271,7 @@ object DomainsCore {
             globalEnd = i + TRUSTED.size + 1
         }
         if (lines.none { IMPORT_LINE.matches(code(it).trim()) }) {
-            lines.addAll(globalEnd + 1, listOf("", "# Sites managed by Homedroid (Domains in the dashboard).", IMPORT))
+            lines.addAll(globalEnd + 1, listOf("", "# Sites managed by Super Homedroid (Domains in the dashboard).", IMPORT))
         }
         val open = lines.indexOfFirst { DEFAULT_SITE.matches(code(it).trim()) }
         if (open >= 0) {
@@ -405,7 +405,7 @@ class Domains(
             try {
                 val conn = (URL("$scheme://$host${DomainsCore.VERIFY_PATH}$token").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8_000; readTimeout = 8_000; instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "Homedroid")
+                    setRequestProperty("User-Agent", "SuperHomedroid")
                 }
                 try {
                     val code = conn.responseCode

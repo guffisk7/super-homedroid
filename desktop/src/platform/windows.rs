@@ -250,7 +250,7 @@ fn virtual_camera_factory() -> io::Result<CreateVirtualCamera> {
                 .map(|proc| std::mem::transmute::<_, CreateVirtualCamera>(proc))
         })
         .ok_or_else(|| {
-            invalid("The Homedroid virtual camera requires Windows 11 with Media Foundation")
+            invalid("The Super Homedroid virtual camera requires Windows 11 with Media Foundation")
         })
 }
 
@@ -260,7 +260,7 @@ pub struct CameraSink {
 }
 impl CameraSink {
     pub fn describe(&self) -> String {
-        "Homedroid Camera (Windows 11 virtual camera)".into()
+        "Super Homedroid Camera (Windows 11 virtual camera)".into()
     }
     pub fn new(_: &crate::camera::Options) -> io::Result<Self> {
         let create = virtual_camera_factory()?;
@@ -278,8 +278,8 @@ impl CameraSink {
                     MFVirtualCameraType_SoftwareCameraSource,
                     MFVirtualCameraLifetime_Session,
                     MFVirtualCameraAccess_CurrentUser,
-                    w!("Homedroid Camera"),
-                    w!("{6F3A82F0-5436-4C16-A591-888B064632A1}"),
+                    w!("Super Homedroid Camera"),
+                    w!("{B7D1E0C4-92A6-4F3B-8E57-3C1A6D90F2E8}"),
                     std::ptr::null(),
                     0,
                     &mut camera,
@@ -325,7 +325,7 @@ impl Drop for CameraSink {
 }
 pub fn install_camera() -> io::Result<()> {
     use windows::Win32::System::LibraryLoader::*;
-    let dll = std::env::current_exe()?.with_file_name("homedroid_vcam.dll");
+    let dll = std::env::current_exe()?.with_file_name("super_homedroid_vcam.dll");
     let path: Vec<u16> = dll
         .as_os_str()
         .to_string_lossy()

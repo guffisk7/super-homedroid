@@ -1,34 +1,34 @@
-# Google Play Protect: why it flags Homedroid, and what to do
+# Google Play Protect: why it flags Super Homedroid, and what to do
 
-This guide is for the maintainer. Sideloaded Homedroid builds can trigger Google Play Protect
+This guide is for the maintainer. Sideloaded Super Homedroid builds can trigger Google Play Protect
 warnings ("Blocked by Play Protect", "Unsafe app blocked", or a prompt to scan the app). This page
 explains why, and what we do about it without removing any feature.
 
 ## Why it happens
 
-Play Protect scores apps on signals, not on proof. Several apply to Homedroid:
+Play Protect scores apps on signals, not on proof. Several apply to Super Homedroid:
 
 1. **Permission combination.** Camera, microphone, boot start, full-screen intents, battery-optimization
    exemption, install-packages and all-files access in one app look like stalkerware to heuristics, even
    though each has a documented, user-visible use (see [../permissions.md](../permissions.md)).
-2. **Downloaded and executed code.** Homedroid downloads and runs proot, an Alpine rootfs and module
+2. **Downloaded and executed code.** Super Homedroid downloads and runs proot, an Alpine rootfs and module
    binaries after install. Anything that fetches and executes code gets extra scrutiny.
 3. **Sideloading and low install base.** An app outside Google Play with few installs and no history
    has no reputation, and unknown signing identities are treated cautiously.
 4. **Self-update.** `REQUEST_INSTALL_PACKAGES` (used by `Updater.kt`) is a classic dropper signal.
 
-Homedroid keeps its single APK and every permission. What we do instead is disclose clearly, document
+Super Homedroid keeps its single APK and every permission. What we do instead is disclose clearly, document
 everything, and build reputation.
 
 ## What the app does in-app
 
 Before every sensitive permission or special-access request (camera and microphone, camera only,
-Nearby Wi-Fi devices, storage, battery optimization, full-screen intent) Homedroid shows a short
+Nearby Wi-Fi devices, storage, battery optimization, full-screen intent) Super Homedroid shows a short
 explanation with **Continue** and **Not now**. The copy lives in `disclosure_*` strings in all six
 catalogues, and the logic that picks the explanation is in `DisclosureCore.kt`. Self-update starts
 from the web dashboard, which cannot show a phone screen itself. So while Android has not allowed
-"Install unknown apps" for Homedroid, Settings, Updates in the dashboard shows the same kind of
-explanation (it is used only for Homedroid's own updates, checked against `SHA256SUMS`, signed with the
+"Install unknown apps" for Super Homedroid, Settings, Updates in the dashboard shows the same kind of
+explanation (it is used only for Super Homedroid's own updates, checked against `SHA256SUMS`, signed with the
 same key; nothing else is installed) with a **Show on the phone** button. That asks the phone to show the
 `INSTALL_UPDATES` disclosure and then open Android's setting. The check is local (`canRequestPackageInstalls()`),
 with no network.
@@ -42,7 +42,7 @@ components are `exported="false"`, and backups are off so secrets are never copi
 ### (a) Android developer verification
 
 Google is rolling out developer verification for apps installed outside Play on certified Android
-devices. Register the developer identity, then register the package name `dev.homedroid` and the
+devices. Register the developer identity, then register the package name `io.github.guffisk7.superhomedroid` and the
 release signing certificate in the Android Developer Console. Rollout dates, account types
 (including any free tier for hobbyists and students), and exact requirements change, so check
 Google's current Android developer documentation (search for "Android developer verification")

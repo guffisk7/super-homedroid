@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Homedroid</string>
+    <string name="app_name">Super Homedroid</string>
     <!-- Kept for older layouts; the live screens use the keys below. -->
     <string name="start">启动服务器</string>
     <string name="stop">停止服务器</string>
@@ -51,7 +51,7 @@
     <string name="label_apps">应用</string>
     <string name="label_settings">设置</string>
     <string name="label_dashboard">控制台</string>
-    <string name="label_lock">Homedroid</string>
+    <string name="label_lock">Super Homedroid</string>
     <string name="label_dock">Dock</string>
 
     <!-- Overview (landing screen). -->
@@ -103,7 +103,7 @@
     <string name="home_connect_wifi_share">连接至 Wi-Fi 才能分享网址</string>
     <string name="home_dashboard_address">控制台网址</string>
     <string name="home_share">分享</string>
-    <string name="home_share_text">Homedroid 控制台：%1$s</string>
+    <string name="home_share_text">Super Homedroid 控制台：%1$s</string>
     <string name="home_share_title">分享控制台</string>
     <string name="home_dashboard_login">控制台登录</string>
     <string name="home_dashboard_login_body">在其他设备打开控制台时，请使用此密码登录。</string>
@@ -118,7 +118,7 @@
     <string name="home_restarting">正在重启 %1$s…</string>
     <string name="home_camera_permission">允许相机和麦克风权限，才能从控制台使用相机</string>
     <string name="home_camera_error">相机无法启动：%1$s</string>
-    <string name="home_standby_description">待机界面。点击即可返回 Homedroid。</string>
+    <string name="home_standby_description">待机界面。点击即可返回 Super Homedroid。</string>
     <string name="home_server_online">服务器已上线 · 运行中 %1$d 项</string>
     <string name="home_server_starting">服务器启动中</string>
     <string name="home_server_off">服务器已停止</string>
@@ -160,14 +160,14 @@
     <string name="service_ai">AI（llama.cpp）</string>
 
     <!-- App lock screen. -->
-    <string name="lock_title">Homedroid 已锁定</string>
+    <string name="lock_title">Super Homedroid 已锁定</string>
     <string name="lock_subtitle">输入 PIN 码以继续。</string>
     <string name="lock_pin">PIN 码</string>
     <string name="lock_wrong_pin">PIN 码错误</string>
     <string name="lock_wait">PIN 码错误次数过多。请在 %1$d 秒后再试。</string>
     <string name="lock_unlock">解锁</string>
     <string name="lock_biometric">使用指纹或人脸识别</string>
-    <string name="lock_biometric_title">解锁 Homedroid</string>
+    <string name="lock_biometric_title">解锁 Super Homedroid</string>
     <string name="lock_use_pin">使用 PIN 码</string>
 
     <string name="settings_language">语言</string>
@@ -230,7 +230,7 @@
     <string name="settings_memory_logs">仅在内存中保留日志</string>
     <string name="settings_memory_logs_body">减少手机存储空间的写入。服务、安装、SSH 与网页访问日志会在服务器重启后丢失</string>
     <string name="settings_root">Root</string>
-    <string name="settings_root_body">适用于以 Magisk、KernelSU 或 APatch 获得 Root 的手机。默认关闭；Homedroid 绝不会自行 Root 手机</string>
+    <string name="settings_root_body">适用于以 Magisk、KernelSU 或 APatch 获得 Root 的手机。默认关闭；Super Homedroid 绝不会自行 Root 手机</string>
     <string name="settings_root_switch">Root 功能</string>
     <string name="settings_root_manage">管理 Root 功能</string>
     <string name="settings_root_manage_body">让模块保持运行、标准端口、USB 磁盘等</string>
@@ -238,7 +238,7 @@
     <string name="settings_root_off">已关闭。打开时会向 Root 管理工具要求权限</string>
     <string name="settings_root_pending">正在等待 Root 权限：请在手机上回应提示</string>
     <string name="settings_root_granted">已获得 Root 权限</string>
-    <string name="settings_root_denied">Root 权限被拒绝。请在 Root 管理工具中允许 Homedroid 后再试一次</string>
+    <string name="settings_root_denied">Root 权限被拒绝。请在 Root 管理工具中允许 Super Homedroid 后再试一次</string>
     <!-- root feature: keep-alive -->
 
     <!-- end root feature: keep-alive -->
@@ -291,7 +291,7 @@
     <string name="settings_mcp_token_body">将其复制到 MCP 客户端</string>
     <string name="settings_mcp_token">访问令牌</string>
     <string name="settings_app_lock">应用锁定</string>
-    <string name="settings_app_lock_body">打开 Homedroid 前要求输入 PIN 码。</string>
+    <string name="settings_app_lock_body">打开 Super Homedroid 前要求输入 PIN 码。</string>
     <string name="settings_pin_lock">PIN 码锁定</string>
     <string name="settings_pin_lock_body">4 到 8 位数</string>
     <string name="settings_change_pin">更改 PIN 码</string>
@@ -327,7 +327,7 @@
     <string name="settings_app_silent">无需询问直接安装应用更新</string>
     <string name="settings_app_silent_body">需要 Android 12 或更新版本。Android 仍可能要求你在手机上确认。</string>
     <string name="settings_app_auto">每天检查应用更新</string>
-    <string name="settings_app_auto_body">自动安装新版 Homedroid。需先打开上方选项。</string>
+    <string name="settings_app_auto_body">自动安装新版 Super Homedroid。需先打开上方选项。</string>
     <string name="settings_modules_auto">自动更新模块</string>
     <string name="settings_modules_auto_body">若有更新，每天在下方时段内运行一次</string>
     <string name="settings_modules_window">更新时段</string>
@@ -343,7 +343,7 @@
     <string name="settings_days_weekdays">工作日</string>
     <string name="settings_days_weekends">周末</string>
     <string name="settings_hours_short">%1$d 小时</string>
-    <string name="settings_version">Homedroid %1$s\n让旧手机变成家用服务器。</string>
+    <string name="settings_version">Super Homedroid %1$s\n让旧手机变成家用服务器。</string>
     <string name="settings_burn_in_on_body">总览界面空闲时会变成暗色时钟，每分钟移动一次</string>
     <string name="settings_burn_in_off_body">关闭：屏幕打开时，总览界面保持原样</string>
     <string name="settings_minutes_short">%1$d 分钟</string>
@@ -359,7 +359,7 @@
     <string name="settings_mcp_no_ip">已启动 · 请连接至 Wi-Fi 才能使用</string>
     <string name="settings_mcp_write_body">助理可以重启服务、重新部署及唤醒设备</string>
     <string name="settings_mcp_readonly_body">只读：助理可以查看，但无法更改任何内容</string>
-    <string name="settings_battery_ok">Homedroid 的电池优化已关闭</string>
+    <string name="settings_battery_ok">Super Homedroid 的电池优化已关闭</string>
     <string name="settings_battery_action">请允许在后台运行，让屏幕关闭时服务器仍持续运行</string>
     <string name="settings_allowed">已允许</string>
     <string name="settings_action_needed">需要处理</string>
@@ -370,8 +370,8 @@
     <string name="settings_repeater_details">网络：%1$s\n密码短语：%2$s\nProxy：%3$s\nSOCKS5：%4$s\n自动设置：%5$s\n\n网页控制台（Modules → Wi-Fi repeater）提供 QR code，以及各设备的逐步说明。</string>
     <string name="settings_ssh_port_sheet_body">手机上的其他 SSH 服务器（例如 Termux）可能已使用 %1$d。</string>
     <string name="settings_port">端口</string>
-    <string name="settings_port_support">1024–65535。Homedroid 使用 8080、8800 和 8801。</string>
-    <string name="settings_port_error">请选择 1024 到 65535 之间且未被 Homedroid 使用的端口</string>
+    <string name="settings_port_support">1024–65535。Super Homedroid 使用 8080、8800 和 8801。</string>
+    <string name="settings_port_error">请选择 1024 到 65535 之间且未被 Super Homedroid 使用的端口</string>
     <string name="settings_port_taken">手机上的其他应用已在使用端口 %1$d</string>
     <string name="settings_ssh_port_changed">SSH 现在使用端口 %1$d</string>
     <string name="settings_restarting_suffix">。正在重启服务。</string>
@@ -403,7 +403,7 @@
     <string name="settings_new_token_body">当前使用此令牌的助理将无法继续运行，直到你提供新令牌。</string>
     <string name="settings_new_token_made">已创建新令牌</string>
     <string name="settings_set_pin">设置 PIN 码</string>
-    <string name="settings_pin_sheet_body">请使用 4 到 8 位数。打开这部手机上的 Homedroid 时需要输入。</string>
+    <string name="settings_pin_sheet_body">请使用 4 到 8 位数。打开这部手机上的 Super Homedroid 时需要输入。</string>
     <string name="settings_current_pin">当前的 PIN 码</string>
     <string name="settings_new_pin">新的 PIN 码</string>
     <string name="settings_confirm_pin">确认新的 PIN 码</string>
@@ -415,7 +415,7 @@
     <string name="settings_pin_changed">PIN 码已更改</string>
     <string name="settings_app_lock_on">应用锁定已开启</string>
     <string name="settings_lock_off_title">要关闭应用锁定吗？</string>
-    <string name="settings_lock_off_body">请输入 PIN 码以确认。关闭后，任何拿到这部手机的人都能打开 Homedroid。</string>
+    <string name="settings_lock_off_body">请输入 PIN 码以确认。关闭后，任何拿到这部手机的人都能打开 Super Homedroid。</string>
     <string name="settings_pin">PIN 码</string>
     <string name="settings_turn_off">关闭</string>
     <string name="settings_app_lock_off">应用锁定已关闭</string>
@@ -486,7 +486,7 @@
     <string name="minecraft_version_fetch_failed">无法加载 Paper 版本（%1$s）</string>
     <string name="minecraft_version_switching">正在将服务器切换至 Paper %1$s…</string>
     <string name="minecraft_version_confirm_title">要将服务器切换至 Paper %1$s 吗？</string>
-    <string name="minecraft_version_confirm_message">Homedroid 会下载 Paper %1$s 和所需的 Java 运行环境，并保留现有世界和设置。</string>
+    <string name="minecraft_version_confirm_message">Super Homedroid 会下载 Paper %1$s 和所需的 Java 运行环境，并保留现有世界和设置。</string>
     <string name="minecraft_version_downgrade_title">要降级至 Paper %1$s 吗？</string>
     <string name="minecraft_version_downgrade_message">在 Minecraft 文件夹中找到既有世界。使用 %1$s 保存的世界，在降级至 %2$s 后可能无法正常加载。</string>
     <string name="minecraft_version_confirm_action">切换版本</string>
@@ -591,7 +591,7 @@
     <string name="module_audiobookshelf_description">流式播放有声书与 Podcast，并在各设备间同步收听进度。</string>
     <string name="module_audiobookshelf_library">有声书媒体库</string>
     <string name="module_audiobookshelf_resources">直接播放只会用到少量 CPU。扫描媒体库与转换音频时可能会用得更多。</string>
-    <string name="module_audiobookshelf_notice_local_setup">需要完成首次设置：在 Homedroid 中创建管理员登录数据前，端口 13378 会保持关闭。</string>
+    <string name="module_audiobookshelf_notice_local_setup">需要完成首次设置：在 Super Homedroid 中创建管理员登录数据前，端口 13378 会保持关闭。</string>
     <string name="module_audiobookshelf_notice_lan_ready">已创建管理员账户；现在可以从你的网络连接到 Audiobookshelf。</string>
     <string name="apps_setup_login">设置登录数据</string>
     <string name="apps_setup_notice">请立即完成设置：第一个打开 %1$s 的人会成为管理员。请先打开并创建你的账号，以免网络上的其他人抢先。</string>
@@ -638,22 +638,22 @@
     <string name="disclosure_continue">继续</string>
     <string name="disclosure_not_now">暂时不要</string>
     <string name="disclosure_camera_mic_title">相机与麦克风</string>
-    <string name="disclosure_camera_mic_body">Homedroid 仅会在你打开 IP 摄像头时使用相机与麦克风：视频与声音只会传输到你自己的网络，片段则保存在这部手机上。不会发送任何数据给 Homedroid 或任何第三方。接下来 Android 会询问你。你可以随时关闭相机，或在 Android 设置中撤销权限。</string>
+    <string name="disclosure_camera_mic_body">Super Homedroid 仅会在你打开 IP 摄像头时使用相机与麦克风：视频与声音只会传输到你自己的网络，片段则保存在这部手机上。不会发送任何数据给 Super Homedroid 或任何第三方。接下来 Android 会询问你。你可以随时关闭相机，或在 Android 设置中撤销权限。</string>
     <string name="disclosure_camera_title">桌面网络摄像头的相机</string>
-    <string name="disclosure_camera_body">Homedroid 仅会使用相机，将这部手机作为网络摄像头分享给运行 Homedroid Desktop 的你自己的电脑。视频会通过你的网络直接传到那台电脑，不会发送到其他地方。接下来 Android 会询问你。你可以随时关闭网络摄像头，或在 Android 设置中撤销权限。</string>
+    <string name="disclosure_camera_body">Super Homedroid 仅会使用相机，将这部手机作为网络摄像头分享给运行 Super Homedroid Desktop 的你自己的电脑。视频会通过你的网络直接传到那台电脑，不会发送到其他地方。接下来 Android 会询问你。你可以随时关闭网络摄像头，或在 Android 设置中撤销权限。</string>
     <string name="disclosure_battery_title">在后台运行</string>
-    <string name="disclosure_battery_body">当 Android 让 Homedroid 进入休眠时，你的服务器就会停止。允许 Homedroid 忽略电池优化，可让它们在屏幕关闭时持续运行。这不会读取或分享任何内容，只会在你的模块运行期间耗电。接下来 Android 会询问你。你可以随时在 Android 设置中关闭。</string>
+    <string name="disclosure_battery_body">当 Android 让 Super Homedroid 进入休眠时，你的服务器就会停止。允许 Super Homedroid 忽略电池优化，可让它们在屏幕关闭时持续运行。这不会读取或分享任何内容，只会在你的模块运行期间耗电。接下来 Android 会询问你。你可以随时在 Android 设置中关闭。</string>
     <string name="disclosure_storage_title">文件访问</string>
-    <string name="disclosure_storage_body">Homedroid 仅会使用文件访问权限，将模块数据、媒体库与备份存放在你选择的 U 盘、SD 卡或共享文件夹。文件会留在这部手机与你选择的存储空间，不会上传任何内容。接下来 Android 会询问你。你可以随时在 Android 设置中撤销。</string>
+    <string name="disclosure_storage_body">Super Homedroid 仅会使用文件访问权限，将模块数据、媒体库与备份存放在你选择的 U 盘、SD 卡或共享文件夹。文件会留在这部手机与你选择的存储空间，不会上传任何内容。接下来 Android 会询问你。你可以随时在 Android 设置中撤销。</string>
     <string name="disclosure_full_screen_title">显示在锁定界面上方</string>
     <string name="disclosure_full_screen_body">手机开始充电时，Dock 模式可自动打开，甚至显示在锁定界面上方。这只用来显示时钟与你的 Dock 界面，不会收集或分享任何数据。接下来 Android 会打开它的设置。你可以随时在该处关闭。</string>
     <string name="disclosure_nearby_wifi_title">附近的 Wi-Fi 设备</string>
     <string name="disclosure_nearby_wifi_body">Wi-Fi 中继器需要此权限，才能在这部手机上创建并管理热点。它不会用来获取你的位置或追踪你，也不会发送任何数据到任何地方。接下来 Android 会询问你。你可以随时关闭中继器，或在 Android 设置中撤销权限。</string>
-    <string name="disclosure_install_updates_title">安装 Homedroid 更新</string>
-    <string name="disclosure_install_updates_body">若要从控制台更新 Homedroid，Android 需要为 Homedroid 打开「安装未知应用」。Homedroid 只会用它来安装自己的更新，更新文件会对照该版本的 SHA256SUMS 检查，并且必须与本应用使用相同的密钥签名。它不会安装其他任何东西，Android 仍会要求你确认每次更新。接下来 Android 会打开其设置页面。你可以随时在那里关闭。</string>
-    <string name="update_allow_notification_title">允许 Homedroid 更新</string>
+    <string name="disclosure_install_updates_title">安装 Super Homedroid 更新</string>
+    <string name="disclosure_install_updates_body">若要从控制台更新 Super Homedroid，Android 需要为 Super Homedroid 打开「安装未知应用」。Super Homedroid 只会用它来安装自己的更新，更新文件会对照该版本的 SHA256SUMS 检查，并且必须与本应用使用相同的密钥签名。它不会安装其他任何东西，Android 仍会要求你确认每次更新。接下来 Android 会打开其设置页面。你可以随时在那里关闭。</string>
+    <string name="update_allow_notification_title">允许 Super Homedroid 更新</string>
     <string name="update_allow_notification_text">点一下查看原因并打开 Android 设置</string>
-    <string name="apps_custom_not_isolated">自定义镜像：不像 Docker 那样隔离。它以 Homedroid 自身的访问权限运行（包括 Homedroid 能访问的共享存储），因此只运行你信任的镜像。</string>
+    <string name="apps_custom_not_isolated">自定义镜像：不像 Docker 那样隔离。它以 Super Homedroid 自身的访问权限运行（包括 Super Homedroid 能访问的共享存储），因此只运行你信任的镜像。</string>
     <string name="apps_filter_all">全部</string>
     <string name="apps_filter_running">运行中</string>
     <string name="apps_filter_installed">已安装</string>

@@ -295,7 +295,7 @@ test('deleting a library takes a typed word on top of the checkbox, for remove a
   const start = script.indexOf('function libraryCheck(x)');
   const slice = script.slice(start, script.indexOf('async function toggleMod', start));
   assert.ok(start > 0);
-  const media = {id: 'jellyfin', name: 'Jellyfin', storageLabel: 'Media library', storageDir: '/storage/emulated/0/Homedroid/Media', sharedWith: ['qBittorrent', 'Radarr']};
+  const media = {id: 'jellyfin', name: 'Jellyfin', storageLabel: 'Media library', storageDir: '/storage/emulated/0/SuperHomedroid/Media', sharedWith: ['qBittorrent', 'Radarr']};
   const setup = answers => {
     const asked = [], calls = [], toasts = [];
     const ctx = vm.createContext({
@@ -311,7 +311,7 @@ test('deleting a library takes a typed word on top of the checkbox, for remove a
   let s = setup([{checks: [false, true], value: ''}, {checks: [], value: 'DELETE'}]);
   await s.removeMod(media);
   assert.equal(s.asked.length, 2);
-  assert.match(s.asked[1].text, /\/storage\/emulated\/0\/Homedroid\/Media/);
+  assert.match(s.asked[1].text, /\/storage\/emulated\/0\/SuperHomedroid\/Media/);
   assert.match(s.asked[1].text, /qBittorrent and Radarr use it too/);
   assert.equal(s.asked[1].input.placeholder, 'delete');
   assert.deepEqual(JSON.parse(JSON.stringify(s.calls)), [{path: 'modules/jellyfin/remove', body: {deleteData: true, deleteLibrary: true, confirmLibrary: 'DELETE'}}]);
@@ -355,7 +355,7 @@ test('Vaultwarden setup guide renders all steps and module card shows Setup guid
   assert.match(combined, /Cloudflare Tunnel/);
   assert.match(combined, /Cloudflare Access/);
   assert.match(combined, /Allow new signups/);
-  // Routes now live in Settings and are re-applied by Homedroid: the manual Serve command and
+  // Routes now live in Settings and are re-applied by Super Homedroid: the manual Serve command and
   // its "re-run after a restart" workaround are gone (issue #120).
   assert.doesNotMatch(combined, /tailscale serve --bg/);
   assert.doesNotMatch(combined, /After a restart, re-run/);
@@ -425,7 +425,7 @@ test('pending loginSetup shows Set up login, hides Open on both LAN and loopback
   const absPending = {
     id: 'audiobookshelf', name: 'Audiobookshelf', description: 'desc', port: 13378, openable: true,
     kind: 'app', installed: true, enabled: true, state: 'running', services: ['audiobookshelf-server'],
-    notice: 'First-run setup required — port 13378 stays closed until you set up the admin login in Homedroid.',
+    notice: 'First-run setup required — port 13378 stays closed until you set up the admin login in Super Homedroid.',
     resources: {ram: '115–125 MB', cpu: 'low', note: 'Direct playback uses little CPU.'},
     loginSetup: {pending: true, localOnly: true}, update: {status: 'current'},
   };
@@ -617,7 +617,7 @@ test('Tailscale settings list every installed app and save each app route', asyn
   assert.match(form.innerHTML, /<select name="route_jellyfin"><option value="off" selected>Off<\/option>/);
   assert.doesNotMatch(form.innerHTML, /route_immich/, 'a route needs an installed app');
   assert.doesNotMatch(form.innerHTML, /route_camera/, 'a route needs an app with a port');
-  assert.match(form.innerHTML, /Homedroid restores these routes after every restart and update/);
+  assert.match(form.innerHTML, /SuperHomedroid restores these routes after every restart and update/);
   // The optional login server (Headscale) is shown with its re-login warning and its saved value.
   assert.match(form.innerHTML, /<input name="loginServer" type="url" maxlength="255"/);
   assert.match(form.innerHTML, /Login server \(optional\)/);
@@ -958,9 +958,9 @@ test('the Tailscale card warns when another VPN app holds a tailnet address, in 
   };
   const out = make('en')({status: {state: 'NeedsLogin', authUrl: '', vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedOut'}}});
   assert.match(out, /Another VPN app on this phone \(probably the Tailscale app\) is using tailnet address 100\.90\.80\.70/);
-  assert.match(out, /sign in to Homedroid's Tailscale module/);
+  assert.match(out, /sign in to Super Homedroid's Tailscale module/);
   const loggedIn = make('en')({status: {state: 'Running', ips: ['100.101.102.103'], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
-  assert.match(loggedIn, /only reachable at Homedroid's own Tailscale address/);
+  assert.match(loggedIn, /only reachable at Super Homedroid's own Tailscale address/);
   assert.doesNotMatch(make('en')({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0}}), /Another VPN app/);
   for (const [locale, word] of [['pt-BR', 'Outro app de VPN'], ['ar', 'تطبيق VPN آخر'], ['ru', 'Другое VPN-приложение']]) {
     const html = make(locale)({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
@@ -1075,7 +1075,7 @@ test('start order: the card names what a module waits for, and the dialog saves 
   const rows = JSON.parse(vm.runInContext(`JSON.stringify(startOrderRows(modules.apps[0], modules.apps))`, ctx));
   assert.deepEqual(rows.map(r => [r.id, r.fixed, r.blocked, r.on]), [['mosquitto', true, false, true], ['jellyfin', false, false, true], ['adguard', false, true, false]]);
   const pending = vm.runInContext(`startOrderEdit('homeassistant')`, ctx);
-  assert.match(form.innerHTML, /Set by Homedroid/);
+  assert.match(form.innerHTML, /Set by SuperHomedroid/);
   assert.match(form.innerHTML, /Already starts after this module/);
   assert.match(form.innerHTML, /name="after" value="adguard" disabled/);
   boxes.push({value: 'mosquitto', checked: true}, {value: 'jellyfin', checked: true});

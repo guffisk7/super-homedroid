@@ -17,7 +17,7 @@ object RootDisksCore {
     /** Folder name under the app's files dir that holds one mount point per disk UUID. */
     const val DIR_NAME = "disks"
     /** Folder on the disk that the "own" action creates and hands to the app. */
-    const val HOME_DIR = "Homedroid"
+    const val HOME_DIR = "SuperHomedroid"
     /** Filesystems offered for mounting. exFAT and vfat are mounted by Android itself when it can; we only fill gaps. */
     val SUPPORTED = setOf("ext2", "ext3", "ext4", "f2fs", "ntfs", "ntfs3", "vfat", "exfat")
     /** Filesystems that keep Unix owners: files on them must be owned by the app to be writable ("own" action). */

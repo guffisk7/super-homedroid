@@ -73,7 +73,7 @@ function dbFiles() {
     {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'home/homeassistant/.config/home-assistant_v2.db', name: 'home-assistant_v2.db', size: 184 * 1048576, walSize: 4 * 1048576, modified: now - 40000, wal: true, app: 'Home Assistant', inUse: true, key: 'ha'},
     {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'var/lib/jellyfin/data/library.db', name: 'library.db', size: 96 * 1048576, walSize: 0, modified: now - 3600000, wal: false, app: 'Jellyfin', inUse: true, key: 'jf'},
     {root: 'alpine', rootLabel: 'Alpine (app settings and databases)', path: 'srv/my-blog/data/app.sqlite', name: 'app.sqlite', size: 2.4 * 1048576, walSize: 32768, modified: now - 86400000, wal: true, app: 'my-blog', inUse: false, key: 'blog'},
-    {root: 'homedroid', rootLabel: 'Homedroid documents', path: 'docs.sqlite', name: 'docs.sqlite', size: 28672, walSize: 0, modified: now - 7200000, wal: false, app: null, inUse: false, key: 'docs'},
+    {root: 'homedroid', rootLabel: 'Super Homedroid documents', path: 'docs.sqlite', name: 'docs.sqlite', size: 28672, walSize: 0, modified: now - 7200000, wal: false, app: null, inUse: false, key: 'docs'},
   ];
 }
 const sqlOf = t => `CREATE TABLE ${t.name} (${t.cols.map(c => `${c.name} ${c.type}${c.pk ? ' PRIMARY KEY' : ''}${c.notnull ? ' NOT NULL' : ''}`).join(', ')}${t.fks.map(([f, to]) => `, FOREIGN KEY (${f}) REFERENCES ${to}`).join('')})`;
@@ -177,7 +177,7 @@ function targetOk(t) {
   if (!t) return 'Choose where the domain points';
   if (t.type === 'deploy' || t.type === 'app') return /^[a-z0-9][a-z0-9-]{0,63}$/.test(t.id || '') ? null : `Choose a ${t.type === 'app' ? 'app' : 'deployment'}`;
   if (t.type === 'static') return !t.path || t.path.split('/').every(p => /^[A-Za-z0-9._~@+-]+$/.test(p) && p !== '.' && p !== '..') ? null : 'The folder must be inside ~/www, like "blog"';
-  if (t.type === 'port') return Number.isInteger(t.port) && t.port >= 1 && t.port <= 65535 && ![8080, 8800, 8801].includes(t.port) ? null : "Enter the local port the service listens on (not 8080, 8800 or 8801, Homedroid's own)";
+  if (t.type === 'port') return Number.isInteger(t.port) && t.port >= 1 && t.port <= 65535 && ![8080, 8800, 8801].includes(t.port) ? null : "Enter the local port the service listens on (not 8080, 8800 or 8801, Super Homedroid's own)";
   return `Unknown target type "${String(t.type).slice(0, 20)}"`;
 }
 function domainsState() {
@@ -273,7 +273,7 @@ function pfUpsert(x, b) {
   if (!old && x.portForwards.length >= 32) fail(400, "That's the most rules this list holds (32)");
   const listenPort = Number(b.listenPort), port = Number(b.port), host = String(b.host || '').trim().replace(/^\[|\]$/g, '').toLowerCase();
   if (!Number.isInteger(listenPort) || listenPort < 1024 || listenPort > 65535) fail(400, 'The listen port must be between 1024 and 65535');
-  if (PF_RESERVED.includes(listenPort)) fail(400, `Port ${listenPort} is used by Homedroid or one of its modules; choose another`);
+  if (PF_RESERVED.includes(listenPort)) fail(400, `Port ${listenPort} is used by Super Homedroid or one of its modules; choose another`);
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail(400, 'The destination port must be between 1 and 65535');
   if (!host) fail(400, 'Enter the address of the device to forward to');
   if (net.isIP(host) ? !pfPrivate(host) : (host === 'localhost' || host.endsWith('.localhost') || !/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host) || /^[\d.]+$/.test(host))) fail(400, 'Only addresses on your own network are allowed');
@@ -296,7 +296,7 @@ function pfRoute(x, s, method, b, res, send) {
 // ---- End port forwarding ---------------------------------------------------------------------
 
 function domainsRoute(x, s, method, b, url, res, send, F2, p) {
-  if (method === 'GET' && !s.length) return send(res, {domains: x.domains, error: x.domainsError, config: '/data/data/dev.homedroid/files/etc/Caddyfile.d/homedroid-domains.caddy'});
+  if (method === 'GET' && !s.length) return send(res, {domains: x.domains, error: x.domainsError, config: '/data/data/io.github.guffisk7.superhomedroid/files/etc/Caddyfile.d/homedroid-domains.caddy'});
   // Like Domains.logs: with logs kept in memory only, Caddy discards the access log.
   if (method === 'GET' && s[0] === 'logs' && p?.memoryOnlyLogs) return send(res, {entries: []});
   if (method === 'GET' && s[0] === 'logs') {
@@ -508,13 +508,13 @@ function macroRoute(x, H, route, method, b, res, send, raw, url, ctx = {}) {
     if (['page', 'profile', 'back'].includes(k.action.kind)) return send(res, {ok: true, navigation: k.action});
     if (k.action.kind === 'http') { if (/REPLACE_ME/.test(k.action.url)) fail(409, 'HTTP 404'); return send(res, {ok: true}); }
     const target = k.computer || k.action.computer, list = target ? dk.computers.filter(c => c.id === target) : dk.computers.filter(c => c.online);
-    if (!list.length || list.some(c => !c.online)) fail(409, 'Computer is offline; open Homedroid Desktop');
-    if (k.action.kind === 'command') fail(409, 'Commands are turned off in Homedroid Desktop (Allow commands)');
+    if (!list.length || list.some(c => !c.online)) fail(409, 'Computer is offline; open Super Homedroid Desktop');
+    if (k.action.kind === 'command') fail(409, 'Commands are turned off in Super Homedroid Desktop (Allow commands)');
     return send(res, {ok: true});
   }
   if (route === 'desktop/pair' && method === 'POST') {
     const code = dk.code = {code: String(Math.floor(Math.random() * 1e6)).padStart(6, '0'), expires: Date.now() + 300000};
-    // Demo behaviour: someone types the code into Homedroid Desktop a few seconds later and the computer appears (once per code).
+    // Demo behaviour: someone types the code into Super Homedroid Desktop a few seconds later and the computer appears (once per code).
     if (ctx.later) ctx.later(() => {
       if (dk.code !== code || dk.computers.some(c => c.id === 'c-demo-pair')) return;
       dk.computers.push({id: 'c-demo-pair', name: 'MacBook Air', os: 'macos', online: true, lastSeen: Date.now()}); dk.code = null;
@@ -619,7 +619,7 @@ function mailDns(x, p) {
 function mailCheck(x, p) {
   const s = x.mail.setup || fail(409, 'Answer the setup questions first'), up = mailPhase(x, p) === 'ready', c = [];
   const add = (id, group, title, status, detail, fix = '') => c.push({id, group, title, status, detail, fix});
-  if (up) add('server', 'server', 'Mail server is running', 'ok', 'Stalwart answers on port 8825.'); else add('server', 'server', 'Mail server is running', 'fail', 'Stalwart isn\'t answering yet (starting). The first start takes a minute or two.', 'Make sure the server is started in the Homedroid app and the Mail server module is on. Look at its log for errors.');
+  if (up) add('server', 'server', 'Mail server is running', 'ok', 'Stalwart answers on port 8825.'); else add('server', 'server', 'Mail server is running', 'fail', 'Stalwart isn\'t answering yet (starting). The first start takes a minute or two.', 'Make sure the server is started in the Super Homedroid app and the Mail server module is on. Look at its log for errors.');
   for (const [port, name, pub] of [[2525, 'SMTP', 25], [2587, 'Submission', 587], [4650, 'Submission over TLS', 465], [9930, 'IMAP over TLS', 993]]) add('port-' + port, 'ports', `${name} on port ${port} (public ${pub})`, up ? 'ok' : 'fail', up ? 'Listening on the phone.' : 'Nothing is listening.', up ? '' : 'Wait for the server to finish starting, or check its log.');
   if (x.mail.certInstalled) add('tls', 'tls', 'Certificate on the IMAP port', 'ok', `Issued for ${s.hostname}, valid until 2027-02-14.`);
   else add('tls', 'tls', 'Certificate on the IMAP port', 'warn', 'Self-signed. Mail apps will ask you to trust it, and other mail servers can\'t verify it (most accept that).', `Install a certificate for ${s.hostname} with the Mail page's certificate form.`);
@@ -718,7 +718,7 @@ const RP_INSTRUCTIONS = (addr, ssid, pass) => {
     os('Command line and apps with their own setting', `export http_proxy=http://${addr}:8282 https_proxy=http://${addr}:8282`, `curl --socks5-hostname ${addr}:8284 https://example.com`, 'Firefox: Settings > Network Settings > Manual proxy, or SOCKS Host ' + addr + ' port 8284 with SOCKS v5 and "Proxy DNS when using SOCKS v5" on.')];
 };
 function repeaterState() {
-  return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-Homedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', allowLan: false, permission: true, supported: true, stationKept: true,
+  return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-SuperHomedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', allowLan: false, permission: true, supported: true, stationKept: true,
     clients: [], traffic: {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}, timer: null};
 }
 const escapeWifi = s => s.replace(/([\;,:"])/g, '\\$1');
@@ -739,7 +739,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
   const r = x.repeater, H = x.pageHelpers, later = ctx.later;
   if (rest[0] === '_mock' && method === 'POST') {
     const {state, clients, ...more} = b; Object.assign(r, more);
-    if (state) { r.state = state; r.enabled = !['off', 'unsupported'].includes(state); r.message = {needs_permission: 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.', unsupported: 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.',
+    if (state) { r.state = state; r.enabled = !['off', 'unsupported'].includes(state); r.message = {needs_permission: 'Allow "Nearby devices" in the Super Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.', unsupported: 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.',
       error: 'Android couldn\'t create the network. Make sure Wi-Fi is on.', waiting: 'Android closed the Wi-Fi network (Wi-Fi was turned off, or another app took Wi-Fi Direct).', starting: 'Creating the Wi-Fi network…'}[state] || ''; if (state === 'unsupported') r.supported = false; if (state === 'needs_permission') r.permission = false; }
     if (clients !== undefined) r.clients = clients; else if (state === 'running') r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}];
     if (state === 'off' || state === 'running') r.traffic = {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0};
@@ -759,7 +759,7 @@ function repeaterRoute(x, rest, method, b, res, send, ctx) {
     if (b.enabled) {
       r.enabled = true;
       if (!r.supported) { r.state = 'unsupported'; fail(409, 'This phone doesn\'t support Wi-Fi Direct, which the repeater needs.'); }
-      if (!r.permission) { r.state = 'needs_permission'; fail(409, 'Allow "Nearby devices" in the Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.'); }
+      if (!r.permission) { r.state = 'needs_permission'; fail(409, 'Allow "Nearby devices" in the Super Homedroid app (Settings, Wi-Fi repeater) so the phone can create the network.'); }
       r.state = 'starting'; r.message = 'Creating the Wi-Fi network…';
       r.timer = later(() => { r.state = 'running'; r.message = ''; r.traffic = {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}; r.clients = [{name: 'Sudipta\'s Pixel 7', mac: '9a:3f:21:c4:7b:08'}, {name: 'MacBook Air', mac: '4e:11:b9:60:d2:5c'}]; }, 1500);
     } else { r.enabled = false; r.state = 'off'; r.message = ''; r.clients = []; }

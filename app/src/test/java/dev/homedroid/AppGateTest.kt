@@ -106,7 +106,7 @@ class AppGateTest {
         val head = seen.single()
         assertTrue(head, head.contains("Host: phone\r\n"))
         assertTrue(head.contains("cookie: CSRF-Token-X=1\r\n"))
-        assertFalse("the dashboard session stays with Homedroid", head.contains("homedroid_session"))
+        assertFalse("the dashboard session stays with Super Homedroid", head.contains("homedroid_session"))
         assertTrue(head.contains("x-csrf-token-x: t\r\n"))
     }
 

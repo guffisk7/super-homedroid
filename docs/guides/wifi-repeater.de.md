@@ -1,7 +1,5 @@
 # WLAN-Repeater
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/wifi-repeater/)
-
 Das Handy kann seine Internetverbindung über ein eigenes WLAN mit anderen Geräten teilen,
 ohne Root. Es nutzt dafür eine Wi-Fi-Direct-Gruppe und einen eingebauten Proxy, ist also kein echter Repeater und kein
 Hotspot: Geräte, die dem Netzwerk beitreten, müssen so eingestellt werden, dass sie das Handy als Proxy nutzen.
@@ -9,7 +7,7 @@ Hotspot: Geräte, die dem Netzwerk beitreten, müssen so eingestellt werden, das
 ## Warum ein Proxy
 
 Android erlaubt nur Apps mit besonderen Rechten, eine Verbindung weiterzuleiten oder zu teilen (der System-
-Hotspot oder Root). Homedroid ist eine gewöhnliche App. Es kann aber ein WLAN-Netzwerk erstellen
+Hotspot oder Root). Super Homedroid ist eine gewöhnliche App. Es kann aber ein WLAN-Netzwerk erstellen
 (Wi-Fi Direct), auf der Adresse dieses Netzwerks lauschen und Datenverkehr stellvertretend für die Clients weiterleiten.
 Ein Gerät, dessen Proxy-Einstellung auf das Handy zeigt, kommt darüber ins Internet.
 
@@ -21,8 +19,8 @@ Ein Gerät, dessen Proxy-Einstellung auf das Handy zeigt, kommt darüber ins Int
   Einige trennen ihr WLAN, wenn die Gruppe startet; dann kann der Repeater nur mobile Daten
   anbieten. Die Seite zeigt wenige Sekunden nach dem Start, was zutrifft.
 - Berechtigung: **Geräte in der Nähe** ab Android 13, **Standort** bei älteren Versionen.
-  Android verlangt das, um ein WLAN-Netzwerk zu erstellen. Homedroid nutzt deinen Standort nicht.
-- Der laufende Homedroid-Server. Der Repeater startet und stoppt mit ihm und kommt nach einem Neustart
+  Android verlangt das, um ein WLAN-Netzwerk zu erstellen. Super Homedroid nutzt deinen Standort nicht.
+- Der laufende Super-Homedroid-Server. Der Repeater startet und stoppt mit ihm und kommt nach einem Neustart
   wieder.
 
 ## Einschalten
@@ -35,7 +33,7 @@ Oder im Dashboard: **Module → WLAN-Repeater**. Das Dashboard kann die
 Berechtigung nicht selbst anfragen; fehlt sie, erteile sie zuerst in den Einstellungen des Handys.
 
 Einstellungen (im Dashboard oder über die API unten): der Netzwerkname (er beginnt immer mit
-`DIRECT-xy-`, was Android verlangt; der Standard ist `DIRECT-hd-Homedroid`), die
+`DIRECT-xy-`, was Android verlangt; der Standard ist `DIRECT-hd-SuperHomedroid`), die
 Passphrase (eine zufällige wird für dich erzeugt), das Band (automatisch, 2,4 GHz oder 5 GHz) und
 ob Clients auch andere Geräte in deinem Heimnetz erreichen dürfen (standardmäßig aus).
 
@@ -90,7 +88,7 @@ Das steht im Dashboard (Module → WLAN-Repeater) und in `GET /api/repeater`.
   Kanal wie ihre eigene Verbindung betreiben.
 - **Handys unterscheiden sich.** Manche Handys können nicht beides gleichzeitig, beschränken die Gruppe auf 2,4 GHz oder
   brauchen eingeschalteten Standort, um das Netzwerk zu erstellen. Android kann die Gruppe auch selbst
-  schließen (eine andere App nutzt Wi-Fi Direct, WLAN ausgeschaltet); Homedroid versucht es dann
+  schließen (eine andere App nutzt Wi-Fi Direct, WLAN ausgeschaltet); Super Homedroid versucht es dann
   alle paar Sekunden erneut, höchstens einmal pro Minute.
 - **Akku und Hitze.** Lass das Handy laden.
 - **Sicherheit.** Die WLAN-Passphrase ist die einzige Zugriffskontrolle: Wer sie hat, kann den Proxy nutzen.

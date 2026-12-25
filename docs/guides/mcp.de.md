@@ -1,8 +1,6 @@
 # KI-Assistenten verbinden (MCP)
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/mcp/)
-
-Homedroid hat einen eingebauten [Model Context Protocol](https://modelcontextprotocol.io)-Server, sodass
+Super Homedroid hat einen eingebauten [Model Context Protocol](https://modelcontextprotocol.io)-Server, sodass
 Assistenten wie Claude, Cursor und VS Code das Handy prüfen und, wenn du es erlaubst,
 verwalten können: Status, Dienste und ihre Logs, Module, Deployments, Dateien, das Netzwerk und
 Wake on LAN.
@@ -79,7 +77,7 @@ trägst du ihn über die Brücke `mcp-remote` in die `claude_desktop_config.json
 ```json
 {
   "inputs": [
-    { "type": "promptString", "id": "homedroid-token", "description": "Homedroid MCP token", "password": true }
+    { "type": "promptString", "id": "homedroid-token", "description": "Super Homedroid MCP token", "password": true }
   ],
   "servers": {
     "homedroid": {

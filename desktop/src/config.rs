@@ -39,7 +39,7 @@ impl Config {
             Ok(PathBuf::from(
                 std::env::var_os("APPDATA").ok_or_else(|| invalid("APPDATA is unset"))?,
             )
-            .join("Homedroid/desktop.json"))
+            .join("SuperHomedroid/desktop.json"))
         }
         #[cfg(not(windows))]
         {
@@ -47,7 +47,7 @@ impl Config {
                 .map(PathBuf::from)
                 .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".config")))
                 .ok_or_else(|| invalid("HOME is unset"))?;
-            Ok(root.join("homedroid-desktop/config.json"))
+            Ok(root.join("super-homedroid-desktop/config.json"))
         }
     }
     pub fn parse(s: &str) -> io::Result<Self> {

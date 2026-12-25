@@ -1,7 +1,7 @@
 # Changelog
 
 What changed in each Homedroid release, newest first. Each release also has fuller notes in
-[`docs/releases`](docs/releases) and on the [releases page](https://github.com/sudiptacmd/homedroid/releases).
+[`docs/releases`](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases) and on the [releases page](https://github.com/sudiptacmd/homedroid/releases).
 
 ## 2.1.0
 
@@ -18,7 +18,7 @@ What changed in each Homedroid release, newest first. Each release also has full
 - Security: fix a request without a password that could crash the app over the network; affects 2.0.2 too.
 - Security: encrypted routine passwords and tokens (#265), pinned and verified images (#271), and a confirmation on the computer before desktop commands (#267).
 
-See the [2.1.0 release notes](docs/releases/v2.1.0.md).
+See the [2.1.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v2.1.0.md).
 
 ## 2.0.2
 
@@ -27,7 +27,7 @@ See the [2.1.0 release notes](docs/releases/v2.1.0.md).
 - Move the language explanation into the Settings picker (#301, #304).
 - Keep a failed HTTP connection from taking down the server (#269).
 
-See the [2.0.2 release notes](docs/releases/v2.0.2.md).
+See the [2.0.2 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v2.0.2.md).
 
 ## 2.0.1
 
@@ -35,7 +35,7 @@ See the [2.0.2 release notes](docs/releases/v2.0.2.md).
 - Fix the app closing ("Homedroid keeps stopping") when a Tailscale, Caddy or llama.cpp helper timed out (#262).
 - Immich and Romm install and load Valkey's Lua module, which Alpine 3.25 ships separately (#253, #254 by @morrolinux).
 
-See the [2.0.1 release notes](docs/releases/v2.0.1.md).
+See the [2.0.1 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v2.0.1.md).
 
 ## 2.0.0
 
@@ -48,7 +48,7 @@ See the [2.0.1 release notes](docs/releases/v2.0.1.md).
 - Fix the Wi-Fi repeater leaving its network up (#234), YTPTube file actions through `.env` (#249), and the 32-bit clock (#258, unconfirmed on a device).
 - Security review of everything new in 2.0.
 
-See the [2.0.0 release notes](docs/releases/v2.0.0.md).
+See the [2.0.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v2.0.0.md).
 
 ## 1.3.0
 
@@ -62,7 +62,7 @@ See the [2.0.0 release notes](docs/releases/v2.0.0.md).
 - Fix a crash in diagnostics and the MCP log tool on Android (#235).
 - Fix the clock in 32-bit Alpine on older kernels (#203), local AI in CPU mode on phones with old Vulkan drivers (#213), and Jellyfin on 32-bit phones (#238).
 
-See the [1.3.0 release notes](docs/releases/v1.3.0.md).
+See the [1.3.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.3.0.md).
 
 ## 1.2.3
 
@@ -73,7 +73,7 @@ See the [1.3.0 release notes](docs/releases/v1.3.0.md).
 - Tailscale logs the DNS port mapping it starts with, to help diagnose tailnet DNS on port 53 (#206).
 - The README and website state that Android 8.0 or newer is required, and what older phones show when installing (#204).
 
-See the [1.2.3 release notes](docs/releases/v1.2.3.md).
+See the [1.2.3 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.2.3.md).
 
 ## 1.2.2
 
@@ -83,7 +83,7 @@ See the [1.2.3 release notes](docs/releases/v1.2.3.md).
 - Show the active Wi-Fi or Ethernet address as the dashboard link instead of the first network interface (#185).
 - Fix a Home Assistant reinstall stopping at `rm: can't stat ... .l2s` after an earlier failed attempt (#190).
 
-See the [1.2.2 release notes](docs/releases/v1.2.2.md).
+See the [1.2.2 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.2.2.md).
 
 ## 1.2.1
 
@@ -96,7 +96,7 @@ See the [1.2.2 release notes](docs/releases/v1.2.2.md).
 - IPCam stays armed across server restarts (#141). If you armed it on the phone, it comes back when the server starts again; on Android 11 and later, after a reboot it comes back the next time Homedroid is opened. Turning it off on the phone, from its notification or by disabling IPCam keeps it off.
 - Fix Romm's database failing its first start on Android, which left Romm unable to sign in to MariaDB. Installs stuck in that state repair themselves on the next start.
 
-See the [1.2.1 release notes](docs/releases/v1.2.1.md).
+See the [1.2.1 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.2.1.md).
 
 ## 1.2.0
 
@@ -114,7 +114,7 @@ See the [1.2.1 release notes](docs/releases/v1.2.1.md).
   the screen off, and opens the allow-background-activity prompt.
 - Add the Romm and Fireshare modules, Minecraft low-RAM presets and plugin manager, and Spanish in the phone app.
 
-See the [1.2.0 release notes](docs/releases/v1.2.0.md).
+See the [1.2.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.2.0.md).
 
 ## 1.1.0
 
@@ -125,7 +125,7 @@ See the [1.2.0 release notes](docs/releases/v1.2.0.md).
 - Updating a module restarts only that module, keeps it installed throughout, and logs survive restarts and app updates.
 - Homedroid Desktop on macOS translates PC shortcuts and presses real media keys.
 
-See the [1.1.0 release notes](docs/releases/v1.1.0.md).
+See the [1.1.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.1.0.md).
 
 ## 1.0.0
 
@@ -135,7 +135,7 @@ See the [1.1.0 release notes](docs/releases/v1.1.0.md).
 - Fix Syncthing's web UI hanging on Android.
 - Add Arabic to the phone app, Direct Share and module search.
 
-See the [1.0.0 release notes](docs/releases/v1.0.0.md).
+See the [1.0.0 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v1.0.0.md).
 
 ## 0.9.8.2 beta
 
@@ -146,7 +146,7 @@ See the [1.0.0 release notes](docs/releases/v1.0.0.md).
 - Keep Android responsive during server shutdown and restore Windows 10 Desktop startup.
 - Show the total GitHub app downloads on the website.
 
-See the [0.9.8.2 release notes](docs/releases/v0.9.8.2-beta.md).
+See the [0.9.8.2 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.8.2-beta.md).
 
 ## 0.9.8.1 beta
 
@@ -154,7 +154,7 @@ See the [0.9.8.2 release notes](docs/releases/v0.9.8.2-beta.md).
   and transfer files without a dashboard login. Plain HTTP works on a trusted LAN, with
   file data encrypted by WebRTC and a notice about device identity.
 
-See the [0.9.8.1 release notes](docs/releases/v0.9.8.1-beta.md).
+See the [0.9.8.1 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.8.1-beta.md).
 
 ## 0.9.8 beta
 
@@ -165,7 +165,7 @@ See the [0.9.8.1 release notes](docs/releases/v0.9.8.1-beta.md).
 - **USB storage:** Files can probe known removable mount paths when Android prevents listing
   `/mnt/media_rw`. This follows up on [#42](https://github.com/sudiptacmd/homedroid/issues/42).
 
-See the [0.9.8 release notes](docs/releases/v0.9.8-beta.md).
+See the [0.9.8 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.8-beta.md).
 
 ## 0.9.7 beta
 
@@ -176,7 +176,7 @@ See the [0.9.8 release notes](docs/releases/v0.9.8-beta.md).
 - **USB storage:** Homedroid can discover readable drives that Android mounts under `/mnt/media_rw`
   without publishing an alias under `/storage`. Reported in [#42](https://github.com/sudiptacmd/homedroid/issues/42).
 
-See the [0.9.7 release notes](docs/releases/v0.9.7-beta.md).
+See the [0.9.7 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.7-beta.md).
 
 ## 0.9.6.9 beta
 
@@ -186,7 +186,7 @@ See the [0.9.7 release notes](docs/releases/v0.9.7-beta.md).
   Reported in [#44](https://github.com/sudiptacmd/homedroid/issues/44), with the fix started in
   [#45](https://github.com/sudiptacmd/homedroid/pull/45).
 
-See the [0.9.6.9 release notes](docs/releases/v0.9.6.9-beta.md).
+See the [0.9.6.9 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.9-beta.md).
 
 ## 0.9.6.8 beta
 
@@ -203,7 +203,7 @@ See the [0.9.6.9 release notes](docs/releases/v0.9.6.9-beta.md).
   one; aria2's RPC listens on this phone only.
 - **Website:** the language switcher sits in the top right on phones.
 
-See the [0.9.6.8 release notes](docs/releases/v0.9.6.8-beta.md).
+See the [0.9.6.8 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.8-beta.md).
 
 ## 0.9.6.6 beta
 
@@ -219,7 +219,7 @@ See the [0.9.6.8 release notes](docs/releases/v0.9.6.8-beta.md).
 - **Website download links only move once a release is built:** no more "Page not found" while
   the APKs are building. Reported in [#33](https://github.com/sudiptacmd/homedroid/issues/33).
 
-See the [0.9.6.6 release notes](docs/releases/v0.9.6.6-beta.md).
+See the [0.9.6.6 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.6-beta.md).
 
 ## 0.9.6.5 beta
 
@@ -241,7 +241,7 @@ See the [0.9.6.6 release notes](docs/releases/v0.9.6.6-beta.md).
 - **Dashboard switches are clear in single-colour themes:** off is an outlined track, on a filled
   one.
 
-See the [0.9.6.5 release notes](docs/releases/v0.9.6.5-beta.md).
+See the [0.9.6.5 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.5-beta.md).
 
 ## 0.9.6.4 beta
 
@@ -264,7 +264,7 @@ See the [0.9.6.5 release notes](docs/releases/v0.9.6.5-beta.md).
 - **Rebuilding native binaries after a patch change** now starts from a clean copy of the cached
   source, so a changed patch no longer clashes with an older one.
 
-See the [0.9.6.4 release notes](docs/releases/v0.9.6.4-beta.md).
+See the [0.9.6.4 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.4-beta.md).
 
 ## 0.9.6.2 beta
 
@@ -275,7 +275,7 @@ See the [0.9.6.4 release notes](docs/releases/v0.9.6.4-beta.md).
   it already worked are unaffected. Reported in
   [#17](https://github.com/sudiptacmd/homedroid/issues/17).
 
-See the [0.9.6.2 release notes](docs/releases/v0.9.6.2-beta.md).
+See the [0.9.6.2 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.2-beta.md).
 
 ## 0.9.6.1 beta
 
@@ -286,7 +286,7 @@ See the [0.9.6.2 release notes](docs/releases/v0.9.6.2-beta.md).
   is centred instead of hugging the left edge.
 - **Fixed:** a stray 1 px page scrollbar on short pages.
 
-See the [0.9.6.1 release notes](docs/releases/v0.9.6.1-beta.md).
+See the [0.9.6.1 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6.1-beta.md).
 
 ## 0.9.6 beta
 
@@ -297,13 +297,13 @@ See the [0.9.6.1 release notes](docs/releases/v0.9.6.1-beta.md).
   can't run on Android. Requested in
   [#15](https://github.com/sudiptacmd/homedroid/issues/15).
 - **Know what each module costs:** typical memory and CPU use on every module, in the
-  dashboard, the phone app and [the module table in the README](README.md#how-much-memory-and-cpu-each-module-needs).
+  dashboard, the phone app and [the module table in the README](https://github.com/sudiptacmd/homedroid/blob/main/README.md#how-much-memory-and-cpu-each-module-needs).
 - **A tighter phone app:** a denser Overview that fits small phones and spreads out on
   tablets, one-row app actions, and less empty space throughout.
 - **Fixed:** the web terminal, which didn't open in 0.9.5.
 - **Security updates** for the Go libraries inside Caddy, cloudflared and Tailscale.
 
-See the [0.9.6 release notes](docs/releases/v0.9.6-beta.md).
+See the [0.9.6 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.6-beta.md).
 
 ## 0.9.5 beta
 
@@ -337,17 +337,17 @@ See the [0.9.6 release notes](docs/releases/v0.9.6-beta.md).
 - **Camera controls and a custom MacroPads look:** zoom, torch, focus, exposure, white balance
   and presets for the PC webcam; backgrounds, fonts and icons for the button deck.
 
-See the [0.9.5 release notes](docs/releases/v0.9.5-beta.md).
+See the [0.9.5 release notes](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.5-beta.md).
 
 ## Older releases
 
-- [0.9.4 beta](docs/releases/v0.9.4-beta.md)
-- [0.9.3 beta](docs/releases/v0.9.3-beta.md)
-- [0.9.2 beta](docs/releases/v0.9.2-beta.md)
-- [0.9.1 beta](docs/releases/v0.9.1-beta.md)
-- [0.9.0 beta](docs/releases/v0.9.0-beta.md)
-- [0.8.5 beta](docs/releases/v0.8.5-beta.md)
-- [0.8.4](docs/releases/v0.8.4.md)
-- [0.8.3](docs/releases/v0.8.3.md)
-- [0.8.1 beta](docs/releases/v0.8.1-beta.md)
-- [0.4.1 beta](docs/releases/v0.4.1-beta.md)
+- [0.9.4 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.4-beta.md)
+- [0.9.3 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.3-beta.md)
+- [0.9.2 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.2-beta.md)
+- [0.9.1 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.1-beta.md)
+- [0.9.0 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.9.0-beta.md)
+- [0.8.5 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.8.5-beta.md)
+- [0.8.4](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.8.4.md)
+- [0.8.3](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.8.3.md)
+- [0.8.1 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.8.1-beta.md)
+- [0.4.1 beta](https://github.com/sudiptacmd/homedroid/blob/main/docs/releases/v0.4.1-beta.md)

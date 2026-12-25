@@ -103,7 +103,7 @@ object PortForwardCore {
     fun listenPortError(port: Int?, reserved: Set<Int>): String? = when {
         port == null -> "Enter the port to listen on"
         port !in MIN_LISTEN_PORT..65535 -> "The listen port must be between $MIN_LISTEN_PORT and 65535"
-        port in reserved || port in BUILTIN_PORTS -> "Port $port is used by Homedroid or one of its modules; choose another"
+        port in reserved || port in BUILTIN_PORTS -> "Port $port is used by Super Homedroid or one of its modules; choose another"
         else -> null
     }
 

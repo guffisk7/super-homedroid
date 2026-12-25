@@ -1,8 +1,6 @@
 # Medienautomatisierung: Prowlarr, Radarr, Sonarr und Seerr
 
-**Video:** [Die Einrichtung auf der Homedroid-Webseite ansehen](https://homedroid.seltiv.com/guides/media-automation/)
-
-Homedroid betreibt bereits Jellyfin und qBittorrent. Mit den zusätzlichen Apps kümmert sich das Handy
+Super Homedroid betreibt bereits Jellyfin und qBittorrent. Mit den zusätzlichen Apps kümmert sich das Handy
 um deine Film- und Serienbibliothek:
 
 1. Du wünschst dir einen Film oder eine Serie in **Seerr** (früher Jellyseerr).
@@ -32,14 +30,14 @@ Prowlarr erspart dir, jeden Indexer doppelt hinzuzufügen; Seerr bietet eine kom
 
 Sonarr und Seerr brauchen ein 64-Bit-Handy (ARM64). Prowlarr und Radarr laufen auch auf 32-Bit-ARM.
 
-Homedroid installiert **Sonarr 5**, das sich noch in der Testphase befindet. Sonarr 4 läuft unter Android nicht: Es basiert auf .NET 6, das innerhalb der Android-App-Sandbox nicht gestartet werden kann. Sonarr 5 verwendet eine neuere .NET-Version und bietet für alle hier beschriebenen Funktionen denselben Funktionsumfang. Homedroid wechselt auf das
+Super Homedroid installiert **Sonarr 5**, das sich noch in der Testphase befindet. Sonarr 4 läuft unter Android nicht: Es basiert auf .NET 6, das innerhalb der Android-App-Sandbox nicht gestartet werden kann. Sonarr 5 verwendet eine neuere .NET-Version und bietet für alle hier beschriebenen Funktionen denselben Funktionsumfang. Super Homedroid wechselt auf das
 stabile Sonarr 5, sobald es erscheint; deine Serien und Einstellungen bleiben erhalten.
 Prowlarr, Radarr und Sonarr brauchen im Betrieb jeweils etwa 150 bis 250 MB Arbeitsspeicher, Seerr
 etwa 200 MB; mit einem Handy mit mindestens 4 GB RAM kommt das gesamte Paket gut zurecht.
 
-## Was Homedroid automatisch miteinander verbindet
+## Was Super Homedroid automatisch miteinander verbindet
 
-Wenn die Apps starten, verbindet Homedroid sie und prüft alle paar Minuten, ob du inzwischen weitere Apps
+Wenn die Apps starten, verbindet Super Homedroid sie und prüft alle paar Minuten, ob du inzwischen weitere Apps
 installiert hast. Jede Verbindung wird nur einmal hergestellt: Was du danach in den Apps
 änderst, bleibt erhalten, und eine gelöschte Verbindung bleibt gelöscht, bis du sie selbst
 wieder hinzufügst.
@@ -71,7 +69,7 @@ Karte oder ein USB-Laufwerk verschoben hast, landen Downloads und Bibliothek ebe
    (Settings → Indexers).
 3. **Seerr einrichten.** Öffne es und wähle **Jellyfin**. Melde dich mit deinem Jellyfin-Konto an und
    gib `127.0.0.1` als Adresse und `8096` als Port ein. Wähle die zu synchronisierenden Bibliotheken und
-   schließe den Assistenten ab; den Schritt für Radarr und Sonarr kannst du überspringen, Homedroid fügt sie
+   schließe den Assistenten ab; den Schritt für Radarr und Sonarr kannst du überspringen, Super Homedroid fügt sie
    wenige Sekunden nach dem Ende des Assistenten für dich hinzu.
 4. **Etwas wünschen.** Suche in Seerr und drücke Request. Beobachte, wie es in der Warteschlange von Radarr oder
    Sonarr, in qBittorrent und dann in Jellyfin erscheint.
@@ -79,26 +77,26 @@ Karte oder ein USB-Laufwerk verschoben hast, landen Downloads und Bibliothek ebe
 ## Cloudflare-Solver: Indexer hinter einer Cloudflare-Prüfung
 
 Manche Indexer liegen hinter einer Cloudflare-Seite „Browser wird überprüft“, und Prowlarr meldet sie
-als blockiert. Prowlarr kann solche Anfragen an einen FlareSolverr-ähnlichen Dienst übergeben. Homedroid bringt einen eigenen mit: das Modul **Cloudflare-Solver** (Module, einschalten). Es öffnet die Seite in der WebView des Handys, wartet, bis die Prüfung erfolgreich abgeschlossen ist, und gibt Prowlarr die Cookies und den User-Agent,
+als blockiert. Prowlarr kann solche Anfragen an einen FlareSolverr-ähnlichen Dienst übergeben. Super Homedroid bringt einen eigenen mit: das Modul **Cloudflare-Solver** (Module, einschalten). Es öffnet die Seite in der WebView des Handys, wartet, bis die Prüfung erfolgreich abgeschlossen ist, und gibt Prowlarr die Cookies und den User-Agent,
 die es benötigt. Es wird nichts heruntergeladen, und in Alpine läuft kein zweiter Browser.
 
 1. Schalte **Cloudflare-Solver** in den Modulen ein.
 2. Innerhalb weniger Minuten bekommt Prowlarr einen **FlareSolverr**-Proxy (Host `http://127.0.0.1:8191/`)
    und einen Tag namens `flaresolverr` (Settings → Indexers).
-3. Homedroid weist jedem Indexer in Prowlarr diesen Tag einmalig zu, denn Prowlarr schickt einen
+3. Super Homedroid weist jedem Indexer in Prowlarr diesen Tag einmalig zu, denn Prowlarr schickt einen
    Indexer nur dann über einen Proxy, wenn beide denselben Tag haben. Du musst nichts taggen. Ein
    Indexer, den du später hinzufügst, bekommt den Tag nach etwa 15 Sekunden, du kannst also das Tags-Feld des
    Formulars „Add Indexer“ leer lassen.
    Der Proxy wird nur genutzt, wenn eine Seite tatsächlich mit einer Cloudflare-Prüfung antwortet, Indexer
    ohne Cloudflare-Prüfung verhalten sich weiterhin wie bisher, und der Tag hindert einen Indexer nicht daran, mit Radarr
-   und Sonarr zu synchronisieren (die Apps, die Homedroid einrichtet, haben keine Tags).
+   und Sonarr zu synchronisieren (die Apps, die Super Homedroid einrichtet, haben keine Tags).
 
-Wenn ein Indexer den Solver nie nutzen soll, entferne seinen Tag `flaresolverr`: Homedroid
+Wenn ein Indexer den Solver nie nutzen soll, entferne seinen Tag `flaresolverr`: Super Homedroid
 merkt sich, dass es diesen Indexer getaggt hat, und setzt den Tag nicht wieder.
 
 > [!IMPORTANT]
 > **Einen neuen Indexer hinter einer Cloudflare-Prüfung hinzufügen?** Prowlarr testet ihn beim Hinzufügen,
-> bevor Homedroid ihn taggen kann (der Indexer existiert noch nicht), daher wird das erste **Save** mit
+> bevor Super Homedroid ihn taggen kann (der Indexer existiert noch nicht), daher wird das erste **Save** mit
 > „blocked by CloudFlare Protection“ abgelehnt. Entweder:
 > 1. Klicke ein zweites Mal auf **Save**, ohne etwas zu ändern: Prowlarr speichert ihn dann trotzdem. Warte etwa
 >    15 Sekunden, bis der Tag zugewiesen wurde, und klicke beim Indexer auf **Test**; oder
@@ -121,12 +119,12 @@ Es wird jeweils nur eine Prüfung gleichzeitig ausgeführt.
 - **API-Schlüssel.** Der Schlüssel jeder App steht unter Settings → General. Im Terminal gibt der Befehl
   `/usr/local/lib/homedroid/media-stack keys` alle API-Schlüssel aus.
 - **Updates.** Diese Apps aktualisieren sich nicht selbst; ihr integrierter Updater ist deaktiviert. Nutze
-  **Aktualisieren** bei der App in Homedroid, wenn ein neues Homedroid-Release neuere Versionen mitbringt.
+  **Aktualisieren** bei der App in Super Homedroid, wenn ein neues Super-Homedroid-Release neuere Versionen mitbringt.
 - **qBittorrent-Login.** Seine Web-Oberfläche verlangt bei jeder Verbindung ein Passwort, auch vom
-  Handy selbst. Homedroid erzeugt eines (Benutzer `admin`), zeigt es auf der qBittorrent-Karte an und nutzt
+  Handy selbst. Super Homedroid erzeugt eines (Benutzer `admin`), zeigt es auf der qBittorrent-Karte an und nutzt
   es für Radarr, Sonarr, Prowlarr und den Befehl `torrent`. Wenn du es in qBittorrent änderst, trage das
   neue in `/var/lib/qbittorrent/.homedroid-webui` und in den Download-Client-Einstellungen dieser Apps ein.
-- **Neu verbinden.** Damit Homedroid eine Verbindung erneut herstellt, lösche im Terminal die Verbindungsmarkierung
+- **Neu verbinden.** Damit Super Homedroid eine Verbindung erneut herstellt, lösche im Terminal die Verbindungsmarkierung
   und warte ein paar Minuten, zum Beispiel
   `rm /var/lib/radarr/.homedroid-linked-qbittorrent` für Radarrs qBittorrent-Verbindung.
 - **Von außerhalb deines Zuhauses.** Über Tailscale funktionieren die Apps wie zu Hause. Stelle
