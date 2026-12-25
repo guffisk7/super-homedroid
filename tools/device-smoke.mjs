@@ -77,9 +77,15 @@ async function tap(value, attribute = 'text', seconds = 120) {
   shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`);
 }
 
-function wake() {
-  shell('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; true');
-  if (/(mDreamingLockscreen|isStatusBarKeyguard|mShowingLockscreen)=true/.test(tryShell('dumpsys window'))) throw new Error('the phone is locked: remove its screen lock for the test, or unlock it and run this again');
+const locked = () => /(mDreamingLockscreen|isStatusBarKeyguard|mShowingLockscreen)=true/.test(tryShell('dumpsys window'));
+/** Screen on and past a lock that only needs a swipe. One with a PIN stays: that is its owner's to open. */
+async function wake() {
+  shell('input keyevent KEYCODE_WAKEUP');
+  for (let i = 0; i < 8; i++) {
+    shell('wm dismiss-keyguard; true'); await sleep(1500);
+    if (!locked()) return;
+  }
+  throw new Error('the phone is locked: turn its screen lock off for the tests, or unlock it and run this again');
 }
 
 /** The generated password, read from the app's own "Dashboard login" sheet. */
@@ -120,7 +126,7 @@ async function answers(m) {
   await until(`${m.name} on port ${m.port}`, EMULATOR ? 240 : 600, async () => (await fetch(`http://127.0.0.1:${m.here}/`)).status < 400);
 }
 async function startServer() {
-  wake();
+  await wake();
   shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`);
   // The screen can be redrawn under an open dialog, which closes it: then once more.
   for (let i = 0; !password; i++) try { await readPassword(); } catch (e) { if (i === 2) throw e; shell('input keyevent KEYCODE_WAKEUP'); }
@@ -146,7 +152,7 @@ try {
   const prop = n => shell(`getprop ${n}`).trim(), abi = prop('ro.product.cpu.abi');
   console.log(`info ${prop('ro.product.manufacturer')} ${prop('ro.product.model')}, Android ${prop('ro.build.version.release')}, ${abi}, kernel ${shell('uname -r').trim()}`);
   since = shell("date '+%m-%d %H:%M:%S.000'").trim();
-  wake();
+  await wake();
   const apk = process.env.APK || await (await import('./fetch-apk.mjs')).fetchApk(abi);
   if (tryShell(`pm path ${PKG}`).trim()) { adb('uninstall', PKG); console.log('info removed the copy that was installed'); }
   try { adb('install', '-g', apk); } catch (e) {
@@ -190,8 +196,31 @@ try {
 
   await vitals(`${wanted.length - failed.length} store apps running`);
 
+  // Android can kill the app at any time: everything has to come back, as installed.
+  const kept = wanted.filter(m => !failed.includes(m.id));
+  shell(`am force-stop ${PKG}`); await sleep(3000);
+  await startServer();
+  for (const m of kept) {
+    try {
+      await answers(m);
+      const x = await find(m.id);
+      if (!x.installed || x.update?.status !== 'current') throw new Error('is not as it was installed');
+    } catch (e) { failed.push(m.id); console.log(`FAIL ${m.id} after a restart: ${e.message}`); }
+  }
+  if (kept.every(m => !failed.includes(m.id))) console.log(`ok   ${kept.length} apps come back after the app was killed`);
+
+  let gone;
+  if (kept.length) {
+    const m = gone = kept[0];
+    await api(`modules/${m.id}/remove`, {deleteData: true});
+    await job(`removing ${m.name}`, 5);
+    if ((await find(m.id)).installed) throw new Error(`${m.id} is still installed`);
+    console.log(`ok   ${m.id}: removed`);
+  }
+  shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`); await sleep(4000); shot('home-with-apps');
+
   // In a drawer with the screen off is how an old phone spends its life, and when Android likes to stop things.
-  const alive = wanted.filter(m => !failed.includes(m.id));
+  const alive = wanted.filter(m => !failed.includes(m.id) && m !== gone); // the screen may lock now, so nothing after this needs it
   if (IDLE_MIN > 0) {
     const pid = shell(`pidof ${PKG}`).trim(), counted = async () => Object.fromEntries((await api('modules')).apps.map(a => [a.id, a.restarts || 0]));
     const before = await counted();
@@ -206,30 +235,7 @@ try {
       else console.log(`ok   everything kept running for ${IDLE_MIN} min with the screen off`);
       await vitals('after that');
     }
-    wake();
   }
-
-  // Android can kill the app at any time: everything has to come back, as installed.
-  const kept = wanted.filter(m => !failed.includes(m.id));
-  shell(`am force-stop ${PKG}`); await sleep(3000);
-  await startServer();
-  for (const m of kept) {
-    try {
-      await answers(m);
-      const x = await find(m.id);
-      if (!x.installed || x.update?.status !== 'current') throw new Error('is not as it was installed');
-    } catch (e) { failed.push(m.id); console.log(`FAIL ${m.id} after a restart: ${e.message}`); }
-  }
-  if (kept.every(m => !failed.includes(m.id))) console.log(`ok   ${kept.length} apps come back after the app was killed`);
-
-  if (kept.length) {
-    const m = kept[0];
-    await api(`modules/${m.id}/remove`, {deleteData: true});
-    await job(`removing ${m.name}`, 5);
-    if ((await find(m.id)).installed) throw new Error(`${m.id} is still installed`);
-    console.log(`ok   ${m.id}: removed`);
-  }
-  shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`); await sleep(4000); shot('home-with-apps');
 } catch (e) {
   failed.push('server');
   console.log(`FAIL ${e.message}`);
