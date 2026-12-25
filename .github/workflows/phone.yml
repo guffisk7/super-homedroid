@@ -29,7 +29,7 @@ jobs:
   phone:
     if: github.event.repository.private
     runs-on: [self-hosted, phone]
-    timeout-minutes: 240
+    timeout-minutes: 330
     defaults:
       run:
         # PowerShell scripts are off by default on Windows.
@@ -50,4 +50,5 @@ jobs:
           BUILD_RUN: ${{ inputs.build_run }}
           GH_TOKEN: ${{ github.token }}
           SHOTS_IN_LOG: "1"
+          UNLOCK_MIN: "180"
         run: node tools/device-smoke.mjs "%RUNNER_TEMP%\phone" "%APPS%"

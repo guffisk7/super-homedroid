@@ -9,6 +9,8 @@
 //
 //   APK          the APK to install; without it, the newest build of main is fetched (tools/fetch-apk.mjs)
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
+//                With a PIN on the phone this is skipped, because nobody could start the next check after it.
+//   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -79,7 +81,13 @@ async function tap(value, attribute = 'text', seconds = 120) {
 
 const locked = () => /(mDreamingLockscreen|isStatusBarKeyguard|mShowingLockscreen)=true/.test(tryShell('dumpsys window'));
 /** Screen on and past a lock that only needs a swipe. One with a PIN stays: that is its owner's to open. */
+const needsPin = () => /deviceLocked=1/.test(tryShell('dumpsys trust'));
 async function wake() {
+  const end = Date.now() + Number(process.env.UNLOCK_MIN || 0) * 60_000;
+  if (needsPin() && Date.now() < end) {
+    console.log(`info waiting up to ${process.env.UNLOCK_MIN} min for someone to unlock the phone`);
+    while (needsPin() && Date.now() < end) await sleep(10_000);
+  }
   shell('input keyevent KEYCODE_WAKEUP');
   for (let i = 0; i < 8; i++) {
     shell('wm dismiss-keyguard; true'); await sleep(1500);
@@ -224,7 +232,8 @@ try {
 
   // In a drawer with the screen off is how an old phone spends its life, and when Android likes to stop things.
   const alive = wanted.filter(m => !failed.includes(m.id) && m !== gone); // the screen may lock now, so nothing after this needs it
-  if (IDLE_MIN > 0) {
+  if (IDLE_MIN > 0 && /\bsecure=true/.test(tryShell('dumpsys window'))) console.log('info skipped the check with the screen off: the phone has a PIN and would lock');
+  else if (IDLE_MIN > 0) {
     const pid = shell(`pidof ${PKG}`).trim(), counted = async () => Object.fromEntries((await api('modules')).apps.map(a => [a.id, a.restarts || 0]));
     const before = await counted();
     shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP');
