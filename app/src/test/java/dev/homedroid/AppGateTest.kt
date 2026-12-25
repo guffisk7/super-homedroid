@@ -218,7 +218,7 @@ class AppGateTest {
         keepAliveApp(got).use { server ->
             gate.stop()
             gate = AppGate("X", 0, server.localPort, keyAuth(server.localPort), cookieName = "c", session = { false },
-                login = { _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
+                login = { _, _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
             gate.start()
             val r = send("GET /static/x HTTP/1.1\r\nHost: phone\r\nX-API-Key: realkey\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n" +
                 "POST /admin HTTP/1.1\r\nHost: phone\r\nContent-Length: 0\r\n\r\n")
@@ -235,7 +235,7 @@ class AppGateTest {
         keepAliveApp(got).use { server ->
             gate.stop()
             gate = AppGate("X", 0, server.localPort, keyAuth(server.localPort), cookieName = "c", session = { false },
-                login = { _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
+                login = { _, _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
             gate.start()
             Socket(InetAddress.getLoopbackAddress(), gate.localPort).use { s ->
                 s.getOutputStream().write(("GET /open HTTP/1.1\r\nHost: phone\r\nX-API-Key: realkey\r\n\r\nGET /admin HTTP/1.1\r\nHost: phone\r\n\r\n").toByteArray())
@@ -257,7 +257,7 @@ class AppGateTest {
         var signedIn = true
         gate.stop()
         gate = AppGate("X", 0, app.localPort, cookieName = "c", session = { signedIn },
-            login = { _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
+            login = { _, _, _ -> Result.failure(Exception("no")) }, bindAddress = InetAddress.getLoopbackAddress())
         gate.start()
         Socket(InetAddress.getLoopbackAddress(), gate.localPort).use { s ->
             s.soTimeout = 5000
@@ -274,7 +274,7 @@ class AppGateTest {
         var on = false
         gate.stop()
         gate = AppGate("X", 0, app.localPort, cookieName = "c", session = { false },
-            login = { _, _ -> Result.failure(Exception("no")) }, enforce = { on }, bindAddress = InetAddress.getLoopbackAddress())
+            login = { _, _, _ -> Result.failure(Exception("no")) }, enforce = { on }, bindAddress = InetAddress.getLoopbackAddress())
         gate.start()
         assertEquals(200, get("/rest/system", "Accept: application/json\r\n").status)
         assertTrue("the app's Host is kept", seen.last().contains("Host: phone\r\n"))
@@ -286,7 +286,7 @@ class AppGateTest {
         var on = false
         gate.stop()
         gate = AppGate("X", 0, app.localPort, cookieName = "c", session = { false },
-            login = { _, _ -> Result.failure(Exception("no")) }, enforce = { on }, bindAddress = InetAddress.getLoopbackAddress())
+            login = { _, _, _ -> Result.failure(Exception("no")) }, enforce = { on }, bindAddress = InetAddress.getLoopbackAddress())
         gate.start()
         Socket(InetAddress.getLoopbackAddress(), gate.localPort).use { s ->
             s.soTimeout = 5000

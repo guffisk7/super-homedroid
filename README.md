@@ -9,7 +9,7 @@ Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its ow
 It is unofficial and not affiliated with Homedroid.
 
 > **Status: early.** There is no release to download yet. So far this is Homedroid 2.1.0 with a new
-> identity and an app store; the rest of the [plan](#plan) is still to come.
+> identity, an app store, a new dashboard, HTTPS and two-step login; the [plan](#plan) says what is next.
 
 ## What it does
 
@@ -18,6 +18,7 @@ It is unofficial and not affiliated with Homedroid.
 - Restarts what crashes, starts on boot, and keeps running with the screen off.
 - Gives you a web dashboard for apps, files, terminal, backups, domains, logs and Git deployments.
 - Reaches you anywhere through Tailscale or a Cloudflare Tunnel.
+- Encrypts itself and its apps on your own network, and can ask for a code at login.
 - Uses the phone itself: camera, on-phone AI, Wi-Fi repeater, IR blaster, MacroPads.
 - Joins several phones into a cluster.
 
@@ -27,8 +28,9 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 
 1. ~~An app store that loads signed modules without an app update.~~ Done.
 2. ~~A new dashboard.~~ Done: a new Home, Modules page and look.
-3. More integrations. Under way: sixteen store apps so far.
-4. HTTPS and two-factor login.
+3. More integrations. Under way: seventeen store apps so far.
+4. ~~HTTPS and two-step login.~~ Done.
+5. The first release.
 
 ## Modules
 
@@ -91,6 +93,7 @@ app](store/README.md).
 
 | Store app | Memory | CPU |
 | --- | --- | --- |
+| Actual Budget | 100–200 MB | low |
 | changedetection.io | 110–250 MB | low |
 | ezBookkeeping | 30–80 MB | low |
 | FreshRSS | 40–100 MB | low |
@@ -114,7 +117,8 @@ app](store/README.md).
   Homedroid or read its data. Both use the same ports: run only one of the two servers at a time.
 - **Modules are not isolated from each other.** They all run as the same Android app, so install only
   what you trust.
-- **The dashboard is plain HTTP on your network.** Use Tailscale or a Cloudflare Tunnel from outside.
+- **The dashboard starts out on plain HTTP.** [Switch to HTTPS](docs/guides/https.md), which takes one step per device,
+  and use Tailscale or a Cloudflare Tunnel from outside.
 - [What each permission is for](docs/permissions.md) and [why Play Protect may warn](docs/guides/play-protect.md).
 
 ## Build it

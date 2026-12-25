@@ -27,6 +27,13 @@ and even `http://localhost:8000` — is rejected by the Web Vault with
 *"Insecure URL not allowed. All URLs must use HTTPS."* Because Vaultwarden binds to
 `127.0.0.1:8000`, reach it through one of the HTTPS options below:
 
+### At home: Super Homedroid's own HTTPS (simplest)
+
+Super Homedroid serves Vaultwarden at `https://<phone-ip>:28000` by itself. Install the phone's certificate once on each
+device, as described in [HTTPS and two-step login](https.md), then press **Open** on the Vaultwarden card. In the Bitwarden
+apps, enter the same address as the self-hosted server. It works on your own network and over Tailscale; for access from
+anywhere without Tailscale, use option 1.
+
 ### Option 1: Cloudflare Tunnel (recommended for all Bitwarden apps)
 
 Cloudflare Tunnel gives your phone a valid public `https://` address with no router port

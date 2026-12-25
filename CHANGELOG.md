@@ -14,7 +14,7 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
   companion and its virtual camera.
 - Credits to Homedroid in the phone's Settings and the dashboard's Settings.
 - App store: apps that are described by data alone (`store/modules/`) and can reach phones without an app
-  update. There are sixteen: changedetection.io,
+  update. There are seventeen: Actual Budget, changedetection.io,
   ezBookkeeping, FreshRSS, Gitea, Homebox, IT Tools, Kavita, linkding, Mealie, Memos, ntfy, Paperless-ngx,
   Radicale, SearXNG, Uptime Kuma and Vikunja.
   Looking for new apps online is off until you turn it on, and only a list signed by this project counts.
@@ -25,6 +25,10 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
   are for, and Not installed shows only those.
 - New colours and a heading font (Rubik) for the default light and dark themes, menu groups that fold, and
   Backups under Files & Data.
+- HTTPS for the dashboard and every app, with a certificate the phone makes itself and that is only good for private
+  addresses. HTTPS only can be switched on. See [the guide](docs/guides/https.md).
+- Two-step login with an authenticator app, recovery codes and browsers that are remembered for 30 days.
+- Vaultwarden opens at home without a tunnel.
 - The dashboard translates sentences that are redrawn while the page is open.
 - `tools/device-smoke.mjs`: installs the app on an emulator or a test phone and uses it, without root.
 - `tools/rebrand.py` and `docs/UPSTREAM.md` for taking in new Homedroid releases.
