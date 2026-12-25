@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Super Homedroid">
+  <title>Super Homedroid</title>
+  <!-- Cape, flying out behind the phone -->
+  <path d="M96 62 C70 92 42 118 20 176 C40 170 52 176 62 192 C74 180 88 182 100 198 L128 198 L128 62 Z" fill="#ff5a3c"/>
+  <path d="M96 62 C84 100 72 136 62 192 C74 180 88 182 100 198 L128 198 L128 62 Z" fill="#d93a22"/>
+  <!-- Phone -->
+  <rect x="90" y="22" width="126" height="212" rx="28" fill="#8b7bf0"/>
+  <rect x="102" y="38" width="102" height="180" rx="16" fill="#1a1433"/>
+  <!-- Clasp of the cape -->
+  <path d="M90 60 L114 54 L114 72 L90 84 Z" fill="#ff5a3c"/>
+  <!-- Home -->
+  <path d="M153 88 L192 124 H182 V160 H124 V124 H114 Z" fill="#ffb52e" stroke="#ffb52e" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Rising chevron: the super part -->
+  <path d="M137 146 L153 130 L169 146" fill="none" stroke="#1a1433" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Server lights -->
+  <circle cx="131" cy="190" r="6" fill="#ffb52e"/>
+  <circle cx="153" cy="190" r="6" fill="#ffb52e"/>
+  <circle cx="175" cy="190" r="6" fill="#ff5a3c"/>
+</svg>
