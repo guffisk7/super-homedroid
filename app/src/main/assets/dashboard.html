@@ -3200,7 +3200,8 @@ const DASH_ROWS = [
   ['Each one gets you in once if you lose your authenticator. Keep them somewhere other than your phone; they are not shown again.', 'Cada um permite entrar uma vez se você perder o autenticador. Guarde-os fora do celular; eles não aparecem de novo.', 'يتيح لك كل رمز الدخول مرة واحدة إذا فقدت تطبيق المصادقة. احفظها في مكان غير هاتفك، فلن تظهر مجددًا.', 'Каждый код пускает один раз, если аутентификатор потерян. Храните их не на телефоне: больше они не появятся.', 'Mit jedem kommst du einmal hinein, falls du deinen Authenticator verlierst. Bewahre sie nicht nur auf dem Handy auf; sie werden nicht noch einmal angezeigt.'],
   ['Recovery codes copied', 'Códigos de recuperação copiados', 'تم نسخ رموز الاسترداد', 'Коды восстановления скопированы', 'Wiederherstellungscodes kopiert'],
   ['Scan this with your authenticator app', 'Escaneie com seu app autenticador', 'امسح هذا بتطبيق المصادقة', 'Отсканируйте приложением-аутентификатором', 'Scanne das mit deiner Authenticator-App'],
-  ['Can’t scan it? Type in this key: %1', 'Não consegue escanear? Digite esta chave: %1', 'لا يمكنك المسح؟ اكتب هذا المفتاح: %1', 'Не получается отсканировать? Введите ключ: %1', 'Scannen geht nicht? Gib diesen Schlüssel ein: %1'],
+  ['Can’t scan it? Type in this key:', 'Não consegue escanear? Digite esta chave:', 'لا يمكنك المسح؟ اكتب هذا المفتاح:', 'Не получается отсканировать? Введите ключ:', 'Scannen geht nicht? Gib diesen Schlüssel ein:'],
+  ['Nothing to change here: you are on the phone itself, or on an address that is already encrypted on the way. To use HTTPS on another device, open its dashboard address there.', 'Nada a mudar aqui: você está no próprio celular ou em um endereço que já é criptografado no caminho. Para usar HTTPS em outro aparelho, abra nele o endereço do painel.', 'لا شيء لتغييره هنا: أنت على الهاتف نفسه أو على عنوان مشفّر أصلًا في الطريق. لاستخدام HTTPS على جهاز آخر، افتح عنوان لوحة التحكم عليه.', 'Здесь ничего менять не нужно: вы на самом телефоне или на адресе, который уже зашифрован в пути. Чтобы включить HTTPS на другом устройстве, откройте на нём адрес панели.', 'Hier ist nichts zu ändern: Du bist auf dem Handy selbst oder auf einer Adresse, die unterwegs schon verschlüsselt ist. Für HTTPS auf einem anderen Gerät öffne dort die Adresse des Dashboards.'],
   ['Two-step login is on. Other browsers have been signed out.', 'O login em duas etapas está ativo. Os outros navegadores foram desconectados.', 'تسجيل الدخول بخطوتين مفعّل. سُجّل خروج المتصفحات الأخرى.', 'Двухэтапный вход включён. В других браузерах выполнен выход.', 'Die Anmeldung in zwei Schritten ist an. Andere Browser wurden abgemeldet.'],
   ['Make new codes', 'Criar novos códigos', 'إنشاء رموز جديدة', 'Создать новые коды', 'Neue Codes erstellen'],
   ['The old ones stop working.', 'Os antigos deixam de funcionar.', 'تتوقف الرموز القديمة عن العمل.', 'Старые перестанут работать.', 'Die alten funktionieren dann nicht mehr.'],
@@ -3495,10 +3496,14 @@ function appUrl(port, https = false) {
   if (secure && location.hostname !== 'localhost' && (https || page && directHost(h))) return `https://${urlHost(h)}:${secure}`;
   return `${page && !directHost(h) ? 'https' : 'http'}://${urlHost(h)}:${port}`;
 }
-/** This dashboard's secure address, when the page came over plain HTTP from the phone itself; else null. */
-function secureSelf() {
+/**
+ * This dashboard's secure address, when the page came over plain HTTP; null if it needs none: on the phone itself, or
+ * already encrypted. The certificate doesn't know a name the router gave the phone, so then it is the phone's [ip].
+ */
+function secureSelf(ip, port) {
   const {protocol, hostname, host} = location;
-  return protocol === 'http:' && directHost(hostname) && !/^(localhost|127\.|\[::1\])/.test(hostname) ? `https://${host}/` : null;
+  if (protocol === 'https:' || /^(localhost$|127\.|\[::1\])/.test(hostname)) return null;
+  return directHost(hostname) ? `https://${host}/` : ip ? `https://${urlHost(ip)}:${port}/` : null;
 }
 function ago(sec) {
   if (sec < 3600) return Math.max(1, Math.floor(sec / 60)) + ' min';
@@ -13498,15 +13503,17 @@ function httpsHtml(h, secure) {
   const install = `<div class="row" style="flex-wrap:wrap"><a class="btn${h.secure ? '' : ' primary'} sm" href="/ca.crt" download="super-homedroid.crt">${icon('download')}Download certificate</a></div>${steps}
     <div class="hint">It can only vouch for addresses on home networks, never for a website. To be sure it is the right one, compare its fingerprint with the phone app under Settings → HTTPS certificate:</div>
     <div class="hint mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(h.fingerprint)}</div>`;
+  const other = `<details><summary>Install the certificate on another device</summary><div class="ipcam-stack" style="margin-top:12px">${install}</div></details>`;
+  if (!h.secure && !secure) return `<div class="hint">Nothing to change here: you are on the phone itself, or on an address that is already encrypted on the way. To use HTTPS on another device, open its dashboard address there.</div>${other}`;
   if (!h.secure) return `<div class="row">${icon('alert')}<b>This connection is not encrypted</b></div>
     <div class="hint">Anyone on this network could read your password. The phone also answers over HTTPS, on the same port.</div>
     <h3>1. Install this phone’s certificate on this device, once</h3>${install}
     <h3>2. Open the secure address</h3>
-    <div class="row" style="flex-wrap:wrap">${secure ? `<a class="btn primary sm" href="${esc(secure)}#settings">${icon('lock')}Open it securely</a>` : ''}<span class="hint">Without the certificate your browser warns you first; you can still go on.</span></div>`;
+    <div class="row" style="flex-wrap:wrap"><a class="btn primary sm" href="${esc(secure)}#settings">${icon('lock')}Open it securely</a><span class="hint">Without the certificate your browser warns you first; you can still go on.</span></div>`;
   return `<div class="row">${icon('lock')}<b>This connection is encrypted</b></div>
     <label class="check"><input type="checkbox" data-act="httpsOnly" style="width:auto"${h.only ? ' checked' : ''}> <span>HTTPS only: send everyone who uses http:// here</span></label>
     <div class="hint">Direct Share and the desktop app still work without it. Your apps open securely as long as you are on the secure address.</div>
-    <details><summary>Install the certificate on another device</summary><div class="ipcam-stack" style="margin-top:12px">${install}</div></details>`;
+    ${other}`;
 }
 function twoStepHtml(t) {
   if (!t.on) return `<div class="hint">Ask for a code from an app like Google Authenticator, Aegis or 1Password after the password, so a stolen password isn’t enough. Viewers and API tokens don’t need one.</div>
@@ -13519,7 +13526,7 @@ function twoStepHtml(t) {
       <button class="btn" type="button" data-act="twoStepOff">Turn off</button></div>
     <div class="hint">Lost everything? Turn it off in the phone app, under Settings → Two-step login.</div>`;
 }
-function paintSecurity(s) { setHTML($('#httpsBox'), httpsHtml(s.https, secureSelf())); setHTML($('#twoStepBox'), twoStepHtml(s.twoStep)); }
+function paintSecurity(s) { setHTML($('#httpsBox'), httpsHtml(s.https, secureSelf(s.https?.address || location.hostname, s.https?.port))); setHTML($('#twoStepBox'), twoStepHtml(s.twoStep)); }
 async function renderSecurity() {
   if (node) {
     const text = '<div class="hint">Change this on that phone’s own dashboard.</div>';
@@ -13566,7 +13573,8 @@ Object.assign(ACT, {
     if (!setup) return;
     const done = await securityDialog({title: 'Scan this with your authenticator app', confirm: 'Turn on', send: f => twoStepPost('confirm', {code: f.code.value}),
       body: `<div style="width:200px;margin:0 auto">${qrSvg(qrEncode(setup.uri), 'QR code for your authenticator app')}</div>
-        <div class="hint">Can’t scan it? Type in this key: <span class="mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(setup.secret.match(/.{1,4}/g).join(' '))}</span></div>${codeField}`});
+        <div class="hint">Can’t scan it? Type in this key:</div>
+        <div class="hint mono" dir="ltr" translate="no" style="overflow-wrap:anywhere">${esc(setup.secret.match(/.{1,4}/g).join(' '))}</div>${codeField}`});
     if (done) { await showRecovery(done.recovery); toast('Two-step login is on. Other browsers have been signed out.'); }
     renderSecurity();
   },

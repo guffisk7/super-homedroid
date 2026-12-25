@@ -586,7 +586,7 @@ class Dashboard(private val ctx: Context) {
     private fun securityJson(r: Request) = JSONObject()
         .put("https", https?.let {
             JSONObject().put("secure", r.tls).put("only", cfg.httpsOnly).put("name", it.name).put("fingerprint", it.fingerprint)
-                .put("until", it.certificate.notAfter.time).put("port", cfg.dashboardPort)
+                .put("until", it.certificate.notAfter.time).put("port", cfg.dashboardPort).put("address", Device.dashboardIpv4(ctx) ?: JSONObject.NULL)
         } ?: JSONObject.NULL)
         .put("twoStep", JSONObject().put("on", needsCode()).put("recoveryLeft", twoStep.recoveryLeft).put("trusted", auth.trustedBrowsers))
 

@@ -29,9 +29,11 @@ test('apps open securely from a secure dashboard, and an app that needs HTTPS al
   assert.equal(links('http://localhost:8800').appUrl(5006, true), 'http://127.0.0.1:5006', 'the panel on the phone itself');
   assert.equal(links('https://192.168.1.23:8800', {node: 'other'}).appUrl(8096), 'http://192.168.1.77:8096', 'another phone has a certificate of its own');
 });
-test('only a page that came unencrypted from the phone itself is offered the secure address', () => {
+test('only a page that came unencrypted over the network is offered the secure address', () => {
   assert.equal(links('http://192.168.1.23:8800').secureSelf(), 'https://192.168.1.23:8800/');
-  for (const a of ['https://192.168.1.23:8800', 'http://localhost:8800', 'http://127.0.0.1:8800', 'http://home.example.com']) assert.equal(links(a).secureSelf(), null, a);
+  assert.equal(links('http://phone.lan:8800').secureSelf('192.168.1.23', 8800), 'https://192.168.1.23:8800/', 'the certificate lacks that name');
+  assert.equal(links('http://phone.lan:8800').secureSelf(), null, 'on the login page, where the address is not known');
+  for (const a of ['https://192.168.1.23:8800', 'http://localhost:8800', 'http://127.0.0.1:8800', 'https://home.example.com']) assert.equal(links(a).secureSelf(), null, a);
 });
 
 const ui = vm.createContext({esc: s => String(s ?? '').replace(/</g, '&lt;'), icon: n => `<i-${n}/>`, ACT: {}, navigator: {userAgent: '', maxTouchPoints: 0}});
@@ -51,6 +53,8 @@ test('HTTPS only can be switched on the secure address alone', () => {
   const safe = ui.api.httpsHtml({...h, secure: true, only: true}, null);
   assert.match(safe, /data-act="httpsOnly"[^>]* checked/); assert.match(safe, /AB:CD/);
   assert.match(ui.api.httpsHtml(null, null), /not available/);
+  const panel = ui.api.httpsHtml(h, null);
+  assert.match(panel, /Nothing to change here/); assert.doesNotMatch(panel, /not encrypted|httpsOnly/, 'on the phone itself or behind a tunnel');
   assert.match(ui.api.twoStepHtml({on: false}), /twoStepOn/);
   assert.match(ui.api.twoStepHtml({on: true, recoveryLeft: 0, trusted: 0}), /No recovery codes left/);
   assert.doesNotMatch(ui.api.twoStepHtml({on: true, recoveryLeft: 3, trusted: 0}), /twoStepForget/);
