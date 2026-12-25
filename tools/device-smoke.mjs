@@ -63,9 +63,9 @@ async function until(what, seconds, check) {
 }
 
 /** Taps the control whose [attribute] is [value], once it has stopped moving: screens slide in. */
-async function tap(value, attribute = 'text') {
+async function tap(value, attribute = 'text', seconds = 120) {
   let last = '';
-  const node = await until(`"${value}" on screen`, 120, () => {
+  const node = await until(`"${value}" on screen`, seconds, () => {
     const xml = screen(), found = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes(`${attribute}="${value}"`));
     const still = found && found === last;
     last = found;
@@ -86,7 +86,7 @@ function wake() {
 async function readPassword() {
   await tap('Password');
   await until('the password dialog', 30, () => screen().includes('text="Dashboard login"'));
-  await tap('Show password', 'content-desc');
+  await tap('Show password', 'content-desc', 30);
   const field = await until('the password', 30, () => {
     const nodes = [...screen().matchAll(/<node [^>]*>/g)].map(m => m[0]), edit = nodes.find(n => n.includes('class="android.widget.EditText"')) || '';
     const text = /text="([^"]*)"/.exec(edit);
@@ -122,8 +122,11 @@ async function answers(m) {
 async function startServer() {
   wake();
   shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`);
-  if (!password) await readPassword();
-  await tap('Start server');
+  // The screen can be redrawn under an open dialog, which closes it: then once more.
+  for (let i = 0; !password; i++) try { await readPassword(); } catch (e) { if (i === 2) throw e; shell('input keyevent KEYCODE_WAKEUP'); }
+  // It starts by itself when the phone has only just booted.
+  const button = await until('the start button', 60, () => /text="(Start|Stop) server"/.exec(screen()));
+  if (button[1] === 'Start') await tap('Start server');
   dashboard ||= forward(8800);
   await until('the dashboard', 180, () => api('login', {password}));
 }
