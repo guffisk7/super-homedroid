@@ -344,6 +344,7 @@
     <string name="settings_days_weekends">周末</string>
     <string name="settings_hours_short">%1$d 小时</string>
     <string name="settings_version">Super Homedroid %1$s\n让旧手机变成家用服务器。</string>
+    <string name="settings_credit">基于 Sudipta Goswami 及贡献者开发的 Homedroid。\n以 GPL-3.0 发布的自由软件，与 Homedroid 无隶属关系。</string>
     <string name="settings_burn_in_on_body">总览界面空闲时会变成暗色时钟，每分钟移动一次</string>
     <string name="settings_burn_in_off_body">关闭：屏幕打开时，总览界面保持原样</string>
     <string name="settings_minutes_short">%1$d 分钟</string>

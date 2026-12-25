@@ -244,6 +244,9 @@ class SettingsActivity : MobileActivity() {
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER
         }, design.lp(top = Space.MD))
+        page.addView(design.text(getString(R.string.settings_credit), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
+            gravity = android.view.Gravity.CENTER
+        }, design.lp(top = Space.SM))
 
         bind()
         if (savedInstanceState == null) design.enter(page)

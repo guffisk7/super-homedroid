@@ -355,6 +355,7 @@
     <string name="settings_days_weekends">По выходным</string>
     <string name="settings_hours_short">%1$d ч</string>
     <string name="settings_version">Super Homedroid %1$s\nВаш старый телефон — теперь домашний сервер.</string>
+    <string name="settings_credit">Основано на Homedroid, авторы: Sudipta Goswami и участники проекта.\nСвободное ПО под лицензией GPL-3.0. Не связано с Homedroid.</string>
     <string name="settings_burn_in_on_body">Нетронутый Обзор превращается в тусклые часы, сдвигающиеся каждую минуту</string>
     <string name="settings_burn_in_off_body">Выключено: Обзор остаётся как есть, пока экран включён</string>
     <string name="settings_minutes_short">%1$d мин</string>

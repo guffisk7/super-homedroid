@@ -41,9 +41,9 @@ android {
         applicationId = if (providers.gradleProperty("cameraTest").orNull == "true") "io.github.guffisk7.superhomedroid.cameratest" else "io.github.guffisk7.superhomedroid"
         minSdk = 26
         targetSdk = 36
-        // Reserve ten Android version codes per release (2.1.0 = 21000, 0.9.9 = 9090).
-        versionCode = 21000
-        versionName = "2.1.0"
+        // Reserve ten Android version codes per release (0.1.0 = 1000, 1.2.3 = 12030).
+        versionCode = 1000
+        versionName = "0.1.0"
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
     }
 
