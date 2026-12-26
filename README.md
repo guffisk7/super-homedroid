@@ -163,7 +163,8 @@ dashboard without a phone.
    `app/src/main/assets/store-keys.pem`.
 2. Set the version in `app/build.gradle.kts`, and write `docs/releases/v<version>.md`.
 3. Run the Release workflow with "rehearse" on, which does everything but publish.
-4. Push the tag `v<version>`. GitHub Actions builds, signs and publishes the release.
+4. Push the tag `v<version>`, or publish an empty release with that new tag on GitHub: the workflow adds the files
+   and the notes. GitHub Actions builds, signs and publishes the release.
 
 [docs/UPSTREAM.md](docs/UPSTREAM.md) explains how new Homedroid releases are merged.
 

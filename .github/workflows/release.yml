@@ -121,8 +121,10 @@ jobs:
           { cat "docs/releases/$TAG.md"; printf '\n**Signed with the key** (SHA-256)  \n`%s`\n' "$SIGNER"; } > "$notes"
           if [ -n "$REHEARSE" ]; then cat "$notes" dist/SHA256SUMS; echo "::notice::Rehearsal: nothing was published"; exit 0; fi
           pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
+          # It exists already when the tag was made on GitHub's "new release" page, or when a release is built again.
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --title "Super Homedroid ${TAG#v}" --notes-file "$notes"
           else
             gh release create "$TAG" dist/* --title "Super Homedroid ${TAG#v}" --notes-file "$notes" $pre
           fi
