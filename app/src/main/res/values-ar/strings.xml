@@ -645,7 +645,7 @@
     <string name="apps_alpine_move_title">نقل Alpine Linux إلى الإصدار %1$s؟</string>
     <string name="apps_alpine_move_body">يقوم هذا التحديث بنقل Alpine Linux إلى الإصدار %1$s وترقية جميع حزم Alpine المثبّتة، وليس الحزمة التي اخترتها فقط. ستُعاد تشغيل التطبيقات عند الانتهاء.</string>
     <string name="apps_alpine_move_heading">قفزات كبيرة في الإصدارات ضمن تطبيقاتك:</string>
-    <string name="apps_alpine_move_jump_jellyfin">Jellyfin 10.11 ← 12.3 يرحّل قاعدة بياناته ولا يمكن التراجع عن ذلك.</string>
+    <string name="apps_alpine_move_jump_jellyfin">\u200FJellyfin 10.11 ← 12.3 يرحّل قاعدة بياناته ولا يمكن التراجع عن ذلك.</string>
     <string name="apps_alpine_move_jump_adguard">AdGuard Home 0.107 ← 1.0.</string>
     <string name="apps_alpine_move_jump_ffmpeg">يحصل ffmpeg على تحديث رئيسي (8 ← 9؛ وffmpeg الخاص بـ Jellyfin من 7 ← 8).</string>
     <string name="apps_alpine_move_backup">خذ نسخة احتياطية أولاً. انسخ بيانات تطبيقاتك إلى هاتف آخر من صفحة Files في لوحة الويب، أو انقل التطبيق بخيار Move في اللوحة مع ترك \"Remove it from the old phone\" غير محدد.</string>
@@ -713,7 +713,7 @@
     <string name="apps_update_all">تحديث الكل</string>
     <string name="apps_updates_available">التحديثات المتاحة: %1$d</string>
     <string name="apps_connections_row">التطبيقات والاتصالات</string>
-    <string name="apps_connections_supporting">SSH واستضافة الويب والأنفاق والكاميرا والذكاء الاصطناعي</string>
+    <string name="apps_connections_supporting">\u200FSSH واستضافة الويب والأنفاق والكاميرا والذكاء الاصطناعي</string>
     <string name="apps_library">المكتبة</string>
     <string name="apps_port">المنفذ %1$d</string>
     <string name="apps_port_size">المنفذ %1$d · %2$s</string>
@@ -725,8 +725,8 @@
     <string name="apps_storage_line">%1$s: %2$s</string>
     <string name="apps_storage_inside">داخل التطبيق</string>
     <string name="apps_storage_default">افتراضي · لا يحتاج إلى إذن</string>
-    <string name="apps_storage_free">%1$s متاحة</string>
-    <string name="apps_storage_free_app_only">%1$s متاحة · تُحذف عند إلغاء تثبيت Super Homedroid</string>
+    <string name="apps_storage_free">\u200F%1$s متاحة</string>
+    <string name="apps_storage_free_app_only">\u200F%1$s متاحة · تُحذف عند إلغاء تثبيت Super Homedroid</string>
     <string name="apps_storage_title">مكان حفظ ملفات %1$s</string>
     <string name="apps_storage_not_moved">لا تُنقل الملفات الموجودة.</string>
     <string name="apps_storage_allow">اسمح بالوصول إلى الملفات ليتمكن %1$s من استخدام %2$s</string>
@@ -761,7 +761,7 @@
     <string name="apps_job_remove">إزالة %1$s</string>
     <string name="apps_job_clear">مسح بيانات %1$s</string>
     <string name="apps_job_wait">انتظر انتهاء المهمة الحالية</string>
-    <string name="apps_turned_off">%1$s متوقف. يبقى مثبّتًا.</string>
+    <string name="apps_turned_off">\u200F%1$s متوقف. يبقى مثبّتًا.</string>
     <string name="apps_turning_on">جارٍ تشغيل %1$s…</string>
     <string name="apps_up_to_date">محدّث</string>
     <string name="apps_up_to_date_version">محدّث (%1$s)</string>
