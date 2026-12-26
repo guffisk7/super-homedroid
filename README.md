@@ -142,9 +142,12 @@ dashboard without a phone.
 
 ### Release
 
-1. Once: make a signing key with `sh tools/make-signing-key.sh` and add the four secrets it prints.
+1. Once: make the keys with `sh tools/make-keys.sh` (on Windows, double-click `tools/make-keys.cmd`) and add the one
+   secret it copies. Then put the store's public key, which the Store workflow prints, in
+   `app/src/main/assets/store-keys.pem`.
 2. Set the version in `app/build.gradle.kts`, and write `docs/releases/v<version>.md`.
-3. Push the tag `v<version>`. GitHub Actions builds, signs and publishes the release.
+3. Run the Release workflow with "rehearse" on, which does everything but publish.
+4. Push the tag `v<version>`. GitHub Actions builds, signs and publishes the release.
 
 [docs/UPSTREAM.md](docs/UPSTREAM.md) explains how new Homedroid releases are merged.
 

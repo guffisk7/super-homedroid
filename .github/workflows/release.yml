@@ -8,7 +8,10 @@ on:
     inputs:
       tag:
         description: Existing tag to (re)build the release for
-        required: true
+      rehearse:
+        description: Do everything but publish, on the chosen branch and with a throwaway key
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,10 +21,26 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      REHEARSE: ${{ github.event.inputs.rehearse == 'true' && '1' || '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ env.TAG }}
+
+      # Before the long builds: is everything here that a release needs?
+      - name: Check the version and the keys
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          [ -f "docs/releases/v$version.md" ] || { echo "docs/releases/v$version.md is missing" >&2; exit 1; }
+          if [ -n "$REHEARSE" ]; then
+            sh tools/make-keys.sh --quiet "$RUNNER_TEMP/keys"
+            echo "TAG=v$version" >> "$GITHUB_ENV"
+          else
+            [ "$TAG" = "v$version" ] || { echo "the tag is $TAG, but the app says v$version" >&2; exit 1; }
+            sh tools/unpack-keys.sh "$RUNNER_TEMP/keys"
+          fi
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -58,17 +77,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Build signed APKs
-        env:
-          HOMEDROID_KEYSTORE_B64: ${{ secrets.HOMEDROID_KEYSTORE_B64 }}
-          HOMEDROID_KEYSTORE_PASSWORD: ${{ secrets.HOMEDROID_KEYSTORE_PASSWORD }}
-          HOMEDROID_KEY_ALIAS: ${{ secrets.HOMEDROID_KEY_ALIAS }}
-          HOMEDROID_KEY_PASSWORD: ${{ secrets.HOMEDROID_KEY_PASSWORD }}
         run: |
-          test -n "$HOMEDROID_KEYSTORE_B64" || { echo "signing secrets are missing" >&2; exit 1; }
-          echo "$HOMEDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          export HOMEDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+          export HOMEDROID_KEYSTORE="$RUNNER_TEMP/keys/release.p12" HOMEDROID_KEY_ALIAS=super-homedroid
+          HOMEDROID_KEYSTORE_PASSWORD=$(cat "$RUNNER_TEMP/keys/release-password.txt")
+          export HOMEDROID_KEYSTORE_PASSWORD HOMEDROID_KEY_PASSWORD="$HOMEDROID_KEYSTORE_PASSWORD"
           ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
-          rm -f "$RUNNER_TEMP/release.jks"
+          want=$(openssl pkcs12 -in "$HOMEDROID_KEYSTORE" -passin env:HOMEDROID_KEYSTORE_PASSWORD -nokeys 2> /dev/null | openssl x509 -outform der | sha256sum | cut -d' ' -f1)
+          rm -rf "$RUNNER_TEMP/keys"
+          # Every file really carries that key, and none the debug key.
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in app/build/outputs/apk/release/app-*-release.apk; do
+            "$signer" verify --print-certs "$apk" | grep -q "SHA-256 digest: $want" || { echo "$apk is not signed with the release key" >&2; exit 1; }
+          done
+          echo "SIGNER=$(echo "$want" | tr a-f A-F | sed 's/../&:/g; s/:$//')" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -96,8 +117,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="docs/releases/$TAG.md"
-          [ -f "$notes" ] || notes=/dev/null
+          notes="$RUNNER_TEMP/notes.md"
+          { cat "docs/releases/$TAG.md"; printf '\n**Signed with the key** (SHA-256)  \n`%s`\n' "$SIGNER"; } > "$notes"
+          if [ -n "$REHEARSE" ]; then cat "$notes" dist/SHA256SUMS; echo "::notice::Rehearsal: nothing was published"; exit 0; fi
           pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber

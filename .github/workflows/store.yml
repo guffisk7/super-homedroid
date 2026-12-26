@@ -65,10 +65,17 @@ jobs:
       - name: Sign the list
         id: sign
         env:
-          STORE_KEY: ${{ secrets.STORE_KEY }}
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
         run: |
-          if [ -z "$STORE_KEY" ] || [ ! -f app/src/main/assets/store-keys.pem ]; then
-            echo "::notice::No store key yet, so nothing is published (store/README.md)"
+          [ -n "$SIGNING_KEYS" ] || { echo "::notice::No store key yet, so nothing is published (store/README.md)"; exit 0; }
+          sh tools/unpack-keys.sh "$RUNNER_TEMP/keys"
+          STORE_KEY=$(cat "$RUNNER_TEMP/keys/store.pem"); export STORE_KEY
+          rm -rf "$RUNNER_TEMP/keys"
+          # The app only believes keys it knows. This half is public: it belongs in the repository.
+          public=$(printf '%s\n' "$STORE_KEY" | openssl pkey -pubout)
+          if ! grep -qF "$(printf '%s\n' "$public" | sed -n 2p)" app/src/main/assets/store-keys.pem 2> /dev/null; then
+            echo "::notice::Add this to app/src/main/assets/store-keys.pem; until then nothing is published"
+            echo "$public"
             exit 0
           fi
           mkdir -p "$RUNNER_TEMP/store"
