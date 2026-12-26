@@ -54,11 +54,11 @@ object ViewerAccessCore {
         }
         when (seg.firstOrNull()) {
             "overview" -> (parsed as? JSONObject)?.let { o ->
-                o.optJSONObject("status")?.put("role", VIEWER)
+                o.optJSONObject("status")?.let { it.put("role", VIEWER).remove("setup") }
                 o.optJSONObject("modules")?.let(::modules)
                 o.optJSONArray("deploys")?.let(::deploys)
             }
-            "status" -> (parsed as? JSONObject)?.put("role", VIEWER)
+            "status" -> (parsed as? JSONObject)?.let { it.put("role", VIEWER).remove("setup") }
             "modules" -> (parsed as? JSONObject)?.let(::modules)
             "deploys" -> (parsed as? JSONArray)?.let(::deploys)
             "job" -> (parsed as? JSONObject)?.let(::job)

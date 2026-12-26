@@ -742,6 +742,12 @@ class Dashboard(private val ctx: Context) {
             .put("metrics", Metrics.sample(ctx))
             .put("node", JSONObject().put("id", cluster.state.id).put("name", cluster.name))
             .put("https", JSONObject().put("ports", securePorts()).put("only", cfg.httpsOnly))
+            // What Home's "Finish setting up" still asks for. Not for viewers (ViewerAccessCore).
+            .put("setup", JSONObject()
+                .put("background", ctx.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName))
+                .put("https", cfg.httpsOnly)
+                .put("twoStep", needsCode())
+                .put("backups", backups.scheduled()))
     }
 
     private fun servicesJson() = jsonArray(

@@ -30,8 +30,8 @@ function redactModules(m) {
 /** What a viewer receives for an allowed GET: a copy of `data` with secrets removed. */
 function redact(action, data) {
   const copy = JSON.parse(JSON.stringify(data));
-  if (action === 'overview') { copy.status.role = 'viewer'; redactModules(copy.modules); for (const d of copy.deploys) for (const k of DEPLOY_SECRETS) delete d[k]; }
-  else if (action === 'status') copy.role = 'viewer';
+  if (action === 'overview') { copy.status.role = 'viewer'; delete copy.status.setup; redactModules(copy.modules); for (const d of copy.deploys) for (const k of DEPLOY_SECRETS) delete d[k]; }
+  else if (action === 'status') { copy.role = 'viewer'; delete copy.setup; }
   else if (action === 'modules') redactModules(copy);
   else if (action === 'deploys') for (const d of copy) for (const k of DEPLOY_SECRETS) delete d[k];
   else if (action === 'job') copy.log = [];

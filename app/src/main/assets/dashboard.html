@@ -801,6 +801,10 @@ html[data-solo] [data-act="customize"] { display: none !important; }
 .home-say { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .home-say b { font: 600 var(--text-xl)/1.25 var(--font-head); letter-spacing: -.01em; }
 .home-say.needs-attention b { color: var(--bad); }
+.setup { margin-top: 14px; padding: 4px 18px 6px; }
+.setup-head { display: flex; align-items: center; justify-content: space-between; } .setup-head h2 { margin: 0; font-size: var(--text-base, 15px); }
+.setup ul { list-style: none; margin: 0; padding: 0; } .setup li { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.setup li > div { flex: 1 1 260px; display: grid; gap: 2px; } .setup li span { color: var(--text-2); font-size: var(--text-sm); }
 .home-say .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
 .wins { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 22px 10px; padding: 0; margin: 0; list-style: none; }
 .win { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer; }
@@ -3386,6 +3390,20 @@ const DASH_ROWS = [
   ['Passes Cloudflare\'s browser checks for Prowlarr with this phone\'s own WebView, so indexers behind them work. A FlareSolverr stand-in that only this phone can reach; Prowlarr and its indexers are connected to it for you.', 'Passa as verificações de navegador do Cloudflare para o Prowlarr com o WebView deste celular, para que os indexadores protegidos funcionem. Substitui o FlareSolverr e só este celular o alcança; o Prowlarr e seus indexadores são conectados para você.', 'يجتاز فحوص المتصفح من Cloudflare لصالح Prowlarr عبر WebView على هذا الهاتف، فتعمل المفهرسات المحمية بها. بديل عن FlareSolverr لا يصل إليه إلا هذا الهاتف؛ ويُوصَل به Prowlarr ومفهرساته نيابةً عنك.', 'Проходит браузерные проверки Cloudflare для Prowlarr через WebView этого телефона, чтобы работали защищённые ими индексаторы. Замена FlareSolverr, доступная только самому телефону; Prowlarr и его индексаторы подключаются автоматически.', 'Besteht Cloudflares Browserprüfungen für Prowlarr mit dem WebView dieses Handys, damit geschützte Indexer funktionieren. Ein FlareSolverr-Ersatz, den nur dieses Handy erreicht; Prowlarr und seine Indexer werden für dich verbunden.'],
   ['Share this phone\'s internet over its own Wi-Fi network (Wi-Fi Direct) through built-in HTTP and SOCKS5 proxies. No root; devices set a proxy.', 'Compartilhe a internet deste celular pela rede Wi-Fi dele (Wi-Fi Direct) com proxies HTTP e SOCKS5 integrados. Sem root; os aparelhos configuram um proxy.', 'شارك إنترنت هذا الهاتف عبر شبكة Wi-Fi خاصة به (Wi-Fi Direct) من خلال وكيلي HTTP وSOCKS5 مدمجين. بلا root؛ تضبط الأجهزة وكيلًا.', 'Делитесь интернетом телефона через его собственную сеть Wi-Fi (Wi-Fi Direct) и встроенные прокси HTTP и SOCKS5. Без root; на устройствах нужно указать прокси.', 'Teile das Internet dieses Handys über sein eigenes WLAN (Wi-Fi Direct) und eingebaute HTTP- und SOCKS5-Proxys. Ohne Root; auf den Geräten wird ein Proxy eingetragen.'],
   ['Phone network, device discovery, DNS, TCP scans and speed tests.', 'Rede do celular, descoberta de aparelhos, DNS, varreduras TCP e testes de velocidade.', 'شبكة الهاتف واكتشاف الأجهزة وDNS وفحص TCP واختبارات السرعة.', 'Сеть телефона, поиск устройств, DNS, сканирование TCP и тесты скорости.', 'Handynetzwerk, Gerätesuche, DNS, TCP-Scans und Geschwindigkeitstests.'],
+// 91-setup
+  ['Finish setting up', 'Termine a configuração', 'أكمل الإعداد', 'Завершите настройку', 'Einrichtung abschließen'],
+  ['Let Android keep it running', 'Deixe o Android mantê-lo ativo', 'اسمح لنظام Android بإبقائه يعمل', 'Разрешите Android не останавливать его', 'Erlaube Android, es laufen zu lassen'],
+  ['In the phone app: Settings → Background running. Otherwise Android stops your apps once the screen is off.', 'No app do celular: Configurações → Execução em segundo plano. Senão, o Android para seus apps com a tela desligada.', 'في تطبيق الهاتف: الإعدادات ← العمل في الخلفية. وإلا سيوقف Android تطبيقاتك عند إطفاء الشاشة.', 'В приложении на телефоне: Настройки → Фоновая работа. Иначе Android остановит ваши приложения при выключенном экране.', 'In der Handy-App: Einstellungen → Ausführung im Hintergrund. Sonst stoppt Android deine Apps, sobald der Bildschirm aus ist.'],
+  ['Encrypt the connection', 'Criptografe a conexão', 'شفّر الاتصال', 'Зашифруйте соединение', 'Verbindung verschlüsseln'],
+  ['Anyone on your Wi-Fi could read your password now.', 'Agora, qualquer pessoa no seu Wi-Fi poderia ler sua senha.', 'يمكن لأي شخص على شبكة Wi-Fi لديك قراءة كلمة مرورك الآن.', 'Сейчас любой в вашей сети Wi-Fi может прочитать ваш пароль.', 'Im Moment könnte jeder in deinem WLAN dein Passwort mitlesen.'],
+  ['Set up HTTPS', 'Configurar HTTPS', 'إعداد HTTPS', 'Настроить HTTPS', 'HTTPS einrichten'],
+  ['A stolen password alone then opens nothing.', 'Assim, uma senha roubada sozinha não abre nada.', 'عندها لن تفتح كلمة مرور مسروقة وحدها أي شيء.', 'Тогда одного украденного пароля будет мало.', 'Ein gestohlenes Passwort allein öffnet dann nichts mehr.'],
+  ['Schedule backups', 'Agende backups', 'جدوِل النسخ الاحتياطي', 'Настройте резервное копирование', 'Backups planen'],
+  ['Phones break. Copy your apps’ data to a USB drive or folder.', 'Celulares quebram. Copie os dados dos seus apps para uma unidade USB ou pasta.', 'الهواتف تتعطل. انسخ بيانات تطبيقاتك إلى قرص USB أو مجلد.', 'Телефоны ломаются. Копируйте данные приложений на USB-диск или в папку.', 'Handys gehen kaputt. Kopiere die Daten deiner Apps auf ein USB-Laufwerk oder in einen Ordner.'],
+  ['Choose what to copy', 'Escolher o que copiar', 'اختر ما تنسخه', 'Выбрать, что копировать', 'Auswählen, was kopiert wird'],
+  ['Hide', 'Ocultar', 'إخفاء', 'Скрыть', 'Ausblenden'],
+  ['Set up', 'Configurar', 'إعداد', 'Настроить', 'Einrichten'],
+  ['Hidden in this browser', 'Oculto neste navegador', 'أُخفي في هذا المتصفح', 'Скрыто в этом браузере', 'In diesem Browser ausgeblendet'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -4113,8 +4131,19 @@ function route() {
   $$('[data-view]').forEach(s => s.classList.toggle('hidden', s.dataset.view !== tab));
   if (tab === 'files') { files.root = rest[0] || files.root; files.path = rest.slice(1).join('/'); }
   closeMenu();
+  if (tab === 'settings' && rest[0]) showSettingsPart(rest[0]);
   document.title = ($('[data-view="' + tab + '"] h1')?.textContent || 'Overview') + ' · ' + dashTitle(); markDock();
   refresh();
+}
+/** "#settings/httpsBox" opens Settings at that card. The cards above it are still loading, so it is held in place until they are in. */
+function showSettingsPart(id) {
+  let ticks = 0;
+  const hold = setInterval(() => {
+    const box = tab === 'settings' && document.getElementById(id);
+    if (!box || ++ticks > 12) return clearInterval(hold);
+    box.scrollIntoView({block: 'center'});
+  }, 100);
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(type, () => clearInterval(hold), {once: true, passive: true});
 }
 addEventListener('hashchange', route);
 // Long-press (Android) or right-click a menu item to bookmark that page on its own.
@@ -8370,7 +8399,23 @@ function paintHealth(el, d) {
     <button class="btn sm" data-act="logs" data-svc="${esc(only.svc)}" data-name="${esc(only.name)}">${icon('logs')}See what went wrong</button>
     <button class="btn sm" data-act="restartSvc" data-svc="${esc(only.svc)}" data-name="${esc(only.name)}">${icon('restart')}Restart</button></span>` : bad.length ? '<span class="acts"><a class="btn sm" href="#modules">Manage apps</a></span>' : asks ? `<span class="acts"><button class="btn sm" data-act="showModule" data-name="${esc(asks.name)}">See what it needs</button></span>` : ''}`);
   box.classList.toggle('needs-attention', bad.length > 0 || hot);
+  setHTML($('#ovSetup', el), setupHtml(s.setup, {secure: !secureSelf(), apps: homeWindows(d).length > 0, hidden: !!stored('hd.setupHidden') || !!node || rootEl.dataset.role === 'viewer'}));
 }
+/** What is left to do for a phone that is safe and keeps running: [id, title, why, link, link text]. Pure, for tests. */
+const SETUP_STEPS = [
+  ['background', 'Let Android keep it running', 'In the phone app: Settings → Background running. Otherwise Android stops your apps once the screen is off.'],
+  ['https', 'Encrypt the connection', 'Anyone on your Wi-Fi could read your password now.', '#settings/httpsBox', 'Set up HTTPS'],
+  ['twoStep', 'Turn on two-step login', 'A stolen password alone then opens nothing.', '#settings/twoStepBox', 'Set up'],
+  ['backups', 'Schedule backups', 'Phones break. Copy your apps’ data to a USB drive or folder.', '#backups', 'Choose what to copy'],
+];
+function setupHtml(setup, {secure, apps, hidden}) {
+  if (!setup || hidden) return '';
+  const left = SETUP_STEPS.filter(([id]) => !setup[id] && !(id === 'https' && secure) && !(id === 'backups' && !apps));
+  if (!left.length) return '';
+  return `<section class="card setup" aria-labelledby="setupHead"><div class="setup-head"><h2 id="setupHead">Finish setting up</h2><button class="btn ghost sm" data-act="setupHide">Hide</button></div>
+    <ul>${left.map(([id, title, why, href, go]) => `<li><div><b>${title}</b><span>${why}</span></div>${href ? `<a class="btn sm" href="${href}">${go}</a>` : ''}</li>`).join('')}</ul></section>`;
+}
+ACT.setupHide = () => { store('hd.setupHidden', '1'); $('#ovSetup').replaceChildren(); toast('Hidden in this browser'); };
 /** The windows on Home: installed apps and deployments, the ones you can open first. Pure, for tests. */
 function homeWindows(d) {
   const crashing = new Set(d.services.filter(x => x.state === 'backoff').map(x => x.name));
@@ -8468,7 +8513,7 @@ function metricOf(d, m) {
 }
 const actionsAvail = d => [...(d?.services || []).map(x => ({kind: 'restart', id: x.name, label: 'Restart ' + x.name})), ...(d?.deploys || []).map(x => ({kind: 'redeploy', id: x.id, label: 'Redeploy ' + x.name}))];
 const PAINT = {
-  health: {shell: () => '<div class="home-say" id="ovHealth"><b>Connecting to your home server…</b></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
+  health: {shell: () => '<div class="home-say" id="ovHealth"><b>Connecting to your home server…</b></div><div id="ovSetup"></div>', paint: (el) => ovData && paintHealth(el, ovData), bare: true},
   phone: {shell: () => '<h2>This phone</h2><div class="card pad" id="ovPhone"><div class="skeleton" style="height:220px"></div></div>', paint: el => ovData && paintPhone(el, ovData), bare: true},
   apps: {shell: () => '<h2>Your apps</h2><div id="ovApps"><div class="skeleton" style="height:96px"></div></div>', paint: el => ovData && paintApps(el, ovData), bare: true},
   vitals: {shell: () => `<div class="stats" id="ovStats">${tileSkel.repeat(6)}</div>`, paint: el => ovData && paintVitals(el, ovData), bare: true},

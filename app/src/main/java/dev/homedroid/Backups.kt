@@ -53,6 +53,9 @@ class Backups(context: Context) {
         save(BackupsCore.State(st.settings, st.lastSlot, st.results, st.restores + (r.module to r)))
     }
 
+    /** A schedule is on and has something to copy. */
+    fun scheduled(): Boolean = synchronized(lock) { state().settings.let { it.enabled && it.modules.isNotEmpty() } }
+
     /** The modules whose scheduled backup is due now; the slot is marked handled, so each runs once. */
     fun due(now: Instant = Instant.now()): List<String> = synchronized(lock) {
         val st = state(); val s = st.settings
