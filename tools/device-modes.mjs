@@ -73,7 +73,7 @@ export async function settingsScreens(k) {
 
 /** Android's deepest sleep, forced while the cable is still in: is everything still there, and from the network too? */
 export async function deepSleep(k, minutes, apps, ip) {
-  const pid = k.shell(`pidof ${k.pkg}`).trim(), from = async (host, port) => { try { return (await fetch(`http://${host}:${port}/`, {signal: AbortSignal.timeout(10_000)})).status; } catch (e) { return e.cause?.code || e.name; } };
+  const pid = k.shell(`pidof ${k.pkg}`).trim(), from = async (host, port) => { try { return (await fetch(`http://${host}:${port}/`, {redirect: 'manual', signal: AbortSignal.timeout(10_000)})).status; } catch (e) { return e.cause?.code || e.name; } };
   const near = ip ? await from(ip, 8800) : 'no address';
   console.log(`info from the computer over the network: ${near}`);
   k.shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP; dumpsys battery unplug');

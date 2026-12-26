@@ -221,7 +221,7 @@ try {
     if (MODE === 'screens') { const night = shell('cmd uimode night').trim().split(' ').pop(); try { await settingsScreens(kit); } finally { tryShell(`cmd uimode night ${night}`); } await startServer(); }
     for (const m of wanted) await add(m);
     const ip = (await api('status')).ips.find(x => /^\d+(\.\d+){3}$/.test(x));
-    if (MODE === 'screens') { if (IDLE_MIN > 0) await deepSleep(kit, IDLE_MIN, wanted.map(m => ({id: m.id, here: m.here, port: m.port})), ip); }
+    if (MODE === 'screens') { if (IDLE_MIN > 0) await deepSleep(kit, IDLE_MIN, wanted.map(m => ({id: m.id, here: m.here, port: m.https ? m.port + 20000 : m.port})), ip); }
     else { await startRecorder(kit, [8800, ...wanted.map(m => m.port)]); shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP'); console.log('ok   ready: the cable can come out now'); }
     throw DONE;
   }
