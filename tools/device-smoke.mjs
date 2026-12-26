@@ -23,7 +23,7 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
-import {deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
+import {androidsNotes, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
 const MODE = process.env.MODE || 'smoke';
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
@@ -186,7 +186,7 @@ try {
   const prop = n => shell(`getprop ${n}`).trim(), abi = prop('ro.product.cpu.abi');
   console.log(`info ${prop('ro.product.manufacturer')} ${prop('ro.product.model')}, Android ${prop('ro.build.version.release')}, ${abi}, kernel ${shell('uname -r').trim()}`);
   since = shell("date '+%m-%d %H:%M:%S.000'").trim();
-  if (MODE === 'peek') { console.log(`info ${peekRecorder(kit)}`); throw DONE; }
+  if (MODE === 'peek') { console.log(`info ${peekRecorder(kit)}`); androidsNotes(kit); throw DONE; }
   awake();
   await wake();
   if (MODE === 'replug') {

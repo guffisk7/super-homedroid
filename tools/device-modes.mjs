@@ -114,6 +114,29 @@ done`;
   console.log(`info ${first}`);
 }
 export const peekRecorder = k => k.shell(`date +%s; wc -l < ${LOG}; tail -n 2 ${LOG}`).trim().replaceAll('\n', '\ninfo ');
+/**
+ * What Android itself wrote down since the cable came out: the battery, whether the app's process is still the one from
+ * [since] (seconds), and why it ended if it is not. Says nothing about other apps.
+ */
+export function androidsNotes(k) {
+  const now = Number(k.shell('date +%s')), pid = k.tryShell(`pidof ${k.pkg}`).trim(), uid = Number(/uid:(\d+)/.exec(k.shell(`pm list packages -U ${k.pkg}`))[1]);
+  const user = `u0a${uid - 10000}`, note = l => console.log(`info ${l.trim()}`);
+  note(`app process now: ${pid || 'none'}${pid ? `, running for ${k.tryShell(`ps -o etime= -p ${pid.split(' ')[0]}`).trim()}` : ''}; phone up for ${k.shell('cat /proc/uptime').split(' ')[0]} s`);
+  const exits = k.tryShell(`dumpsys activity exit-info ${k.pkg}`).split('\n').filter(l => /timestamp=|reason=|description=/.test(l)).slice(0, 12);
+  exits.forEach(note);
+  const stats = k.tryShell('dumpsys batterystats --charged').split('\n');
+  stats.filter(l => /^\s*(Time on battery|Time on battery screen off|Time on battery screen doze|Total run time|Discharge:|Screen off discharge|Screen doze discharge|Screen on discharge|Device (light|deep|full) .*(doze|idl)|Amount discharged|Estimated battery capacity|Start clock time|Screen on:|Wifi (total )?running|Battery level|Mobile .* active)/i.test(l)).slice(0, 30).forEach(note);
+  const at = stats.findIndex(l => l.includes('Estimated power use'));
+  if (at >= 0) stats.slice(at, at + 60).filter(l => /Capacity|Global|^\s+(screen|cpu|wifi|idle|ambient|cell)|mobile_radio/i.test(l) || l.includes(user)).slice(0, 16).forEach(note);
+  const mine = stats.findIndex(l => l.trim() === `${user}:`);
+  if (mine >= 0) stats.slice(mine, mine + 200).filter(l => /Wake lock .*homedroid|TOTAL wake|Wifi (Running|WakeLock|Scan|Sleep)|Wifi network|Foreground (activities|services)|Total cpu|Proc dev|Proc io|Total running|crash|anr/i.test(l)).slice(0, 16).forEach(note);
+  // The level over time, one line for each percent.
+  const history = k.tryShell('dumpsys batterystats --history').split('\n'), seen = [];
+  for (const l of history) { const x = /^\s*(\+\S+|0).*?\s(\d{3})\s/.exec(l); if (x && seen.at(-1)?.[1] !== Number(x[2])) seen.push([x[1], Number(x[2])]); }
+  note(`level over time: ${seen.map(s => `${s[1]}% ${s[0]}`).join(', ').slice(0, 3000)}`);
+  note(`battery now: ${k.shell('dumpsys battery').split('\n').filter(l => /level|temperature|powered: true|Charge counter/.test(l)).map(l => l.trim()).join(', ')}`);
+  note(`answers now: ${[8800, 9000, 5230, 5006].map(p => `${p}=${k.tryShell(`(printf 'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n'; sleep 2) | nc -w 20 127.0.0.1 ${p} 2>/dev/null | head -c 12`).trim()}`).join(', ')}; clock ${now}`);
+}
 export function stopRecorder(k) {
   const lines = k.tryShell(`cat ${LOG} 2>/dev/null`).trim().split('\n').filter(l => /^\d+ level=/.test(l));
   k.tryShell(`rm -f ${SCRIPT} ${LOG}; kill $(cat ${SCRIPT}.pid); rm -f ${SCRIPT}.pid`);
