@@ -12,8 +12,19 @@ Super Homedroid is an independent fork of [Homedroid](https://github.com/sudipta
 Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its own way from there.
 It is unofficial and not affiliated with Homedroid.
 
-> **Status: early.** There is no release to download yet. So far this is Homedroid 2.1.0 with a new
-> identity, an app store, a new dashboard, HTTPS and two-step login; the [plan](#plan) says what is next.
+> **Status: early.** 0.1.0 is the first release. It is Homedroid 2.1.0 with a new identity, an app store, a new
+> dashboard, HTTPS and two-step login. Expect rough edges, and keep backups of what matters.
+
+## Install
+
+1. On the phone, open the [newest release](https://github.com/guffisk7/super-homedroid/releases/latest) and download the
+   file for it. Most phones since 2017 take **arm64-v8a**, older ones **armeabi-v7a**. Not sure? **universal** fits all.
+2. Open the file. Android asks once whether your browser may install apps, and
+   [Play Protect may warn](docs/guides/play-protect.md).
+3. In the app, press **Start server**, and allow it to run in the background when it asks.
+4. On a computer in the same network, open the address the app shows and log in with the password from the app.
+
+Then [switch to HTTPS](docs/guides/https.md). Keep the phone on a charger, somewhere it stays cool.
 
 ## What it does
 
@@ -34,7 +45,7 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 2. ~~A new dashboard.~~ Done: a new Home, Modules page and look.
 3. More integrations. Under way: seventeen store apps so far.
 4. ~~HTTPS and two-step login.~~ Done.
-5. The first release.
+5. ~~The first release.~~ Done: 0.1.0.
 
 ## Modules
 
