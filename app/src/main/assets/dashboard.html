@@ -3404,6 +3404,24 @@ const DASH_ROWS = [
   ['Hide', 'Ocultar', 'إخفاء', 'Скрыть', 'Ausblenden'],
   ['Set up', 'Configurar', 'إعداد', 'Настроить', 'Einrichten'],
   ['Hidden in this browser', 'Oculto neste navegador', 'أُخفي في هذا المتصفح', 'Скрыто в этом браузере', 'In diesem Browser ausgeblendet'],
+  ['MQTT broker for Home Assistant, Zigbee2MQTT and other smart home devices.', 'Broker MQTT para Home Assistant, Zigbee2MQTT e outros dispositivos de automação residencial.', 'وسيط MQTT لأنظمة Home Assistant وZigbee2MQTT وأجهزة المنزل الذكي الأخرى.', 'Брокер MQTT для Home Assistant, Zigbee2MQTT и других устройств умного дома.', 'MQTT-Broker für Home Assistant, Zigbee2MQTT und andere Smart-Home-Geräte.'],
+  ['Shell and file transfer, public-key login only.', 'Shell e transferência de arquivos, login só com chave pública.', 'سطر أوامر ونقل ملفات، الدخول بالمفتاح العام فقط.', 'Командная строка и передача файлов, вход только по открытому ключу.', 'Shell und Dateiübertragung, Anmeldung nur mit öffentlichem Schlüssel.'],
+  ['Private access from your own devices, anywhere. No VPN slot or root needed.', 'Acesso privado dos seus aparelhos, de qualquer lugar. Sem ocupar a VPN e sem root.', 'وصول خاص من أجهزتك أينما كنت. من دون شغل خانة VPN ومن دون root.', 'Личный доступ со своих устройств откуда угодно. Не занимает VPN и не требует root.', 'Privater Zugriff von deinen eigenen Geräten, überall. Belegt kein VPN und braucht kein Root.'],
+  ['Caddy web server for ~/www and deployed sites.', 'Servidor web Caddy para ~/www e sites publicados.', 'خادم الويب Caddy لمجلد ~/www والمواقع المنشورة.', 'Веб-сервер Caddy для ~/www и развёрнутых сайтов.', 'Caddy-Webserver für ~/www und deployte Seiten.'],
+  ['Publishes services on the internet, no port forwarding.', 'Publica serviços na internet, sem abrir portas no roteador.', 'ينشر الخدمات على الإنترنت من دون إعادة توجيه المنافذ.', 'Публикует сервисы в интернете без проброса портов.', 'Macht Dienste im Internet erreichbar, ohne Portfreigabe.'],
+  ['No devices found yet.', 'Nenhum dispositivo encontrado ainda.', 'لم يُعثر على أجهزة بعد.', 'Устройства пока не найдены.', 'Noch keine Geräte gefunden.'],
+  ['not found in this scan', 'não encontrado nesta busca', 'لم يُعثر عليه في هذا الفحص', 'не найдено при этом сканировании', 'in diesem Scan nicht gefunden'],
+  ['None observed', 'Nenhuma observada', 'لم يُرصد أي منها', 'Не замечено', 'Keine beobachtet'],
+  ['Alpine (app settings and databases)', 'Alpine (configurações e bancos de dados dos apps)', 'Alpine (إعدادات التطبيقات وقواعد بياناتها)', 'Alpine (настройки и базы данных приложений)', 'Alpine (App-Einstellungen und Datenbanken)'],
+  ['Super Homedroid documents', 'Documentos do Super Homedroid', 'مستندات Super Homedroid', 'Документы Super Homedroid', 'Dokumente von Super Homedroid'],
+  ['Next: %1', 'Próximo: %1', 'التالي: %1', 'Далее: %1', 'Nächstes Mal: %1'],
+  ['speaks on %1', 'fala em %1', 'ينطق على %1', 'говорит на %1', 'spricht auf %1'],
+  ['speaks on this phone', 'fala neste celular', 'ينطق على هذا الهاتف', 'говорит на этом телефоне', 'spricht auf diesem Handy'],
+  ['Benchmark of %1:', 'Teste de desempenho de %1:', 'قياس أداء %1:', 'Тест скорости %1:', 'Benchmark von %1:'],
+  ['%1 words/s (reads %2/s)', '%1 palavras/s (lê %2/s)', '%1 كلمة/ث (يقرأ %2/ث)', '%1 слов/с (читает %2/с)', '%1 Wörter/s (liest %2/s)'],
+  ['none that llama.cpp can use', 'nenhuma que o llama.cpp possa usar', 'لا شيء يستطيع llama.cpp استخدامه', 'нет подходящего для llama.cpp', 'keine, die llama.cpp nutzen kann'],
+  ['not measured', 'não medido', 'لم يُقَس', 'не измерено', 'nicht gemessen'],
+  ['%1 crashed llama.cpp in the benchmark, so models run on the CPU', '%1 travou o llama.cpp no teste, então os modelos rodam na CPU', 'تسبّب %1 في تعطّل llama.cpp أثناء القياس، لذلك تعمل النماذج على المعالج', '%1 вызвал сбой llama.cpp в тесте, поэтому модели работают на процессоре', '%1 hat llama.cpp im Benchmark abstürzen lassen, deshalb laufen Modelle auf der CPU'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -7451,7 +7469,7 @@ async function renderAi() {
   aiWhere();
 
   const st = {ready: ['running', 'Ready'], loading: ['starting', 'Loading the model…'], starting: ['starting', 'Starting…'], benchmarking: ['starting', 'Benchmarking…'], backoff: ['backoff', 'Keeps crashing: see its logs'], stopped: ['', 'Not running'], none: ['', 'No model chosen']}[s.localState] || ['', s.localState];
-  const bm = s.benchmark, speed = x => x ? `${x.tg.toFixed(1)} words/s (reads ${Math.round(x.pp)}/s)` : 'not measured';
+  const bm = s.benchmark, speed = x => x ? t('%1 words/s (reads %2/s)', x.tg.toFixed(1), Math.round(x.pp)) : t('not measured');
   const failed = (bm?.failed || []).map(x => x.device), gpus = s.devices.filter(d => !failed.includes(d.id));
   // A GPU that crashed in the benchmark is never used; the server falls back to the CPU.
   const where = s.device === 'cpu' ? 'CPU' : s.device === 'gpu' ? (gpus[0]?.name || 'CPU (no working GPU)') : bm ? ((bm.gpu?.tg || 0) > (bm.cpu?.tg || 0) ? bm.gpu.name : 'CPU') + ' (fastest)' : 'CPU (run the benchmark to compare)';
@@ -7467,7 +7485,7 @@ async function renderAi() {
         <button class="btn ghost sm" data-act="aiBenchmark" ${s.localModel ? '' : 'disabled'}>${icon('pulse')}Benchmark</button>
         <button class="btn ghost sm" data-act="logs" data-svc="ai-llama" data-name="AI model">${icon('logs')}Logs</button></div>
         ${s.localState === 'loading' && s.localError ? `<div class="hint">Waiting for the model: ${esc(s.localError)}</div>` : ''}
-        <div class="hint">GPU: ${s.devices.length ?s.devices.map(d => esc(d.name)).join(', ') : 'none that llama.cpp can use'}${bm?.failed?.length ? ` · <span style="color:var(--bad)">${bm.failed.map(x => esc(x.name)).join(', ')} crashed llama.cpp in the benchmark, so models run on the CPU</span>` : ''}${bm ? ` · Benchmark of ${esc(bm.model)}: CPU ${speed(bm.cpu)}${bm.gpu ? `, ${esc(bm.gpu.name)} ${speed(bm.gpu)}` : ''}` : ''}</div>`);
+        <div class="hint">GPU: ${s.devices.length ?s.devices.map(d => esc(d.name)).join(', ') : t('none that llama.cpp can use')}${bm?.failed?.length ? ` · <span style="color:var(--bad)">${t('%1 crashed llama.cpp in the benchmark, so models run on the CPU', bm.failed.map(x => esc(x.name)).join(', '))}</span>` : ''}${bm ? ` · ${t('Benchmark of %1:', esc(bm.model))} CPU ${speed(bm.cpu)}${bm.gpu ? `, ${esc(bm.gpu.name)} ${speed(bm.gpu)}` : ''}` : ''}</div>`);
   const f = $('#aiRunForm').elements;
   $('#aiRunForm').classList.toggle('hidden', !s.localSupported || !s.runtimeInstalled);
   setHTML(f.localModel, `<option value="">None</option>` + s.files.map(x => `<option value="${esc(x.file)}">${esc(x.file)} (${bytes(x.bytes)})</option>`).join(''));
@@ -7562,7 +7580,7 @@ function renderRoutines(s, data, briefs) {
   rt.list = data.routines; rt.settings = data.settings; rt.briefs = briefs; rt.defaults = data.defaults;
   const phones = phoneName();
   setHTML($('#rtList'), rt.list.map(r => {
-    const delivered = [r.speak ? `speaks on ${esc(phones[r.speak] || 'a phone')}` : '', r.ntfy ? 'ntfy' : '', r.telegram ? 'Telegram' : '', 'Briefs'].filter(Boolean).join(' · ');
+    const delivered = [r.speak ? phones[r.speak] && phones[r.speak] !== 'this phone' ? t('speaks on %1', esc(phones[r.speak])) : t('speaks on this phone') : '', r.ntfy ? 'ntfy' : '', r.telegram ? 'Telegram' : '', 'Briefs'].filter(Boolean).join(' · ');
     const model = s.models.find(m => m.id === r.model);
     return `<div class="card mod">
       <div class="mod-head"><div class="avatar" style="background:#9333ea">${icon('history')}</div>
@@ -7571,7 +7589,7 @@ function renderRoutines(s, data, briefs) {
       <div class="chips"><span class="chip">${icon('history')}${esc(when(r.schedule))}</span>
         <span class="chip">${icon('sparkle')}${model ? (model.local ? 'On this phone' : esc(model.label)) : 'model missing'}</span>
         ${r.sources.map(x => `<span class="chip">${esc(SOURCE[x.type] || x.type)}</span>`).join('')}</div>
-      <div class="hint">${r.enabled ? `Next: ${fmtTime(r.nextRun)}` : 'Paused'} · ${delivered}</div>
+      <div class="hint">${r.enabled ? t('Next: %1', fmtTime(r.nextRun)) : t('Paused')} · ${delivered}</div>
       ${r.lastError ? `<div class="notice">${icon('alert')}<span>${esc(r.lastError)}</span></div>` : ''}
       <div class="mod-foot"><button class="btn sm" data-act="rtRun" data-id="${esc(r.id)}" ${r.running || !s.enabled ? 'disabled' : ''}>Run now</button>
         <button class="btn ghost sm" data-act="rtEdit" data-id="${esc(r.id)}">${icon('edit')}Edit</button><div class="grow"></div>
@@ -8791,7 +8809,7 @@ async function renderNetwork() {
   push('rx', d.metrics.rxBps); push('tx', d.metrics.txBps);
   setHTML($('#netTraffic'), `<p>Whole phone: ↓ ${rate(d.metrics.rxBps)} · ↑ ${rate(d.metrics.txBps)}</p>${spark([hist.rx, hist.tx], 10240, ['', 'b'])}`);
   $('#netDiscover').disabled = d.discovery.running; $('#netDiscoveryCancel').disabled = !d.discovery.running;
-  setHTML($('#netDevices'), d.discovery.devices.map(x => `<tr><td><span class="mono" translate="no">${esc(x.ip)}</span><div class="hint">${esc(x.name || '')}${x.found ? '' : ' · not found in this scan'}</div></td><td>${esc(x.sources.join(', '))}</td><td>${esc(x.ports.join(', ') || 'None observed')}</td><td>${esc(new Date(x.lastSeen).toLocaleString())}</td></tr>`).join('') || '<tr><td colspan="4">No devices found yet.</td></tr>');
+  setHTML($('#netDevices'), d.discovery.devices.map(x => `<tr><td><span class="mono" translate="no">${esc(x.ip)}</span><div class="hint">${esc(x.name || '')}${x.found ? '' : ` · ${t('not found in this scan')}`}</div></td><td>${esc(x.sources.join(', '))}</td><td>${esc(x.ports.join(', ') || 'None observed')}</td><td>${esc(new Date(x.lastSeen).toLocaleString())}</td></tr>`).join('') || '<tr><td colspan="4">No devices found yet.</td></tr>');
   for (const j of d.jobs) {
     if (j.kind === 'server') { $('#netServerOutput').textContent = j.output; continue; }
     const box = $(`[data-network-tool="${j.kind}"]`); if (!box) continue;
@@ -9488,7 +9506,7 @@ function drawDbList() {
   const list = all.filter(f => !q || [f.name, f.path, f.app, f.rootLabel].some(x => String(x || '').toLowerCase().includes(q)));
   setHTML(el, list.length ? `<div class="card">${list.map(f => `<a class="item dbfile" href="${hashOf('databases', f.root, ...f.path.split('/'))}">
       <span class="ficon">${icon('db')}</span>
-      <span class="grow"><span class="name ellipsis" style="display:block" translate="no">${esc(f.name)}</span><span class="hint ellipsis" style="display:block">${esc(f.rootLabel)} · ${esc(f.path)}</span></span>
+      <span class="grow"><span class="name ellipsis" style="display:block" translate="no">${esc(f.name)}</span><span class="hint ellipsis" style="display:block">${esc(t(f.rootLabel))} · ${esc(f.path)}</span></span>
       ${f.app ? `<span class="badge plain" style="background:var(--accent-soft);color:var(--accent)">${esc(f.app)}</span>` : ''}
       ${f.inUse ? '<span class="badge running" title="The app is running and uses this file; changes are refused until it stops">In use</span>' : ''}
       <span class="hint dbsize">${bytes(f.size)}${f.wal && f.walSize ? ` <span title="Write-ahead log">+ ${bytes(f.walSize)} WAL</span>` : ''}</span></a>`).join('')}</div>
@@ -9502,7 +9520,7 @@ function drawDb() {
   setHTML($('#dbxBody'), `<div class="dbx-head">${pageHeadBack('All databases', '#databases')}
       <div class="row" style="flex-wrap:wrap;margin-top:10px"><h2 class="grow" style="margin:0;font-size:var(--text-xl)">${esc(name)}</h2>
       ${f.app ? `<span class="badge plain" style="background:var(--accent-soft);color:var(--accent)">${esc(f.app)}</span>` : ''}${inUse ? '<span class="badge running">In use</span>' : ''}</div>
-      <div class="hint" style="margin-top:4px">${esc(f.rootLabel || c.root)} · ${esc(c.path)} · SQLite ${esc(s.sqlite)} · ${esc(s.journal || '')} journal${f.size ? ' · ' + bytes(f.size) : ''} · ${s.tables.filter(t => !t.internal).length} tables</div></div>
+      <div class="hint" style="margin-top:4px">${esc(t(f.rootLabel || c.root))} · ${esc(c.path)} · SQLite ${esc(s.sqlite)} · ${esc(s.journal || '')} journal${f.size ? ' · ' + bytes(f.size) : ''} · ${s.tables.filter(t => !t.internal).length} tables</div></div>
     <div style="height:16px"></div>${tabsHtml('dbTab', [['schema', 'Schema'], ['data', 'Data'], ['sql', 'SQL console']], dbx.tab, 'Database sections')}
     <div id="dbxPane"></div>`);
   drawDbPane();
