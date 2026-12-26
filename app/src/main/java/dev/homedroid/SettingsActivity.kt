@@ -69,7 +69,7 @@ class SettingsActivity : MobileActivity() {
             design.choose(getString(R.string.settings_language), values.map { languageName(it) to null },
                 values.indexOf(cfg.language), subtitle) { i ->
                 cfg.language = values[i]
-                ui.postDelayed({ recreate() }, 180)
+                design.afterSheets { recreate() }
             }
         }.view)
 

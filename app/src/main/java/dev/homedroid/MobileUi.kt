@@ -270,7 +270,9 @@ class MobileUi(val activity: Activity) {
     @Suppress("DEPRECATION")
     fun applyWindow(window: Window = activity.window, navColor: Int = Color.TRANSPARENT) {
         val light = !p.dark
-        window.decorView // installs the decor, which the insets controller needs
+        // Installs the decor, which the insets controller needs. Left alone it would face the way of the phone's language,
+        // not of the one chosen for the app (AppLocale).
+        window.decorView.layoutDirection = activity.resources.configuration.layoutDirection
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(false)
             window.insetsController?.setSystemBarsAppearance(
@@ -1061,6 +1063,16 @@ class MobileUi(val activity: Activity) {
     fun dismissSheets() {
         showing.toList().forEach { runCatching { it.dismiss() } }
         showing.clear()
+    }
+
+    /**
+     * Runs [action] once every sheet has gone. A screen that is replaced while its sheet is still sliding out leaves
+     * Android's focus on the sheet: keys and screen readers then reach nothing.
+     */
+    fun afterSheets(action: () -> Unit) {
+        val decor = activity.window.decorView
+        if (showing.isEmpty()) decor.postDelayed({ if (!activity.isDestroyed) action() }, 50)
+        else decor.postDelayed({ if (!activity.isDestroyed) afterSheets(action) }, 50)
     }
 
     /** A sheet with one row per option; the current one is checked. */
