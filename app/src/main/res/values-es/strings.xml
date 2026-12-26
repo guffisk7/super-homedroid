@@ -447,6 +447,7 @@
     <string name="settings_two_step_how">Abre el panel en un ordenador: Ajustes → Inicio de sesión en dos pasos</string>
     <string name="settings_two_step_off">Desactivar el inicio de sesión en dos pasos</string>
     <string name="settings_two_step_off_body">Úsalo si perdiste el autenticador y los códigos de recuperación. Después bastará con la contraseña del panel.</string>
+    <string name="settings_two_step_off_button">Desactivar</string>
     <string name="settings_two_step_off_done">Inicio de sesión en dos pasos desactivado</string>
     <string name="settings_https_certificate">Certificado HTTPS</string>
     <string name="settings_https_certificate_body">Su huella, para compararla con la del que descargues</string>

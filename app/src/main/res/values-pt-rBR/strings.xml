@@ -438,6 +438,7 @@
     <string name="settings_two_step_how">Abra o painel em um computador: Configurações → Login em duas etapas</string>
     <string name="settings_two_step_off">Desativar o login em duas etapas</string>
     <string name="settings_two_step_off_body">Use isto se você perdeu o autenticador e os códigos de recuperação. Depois, a senha do painel sozinha basta.</string>
+    <string name="settings_two_step_off_button">Desativar</string>
     <string name="settings_two_step_off_done">Login em duas etapas desativado</string>
     <string name="settings_https_certificate">Certificado HTTPS</string>
     <string name="settings_https_certificate_body">A impressão digital, para comparar com o que você baixar</string>

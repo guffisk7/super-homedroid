@@ -442,6 +442,7 @@
     <string name="settings_two_step_how">请在电脑上打开控制台：设置 → 两步登录</string>
     <string name="settings_two_step_off">关闭两步登录</string>
     <string name="settings_two_step_off_body">如果您丢失了身份验证器和恢复代码，请使用此选项。之后仅凭控制台密码即可登录。</string>
+    <string name="settings_two_step_off_button">关闭</string>
     <string name="settings_two_step_off_done">两步登录已关闭</string>
     <string name="settings_https_certificate">HTTPS 证书</string>
     <string name="settings_https_certificate_body">其指纹，用于与下载的证书核对</string>

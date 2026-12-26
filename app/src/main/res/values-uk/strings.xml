@@ -430,6 +430,7 @@
     <string name="settings_two_step_how">Відкрийте панель на комп’ютері: «Налаштування → Двоетапний вхід»</string>
     <string name="settings_two_step_off">Вимкнути двоетапний вхід</string>
     <string name="settings_two_step_off_body">Потрібно, якщо ви втратили автентифікатор і коди відновлення. Після цього вистачить самого пароля панелі.</string>
+    <string name="settings_two_step_off_button">Вимкнути</string>
     <string name="settings_two_step_off_done">Двоетапний вхід вимкнено</string>
     <string name="settings_https_certificate">Сертифікат HTTPS</string>
     <string name="settings_https_certificate_body">Його відбиток, щоб порівняти із завантаженим</string>

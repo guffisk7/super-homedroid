@@ -453,6 +453,7 @@
     <string name="settings_two_step_how">Откройте панель на компьютере: «Настройки → Двухэтапный вход»</string>
     <string name="settings_two_step_off">Выключить двухэтапный вход</string>
     <string name="settings_two_step_off_body">Нужно, если вы потеряли аутентификатор и коды восстановления. После этого хватит одного пароля панели.</string>
+    <string name="settings_two_step_off_button">Выключить</string>
     <string name="settings_two_step_off_done">Двухэтапный вход выключен</string>
     <string name="settings_https_certificate">Сертификат HTTPS</string>
     <string name="settings_https_certificate_body">Его отпечаток, чтобы сравнить со скачанным</string>

@@ -256,7 +256,14 @@ class SettingsActivity : MobileActivity() {
         if (savedInstanceState == null) design.enter(page)
     }
 
-    override fun onResumeUnlocked() = bind()
+    override fun onResumeUnlocked() { bind(); ui.removeCallbacks(tick); ui.postDelayed(tick, 3_000) }
+
+    override fun onPause() { ui.removeCallbacks(tick); super.onPause() }
+
+    /** Two-step login is turned on from a computer, often with this page open beside it. */
+    private val tick = object : Runnable { override fun run() { bindTwoStep(); ui.postDelayed(this, 3_000) } }
+
+    private fun bindTwoStep() = twoStep.setSupporting(getString(if (twoStepOn()) R.string.settings_two_step_on else R.string.settings_two_step_is_off))
 
     /** Shows the current values; settings can also change from the web dashboard. */
     private fun bind() {
@@ -277,7 +284,7 @@ class SettingsActivity : MobileActivity() {
         modulesDays.setValue(daysLabel(window.days))
         modulesWindow.setVisible(window.enabled)
         modulesDays.setVisible(window.enabled)
-        twoStep.setSupporting(getString(if (twoStepOn()) R.string.settings_two_step_on else R.string.settings_two_step_is_off))
+        bindTwoStep()
         ssh.set(cfg.sshEnabled, animate = false)
         ssh.row.setSupporting(getString(R.string.settings_ssh_support, cfg.sshPort))
         sshPort.setValue(cfg.sshPort.toString())
@@ -663,7 +670,7 @@ class SettingsActivity : MobileActivity() {
     private fun turnOffTwoStep() {
         if (!twoStepOn()) return design.snackbar(getString(R.string.settings_two_step_how))
         val s = design.sheet(getString(R.string.settings_two_step_off), getString(R.string.settings_two_step_off_body))
-        s.actions(getString(R.string.settings_two_step_off), ButtonKind.Danger) {
+        s.actions(getString(R.string.settings_two_step_off_button), ButtonKind.Danger) {
             Dashboard.turnOffTwoStepFromPhone(this)
             design.snackbar(getString(R.string.settings_two_step_off_done))
             bind()

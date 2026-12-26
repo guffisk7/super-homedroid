@@ -444,6 +444,7 @@
     <string name="settings_two_step_how">請在電腦上開啟控制台：設定 → 兩步驟登入</string>
     <string name="settings_two_step_off">關閉兩步驟登入</string>
     <string name="settings_two_step_off_body">如果你遺失了驗證器和復原碼，請使用此選項。之後只需控制台密碼即可登入。</string>
+    <string name="settings_two_step_off_button">關閉</string>
     <string name="settings_two_step_off_done">兩步驟登入已關閉</string>
     <string name="settings_https_certificate">HTTPS 憑證</string>
     <string name="settings_https_certificate_body">其指紋，用來與下載的憑證核對</string>

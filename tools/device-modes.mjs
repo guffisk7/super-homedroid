@@ -41,15 +41,10 @@ export async function settingsScreens(k) {
 
   const {secret} = await api('security/two-step/begin', {password: k.password()});
   await api('security/two-step/confirm', {code: totp(secret, 0, k.clock())});
-  await shows(str('settings_two_step_on'), 60).catch(async () => { // the row is read again when the page comes back
-    k.shell('input keyevent KEYCODE_HOME'); await sleep(1000); k.shell(`am start -n ${k.pkg}/dev.homedroid.MainActivity`); await sleep(2000);
-    console.log('info the open page does not notice by itself that two-step login was turned on');
-    if (!screen().includes(`text="${row}"`)) { await tap(str('nav_settings')); await reach(k, row); }
-    await shows(str('settings_two_step_on'));
-  });
+  await shows(str('settings_two_step_on'), 30);
   shot('two-step-on');
   await tap(row); await shows(str('settings_two_step_off')); await sleep(800); shot('two-step-turn-off');
-  await tap(str('settings_two_step_off')); await shows(str('settings_two_step_is_off')); shot('two-step-turned-off');
+  await tap(str('settings_two_step_off_button')); await shows(str('settings_two_step_is_off')); shot('two-step-turned-off');
   if ((await api('login', {password: k.password()})).needCode || (await api('security')).twoStep.on) throw new Error('two-step login is still on');
   console.log('ok   two-step login can be turned off in the phone app, and the password alone works again');
 

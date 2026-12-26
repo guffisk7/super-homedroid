@@ -445,6 +445,7 @@
     <string name="settings_two_step_how">Öffne das Dashboard an einem Computer: Einstellungen → Anmeldung in zwei Schritten</string>
     <string name="settings_two_step_off">Anmeldung in zwei Schritten ausschalten</string>
     <string name="settings_two_step_off_body">Für den Fall, dass du deinen Authenticator und die Wiederherstellungscodes verloren hast. Danach reicht das Dashboard-Passwort allein.</string>
+    <string name="settings_two_step_off_button">Ausschalten</string>
     <string name="settings_two_step_off_done">Anmeldung in zwei Schritten ist aus</string>
     <string name="settings_https_certificate">HTTPS-Zertifikat</string>
     <string name="settings_https_certificate_body">Sein Fingerabdruck, zum Vergleich mit dem heruntergeladenen</string>
