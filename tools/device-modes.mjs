@@ -71,6 +71,33 @@ export async function settingsScreens(k) {
   await restart(k);
 }
 
+/** The phone's Apps screen and an app's Manage sheet in every language the app offers. [app] is an installed app's name. */
+export async function appsScreens(k, app) {
+  const {tap, shot, screen, sleep} = k, seen = text => screen().includes(`text="${text}"`);
+  const show = async (text, seconds = 30) => k.until(`"${text}" on screen`, seconds, () => seen(text));
+  let now = '';
+  const languages = [['', 'english'], ['-pt-rBR', 'portuguese'], ['-ar', 'arabic'], ['-es', 'spanish'], ['-ru', 'russian'], ['-uk', 'ukrainian'],
+    ['-ko', 'korean'], ['-de', 'german'], ['-zh-rCN', 'chinese_simplified'], ['-zh-rTW', 'chinese']];
+  for (const [locale, language] of languages) {
+    const name = locale.slice(1) || 'en';
+    await tap(str('nav_settings', now));
+    await tap(str('settings_language', now), 'text', 60, true);
+    await sleep(800);
+    if (!seen(str(`settings_language_${language}`))) k.shell('input swipe 500 1800 500 900 400');
+    await tap(str(`settings_language_${language}`), 'text', 30); now = locale;
+    await show(str('nav_settings', now), 60); await sleep(2500);
+    await tap(str('nav_apps', now)); await show(str('apps_connections_row', now)); await sleep(2500); shot(`apps-${name}`);
+    await tap(str('apps_filter_installed', now)); await show(app); await sleep(1500);
+    await tap(str('apps_manage', now)); await show(str('apps_run', now)); await sleep(800); shot(`manage-${name}`);
+    for (const text of ['apps_clear', 'apps_remove']) if (!seen(str(text, now))) throw new Error(`${name}: "${str(text, now)}" is not in the sheet`);
+    await tap(str('apps_clear', now)); await show(str('apps_clear_body', now)); await sleep(800); shot(`clear-${name}`);
+    await tap(str('common_cancel', now)); await sleep(1200);
+    await tap(str('apps_filter_all', now)); await sleep(800);
+    console.log(`ok   the Apps screen in ${name}`);
+  }
+  await tap(str('nav_settings', now)); await tap(str('settings_language', now), 'text', 60, true); await tap(str('settings_language_system', now), 'text', 30); await sleep(3000);
+}
+
 /** Android's deepest sleep, forced while the cable is still in: is everything still there, and from the network too? */
 export async function deepSleep(k, minutes, apps, ip) {
   const pid = k.shell(`pidof ${k.pkg}`).trim(), from = async (host, port) => { try { return (await fetch(`http://${host}:${port}/`, {redirect: 'manual', signal: AbortSignal.timeout(10_000)})).status; } catch (e) { return e.cause?.code || e.name; } };

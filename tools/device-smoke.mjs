@@ -13,7 +13,8 @@
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
 //   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
-//   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; unplug: install the apps, start
+//   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; apps: the Apps screen in every language,
+//                with the first of the apps installed; unplug: install the apps, start
 //                writing down the battery and stop there, for pulling the cable; replug: read what was written;
 //                peek: only look whether it is still being written
 //   ANDROID_SERIAL   which device, when several are connected
@@ -23,7 +24,7 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
-import {androidsNotes, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
+import {androidsNotes, appsScreens, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
 const MODE = process.env.MODE || 'smoke';
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
@@ -227,6 +228,7 @@ try {
   if (MODE !== 'smoke') {
     if (MODE === 'screens') { const night = shell('cmd uimode night').trim().split(' ').pop(); try { await settingsScreens(kit); } finally { tryShell(`cmd uimode night ${night}`); } await startServer(); }
     for (const m of wanted) await add(m);
+    if (MODE === 'apps') { await appsScreens(kit, wanted[0].name); throw DONE; }
     const ip = (await api('status')).ips.find(x => /^\d+(\.\d+){3}$/.test(x));
     if (MODE === 'screens') { if (IDLE_MIN > 0) await deepSleep(kit, IDLE_MIN, wanted.map(m => ({id: m.id, here: m.here, port: m.https ? m.port + 20000 : m.port})), ip); }
     else { await startRecorder(kit, [8800, ...wanted.map(m => m.port)]); shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP'); console.log('ok   ready: the cable can come out now'); }
