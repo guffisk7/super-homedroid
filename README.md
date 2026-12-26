@@ -4,6 +4,10 @@
 
 Turn an old Android phone into a home server. One app, no root, no Termux, no Docker.
 
+![The dashboard's Home page: running apps as lit windows, the phone's battery and memory](docs/screenshots/home.webp)
+
+![The Modules page: apps to install, sorted by what they are for](docs/screenshots/store.webp)
+
 Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by
 Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its own way from there.
 It is unofficial and not affiliated with Homedroid.
