@@ -74,7 +74,7 @@
     <string name="home_service_logs_body">모든 서비스의 최근 활동</string>
     <string name="home_quick_actions">빠른 작업</string>
     <string name="home_control_panel">제어판</string>
-    <string name="home_control_panel_body">모든 설정과 모듈</string>
+    <string name="home_control_panel_body">모든 설정과 앱</string>
     <string name="home_files">파일</string>
     <string name="home_files_body">찾아보기 및 업로드</string>
     <string name="home_ai">AI 및 루틴</string>
@@ -233,7 +233,7 @@
     <string name="settings_root_body">Magisk, KernelSU 또는 APatch로 루팅한 휴대폰용입니다. 기본값은 꺼짐이며, Super Homedroid가 휴대폰을 직접 루팅하지는 않습니다</string>
     <string name="settings_root_switch">루트 기능</string>
     <string name="settings_root_manage">루트 기능 관리</string>
-    <string name="settings_root_manage_body">모듈 실행 유지, 표준 포트, USB 디스크 등</string>
+    <string name="settings_root_manage_body">앱 실행 유지, 표준 포트, USB 디스크 등</string>
     <string name="settings_root_unavailable">루트를 찾지 못했습니다. KernelSU나 APatch를 쓴다면 그대로 켜도 됩니다</string>
     <string name="settings_root_off">꺼짐. 켜면 루트 관리자에 권한을 요청합니다</string>
     <string name="settings_root_pending">루트 권한 대기 중: 휴대폰에 뜬 요청에 응답하세요</string>
@@ -256,10 +256,10 @@
     <string name="settings_tunnel_body">인터넷에서 이 휴대폰에 접속</string>
     <string name="settings_dns">앱 DNS 서버</string>
     <string name="settings_dns_body">DNS 오류로 앱 설치가 실패할 때 해결합니다</string>
-    <string name="settings_all_modules">모든 모듈</string>
+    <string name="settings_all_modules">모든 앱</string>
     <string name="settings_all_modules_body">AI, 카메라, 고급 네트워크 옵션</string>
-    <string name="settings_backups">모듈 백업</string>
-    <string name="settings_backups_body">선택한 모듈을 일정에 맞춰 폴더나 USB 드라이브에 백업합니다</string>
+    <string name="settings_backups">앱 백업</string>
+    <string name="settings_backups_body">선택한 앱을 일정에 맞춰 폴더나 USB 드라이브에 백업합니다</string>
     <string name="settings_port_forwarding">포트 포워딩</string>
     <string name="settings_port_forwarding_body">휴대폰 포트를 네트워크의 다른 기기로 연결합니다</string>
     <string name="settings_mcp">MCP 서버</string>
@@ -306,7 +306,7 @@
     <string name="settings_app_silent_body">Android 12 이상이 필요합니다. 그래도 Android가 휴대폰에서 확인을 요청할 수 있습니다.</string>
     <string name="settings_app_auto">매일 앱 업데이트 확인</string>
     <string name="settings_app_auto_body">새 Super Homedroid 버전을 자동으로 설치합니다. 위 옵션을 켜야 합니다.</string>
-    <string name="settings_modules_auto">모듈 자동 업데이트</string>
+    <string name="settings_modules_auto">앱 자동 업데이트</string>
     <string name="settings_modules_auto_body">업데이트가 있으면 아래 시간대에 하루 한 번 설치합니다</string>
     <string name="settings_modules_window">업데이트 시간대</string>
     <string name="settings_modules_window_value">%1$s부터 %2$d시간</string>
@@ -346,7 +346,7 @@
     <string name="settings_repeater_on_snackbar">켰습니다. 서버와 함께 시작됩니다.</string>
     <string name="settings_repeater_permission">중계기를 쓰려면 Wi-Fi 네트워크를 만들 권한이 필요합니다</string>
     <string name="settings_repeater_join">다른 기기에서 이 네트워크에 연결한 다음 그 기기에 프록시를 설정하세요.</string>
-    <string name="settings_repeater_details">네트워크: %1$s\n암호: %2$s\n프록시: %3$s\nSOCKS5: %4$s\n자동 구성: %5$s\n\n웹 대시보드(Modules, Wi-Fi repeater)에 QR 코드와 기기별 단계 안내가 있습니다.</string>
+    <string name="settings_repeater_details">네트워크: %1$s\n암호: %2$s\n프록시: %3$s\nSOCKS5: %4$s\n자동 구성: %5$s\n\n웹 대시보드(Apps, Wi-Fi repeater)에 QR 코드와 기기별 단계 안내가 있습니다.</string>
     <string name="settings_ssh_port_sheet_body">휴대폰의 다른 SSH 서버(예: Termux)가 이미 %1$d 포트를 쓰고 있을 수 있습니다.</string>
     <string name="settings_port">포트</string>
     <string name="settings_port_support">1024–65535. Super Homedroid는 8080, 8800, 8801을 사용합니다.</string>
@@ -365,7 +365,7 @@
     <string name="settings_tunnel_support">Cloudflare Zero Trust → Networks → Tunnels에서 확인할 수 있습니다.</string>
     <string name="settings_tunnel_disconnected">터널 연결을 끊었습니다</string>
     <string name="settings_tunnel_saved">터널 토큰을 저장했습니다</string>
-    <string name="settings_tailscale_sheet_body">인증 키가 없으면 제어판 → Modules → Tailscale의 로그인 링크를 사용하세요.</string>
+    <string name="settings_tailscale_sheet_body">인증 키가 없으면 제어판 → Apps → Tailscale의 로그인 링크를 사용하세요.</string>
     <string name="settings_device_name">기기 이름</string>
     <string name="settings_auth_key">인증 키 (선택)</string>
     <string name="settings_login_server">로그인 서버 (선택)</string>
@@ -571,9 +571,9 @@
     <string name="apps_fireshare_resource_note">대기 중 약 200MB. 업로드 후 미리보기를 만들고 변환할 때는 한동안 코어 하나를 씁니다.</string>
     <string name="apps_opentubex_sync_description">OpenTubeX용 동기화 서버입니다. 구독, 재생목록, 시청 기록, 설정을 여러 기기에서 똑같이 유지하며, 데이터는 기기를 떠나기 전에 앱이 암호화합니다. OpenTubeX의 동기화 서버를 http://192.168.1.20:8180처럼 이 휴대폰 주소의 8180 포트로 설정하고 계정을 만드세요.</string>
     <string name="apps_opentubex_sync_resource_note">대기 중 약 21MB. 동기화할 때 잠깐 CPU를 조금 씁니다.</string>
-    <string name="apps_ytptube_description">yt-dlp용 웹 화면입니다. YouTube 등 여러 사이트의 다운로드를 대기열에 넣고, 프리셋과 예약 작업을 만들고, 브라우저에서 결과를 보거나 내려받습니다. 처음 열 때 관리자 계정을 만드세요. 파일은 Downloads 폴더에 저장됩니다. yt-dlp는 고정된 이미지에 포함된 버전이며 모듈을 업데이트할 때만 바뀝니다.</string>
+    <string name="apps_ytptube_description">yt-dlp용 웹 화면입니다. YouTube 등 여러 사이트의 다운로드를 대기열에 넣고, 프리셋과 예약 작업을 만들고, 브라우저에서 결과를 보거나 내려받습니다. 처음 열 때 관리자 계정을 만드세요. 파일은 Downloads 폴더에 저장됩니다. yt-dlp는 고정된 이미지에 포함된 버전이며 앱을 업데이트할 때만 바뀝니다.</string>
     <string name="apps_ytptube_resource_note">다운로드하지 않을 때는 거의 쉬는 상태입니다. 동영상을 처리하는 동안 다운로드, 병합, ffmpeg 변환에 코어 하나를 씁니다.</string>
-    <string name="apps_opencode_description">웹 화면이 있는 AI 코딩 에이전트입니다. 이 휴대폰의 파일을 수정하고 명령을 실행하며, 설정한 AI 제공업체로 코드를 보냅니다. 웹 화면에서 제공업체 키를 추가하고 모듈을 비공개로 유지하세요. Tailnet으로 설정한 Tailscale HTTPS(Funnel은 절대 사용 금지)나 비공개 도메인으로 열고, 연결 정보의 비밀번호로 opencode에 로그인하세요. 프로젝트는 Projects 폴더에 저장되지만, 이 폴더는 기본 위치일 뿐 격리된 공간이 아닙니다.</string>
+    <string name="apps_opencode_description">웹 화면이 있는 AI 코딩 에이전트입니다. 이 휴대폰의 파일을 수정하고 명령을 실행하며, 설정한 AI 제공업체로 코드를 보냅니다. 웹 화면에서 제공업체 키를 추가하고 앱을 비공개로 유지하세요. Tailnet으로 설정한 Tailscale HTTPS(Funnel은 절대 사용 금지)나 비공개 도메인으로 열고, 연결 정보의 비밀번호로 opencode에 로그인하세요. 프로젝트는 Projects 폴더에 저장되지만, 이 폴더는 기본 위치일 뿐 격리된 공간이 아닙니다.</string>
     <string name="apps_opencode_resource_note">요청이 없을 때는 거의 쉬는 상태입니다. 에이전트가 프로젝트를 빌드하거나 색인하고 명령을 실행하면 CPU와 메모리를 더 씁니다.</string>
     <string name="apps_brightbean_description">10개 이상의 플랫폼을 지원하는 자체 운영 소셜 미디어 예약, 승인, 받은편지함, 미디어 라이브러리입니다. 연결 정보의 관리자 계정으로 로그인하고, 첫 로그인 후 비밀번호를 바꾸세요. 첫 설치는 시간이 걸립니다(웹 자산 빌드 포함 약 450MB).</string>
     <string name="apps_brightbean_resource_note">PostgreSQL, Gunicorn, 백그라운드 작업자가 계속 실행됩니다. 올린 미디어와 예약 게시물을 처리할 때 잠깐 CPU를 더 씁니다.</string>
@@ -608,11 +608,11 @@
     <string name="apps_setup_login_err_rejected">%1$s에서 로그인 설정을 거부했습니다</string>
     <string name="apps_alpine_move_title">Alpine Linux를 %1$s 버전으로 옮길까요?</string>
     <string name="apps_alpine_move_body">이 업데이트는 Alpine Linux를 %1$s 버전으로 옮기고, 선택한 것뿐 아니라 설치된 모든 Alpine 패키지를 업그레이드합니다. 끝나면 앱이 다시 시작됩니다.</string>
-    <string name="apps_alpine_move_heading">버전이 크게 바뀌는 모듈:</string>
+    <string name="apps_alpine_move_heading">버전이 크게 바뀌는 앱:</string>
     <string name="apps_alpine_move_jump_jellyfin">Jellyfin 10.11 → 12.3은 데이터베이스를 변환하며 되돌릴 수 없습니다.</string>
     <string name="apps_alpine_move_jump_adguard">AdGuard Home 0.107 → 1.0.</string>
     <string name="apps_alpine_move_jump_ffmpeg">ffmpeg가 크게 업데이트됩니다(8 → 9, Jellyfin의 ffmpeg는 7 → 8).</string>
-    <string name="apps_alpine_move_backup">먼저 백업하세요. 웹 대시보드의 파일 페이지에서 앱 데이터를 다른 휴대폰으로 복사하거나, 대시보드의 Move 옵션으로 모듈을 옮기되 \"Remove it from the old phone\"은 선택하지 마세요.</string>
+    <string name="apps_alpine_move_backup">먼저 백업하세요. 웹 대시보드의 파일 페이지에서 앱 데이터를 다른 휴대폰으로 복사하거나, 대시보드의 Move 옵션으로 앱을 옮기되 \"Remove it from the old phone\"은 선택하지 마세요.</string>
     <string name="apps_alpine_move_confirm">Alpine %1$s 버전으로 옮기고 업데이트</string>
     <string name="apps_setup_login_err_unsupported">여기서는 %1$s 로그인을 설정할 수 없습니다</string>
     <string name="apps_setup_login_ready">%1$s 로그인을 저장했습니다. 이제 네트워크에서 접속할 수 있습니다</string>
@@ -633,9 +633,9 @@
     <string name="disclosure_camera_title">데스크톱 웹캠용 카메라</string>
     <string name="disclosure_camera_body">Super Homedroid는 Super Homedroid Desktop을 실행하는 내 컴퓨터에 이 휴대폰을 웹캠으로 공유할 때만 카메라를 사용합니다. 영상은 네트워크를 통해 그 컴퓨터로 바로 전송되며 다른 곳으로는 보내지 않습니다. 다음 화면에서 Android가 권한을 묻습니다. 언제든지 웹캠을 끄거나 Android 설정에서 권한을 취소할 수 있습니다.</string>
     <string name="disclosure_battery_title">백그라운드에서 실행</string>
-    <string name="disclosure_battery_body">Android가 Super Homedroid를 절전 상태로 바꾸면 서버가 멈춥니다. 배터리 최적화에서 Super Homedroid를 제외하면 화면이 꺼져도 계속 실행됩니다. 이 권한으로 데이터를 읽거나 공유하지 않으며, 모듈이 실행되는 동안에만 전력을 씁니다. 다음 화면에서 Android가 허용할지 묻습니다. 언제든지 Android 설정에서 끌 수 있습니다.</string>
+    <string name="disclosure_battery_body">Android가 Super Homedroid를 절전 상태로 바꾸면 서버가 멈춥니다. 배터리 최적화에서 Super Homedroid를 제외하면 화면이 꺼져도 계속 실행됩니다. 이 권한으로 데이터를 읽거나 공유하지 않으며, 앱이 실행되는 동안에만 전력을 씁니다. 다음 화면에서 Android가 허용할지 묻습니다. 언제든지 Android 설정에서 끌 수 있습니다.</string>
     <string name="disclosure_storage_title">파일 접근</string>
-    <string name="disclosure_storage_body">Super Homedroid는 모듈 데이터, 미디어 라이브러리, 백업을 사용자가 고른 USB 드라이브, SD 카드, 공유 폴더에 보관할 때만 파일 접근 권한을 사용합니다. 파일은 이 휴대폰과 선택한 저장공간에만 있으며 업로드되지 않습니다. 다음 화면에서 Android가 권한을 묻습니다. 언제든지 Android 설정에서 취소할 수 있습니다.</string>
+    <string name="disclosure_storage_body">Super Homedroid는 앱 데이터, 미디어 라이브러리, 백업을 사용자가 고른 USB 드라이브, SD 카드, 공유 폴더에 보관할 때만 파일 접근 권한을 사용합니다. 파일은 이 휴대폰과 선택한 저장공간에만 있으며 업로드되지 않습니다. 다음 화면에서 Android가 권한을 묻습니다. 언제든지 Android 설정에서 취소할 수 있습니다.</string>
     <string name="disclosure_full_screen_title">잠금 화면 위에 표시</string>
     <string name="disclosure_full_screen_body">휴대폰 충전을 시작하면 잠금 화면 위에서도 Dock 모드가 자동으로 열릴 수 있습니다. 시계와 Dock 화면을 표시하는 데만 사용하며, 아무것도 수집하거나 공유하지 않습니다. 다음에 Android 설정이 열립니다. 언제든지 그곳에서 끌 수 있습니다.</string>
     <string name="disclosure_nearby_wifi_title">근처 Wi-Fi 기기</string>

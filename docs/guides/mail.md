@@ -2,7 +2,7 @@
 
 Super Homedroid can run [Stalwart](https://stalw.art), a mail server with SMTP (sending and
 receiving between servers), IMAP and JMAP (for your mail apps) and a web admin. Install it
-from **Modules → Mail server (Stalwart)**, then open **Mail** in the dashboard: a setup
+from **Apps → Mail server (Stalwart)**, then open **Mail** in the dashboard: a setup
 wizard asks a few questions, shows the DNS records to add, checks that everything is in
 place and lists the settings for your phone and computer mail apps.
 
@@ -39,7 +39,7 @@ You also need a **domain name** you can edit DNS for. A mail address is `you@you
 
 ## 1. Install
 
-Modules → **Mail server (Stalwart)** → Install. It downloads about 70 MB and needs about
+Apps → **Mail server (Stalwart)** → Install. It downloads about 70 MB and needs about
 230 MB. The program is Stalwart's official build for your phone's CPU, pinned to one version
 and checked against its SHA-256 before it is installed. Nothing runs until you finish the
 setup.
@@ -62,7 +62,7 @@ Dashboard → **Mail**. You are asked for:
 
 Save. The first start creates the database, which takes a minute or two. Then the page
 shows the web admin login: user `admin@your-domain` and a password the server generated.
-Keep it; it is also on the Mail module's card and in `/var/lib/stalwart/admin-password`
+Keep it; it is also on the Mail app's card and in `/var/lib/stalwart/admin-password`
 inside Alpine.
 
 The web admin is at `http://<phone-ip>:8825/admin`. It is plain HTTP: use it from your
@@ -212,9 +212,9 @@ hostname lead to the VPS. Notes:
 - Everything lives in `/var/lib/stalwart` inside Alpine (`files/alpine/var/lib/stalwart` in
   the app's data): the database (`data/stalwart.db`, with your mail), `etc/config.json`,
   your setup in `setup/` and the admin password. Nothing copies it elsewhere for you. To
-  back up, turn the module off in Modules (so the database is quiet), copy that folder
+  back up, turn the app off in Apps (so the database is quiet), copy that folder
   off the phone (SFTP works), and turn it back on. Do this regularly; a phone can break.
-  The mail's location can be moved to an SD card or USB drive with the module's storage
+  The mail's location can be moved to an SD card or USB drive with the app's storage
   setting.
 
 ## Ports
@@ -242,7 +242,7 @@ These avoid the ports Super Homedroid and its other apps use (8080, 8800, 8801, 
   the reverse DNS (PTR) check. A relay is the dependable fix.
 - **Lost the admin password.** It is in `/var/lib/stalwart/admin-password` inside Alpine, and
   on the Mail page.
-- **Start over.** Modules → Mail server → Clear data removes the mail and settings.
+- **Start over.** Apps → Mail server → Clear data removes the mail and settings.
 
 ## For scripts
 

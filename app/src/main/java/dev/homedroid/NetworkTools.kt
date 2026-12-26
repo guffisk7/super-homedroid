@@ -73,7 +73,7 @@ class NetworkTools(private val ctx: Context, private val paths: Paths) {
     fun handle(r: Request, seg: List<String>): Response {
         if (r.method == "GET" && seg == listOf("enabled")) return Response.json(JSONObject().put("enabled", enabled))
         if (r.method == "GET" && seg.isEmpty()) return Response.json(state())
-        if (!enabled || closed) return Response.error(409, "Turn on Network tools in Modules first")
+        if (!enabled || closed) return Response.error(409, "Turn on Network tools in Apps first")
         return try {
             when {
                 r.method == "POST" && seg == listOf("discover") -> {

@@ -91,7 +91,7 @@ object McpCore {
             required = listOf("name"))),
         Tool("restart_service", "Restart service", "Restarts one running service.", schema(
             "name" to string("Service name, from list_services", NAME, 64), required = listOf("name")), write = true),
-        Tool("list_modules", "List modules", "Built-in modules and catalog apps: installed, enabled and their state.", schema()),
+        Tool("list_modules", "List apps", "Built-in apps and catalog apps: installed, enabled and their state.", schema()),
         Tool("list_deployments", "List deployments", "Git deployments with their state, branch and last commit.", schema()),
         Tool("redeploy", "Redeploy", "Pulls and rebuilds one deployment.", schema(
             "id" to string("Deployment id, from list_deployments", "^[a-z0-9-]{1,64}$", 64), required = listOf("id")), write = true),

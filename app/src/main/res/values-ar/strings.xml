@@ -74,7 +74,7 @@
     <string name="home_service_logs_body">آخر نشاط لكل خدمة</string>
     <string name="home_quick_actions">إجراءات سريعة</string>
     <string name="home_control_panel">لوحة التحكم</string>
-    <string name="home_control_panel_body">كل الإعدادات والوحدات</string>
+    <string name="home_control_panel_body">كل الإعدادات والتطبيقات</string>
     <string name="home_files">الملفات</string>
     <string name="home_files_body">تصفّح ورفع</string>
     <string name="home_ai">الذكاء الاصطناعي والمهام المجدولة</string>
@@ -246,7 +246,7 @@
     <string name="settings_root_body">للهواتف المروّتة عبر Magisk أو KernelSU أو APatch. متوقف افتراضيًا، ولا يقوم Super Homedroid بعمل روت للهاتف بنفسه أبدًا</string>
     <string name="settings_root_switch">ميزات الروت</string>
     <string name="settings_root_manage">إدارة ميزات الروت</string>
-    <string name="settings_root_manage_body">إبقاء الوحدات تعمل، والمنافذ القياسية، وأقراص USB والمزيد</string>
+    <string name="settings_root_manage_body">إبقاء التطبيقات تعمل، والمنافذ القياسية، وأقراص USB والمزيد</string>
     <string name="settings_root_unavailable">لم يُعثر على روت. شغّله على أي حال إذا كنت تستخدم KernelSU أو APatch</string>
     <string name="settings_root_off">متوقف. التشغيل يطلب الصلاحية من مدير الروت</string>
     <string name="settings_root_pending">بانتظار صلاحية الروت: أجب عن الطلب على الهاتف</string>
@@ -291,10 +291,10 @@
     <string name="settings_tunnel_body">الوصول إلى هذا الهاتف من الإنترنت</string>
     <string name="settings_dns">خوادم DNS للتطبيقات</string>
     <string name="settings_dns_body">يحل مشكلة فشل تثبيت التطبيقات بسبب أخطاء DNS</string>
-    <string name="settings_all_modules">كل الوحدات</string>
+    <string name="settings_all_modules">كل التطبيقات</string>
     <string name="settings_all_modules_body">الذكاء الاصطناعي والكاميرا وخيارات الشبكة المتقدمة</string>
-    <string name="settings_backups">النسخ الاحتياطي للوحدات</string>
-    <string name="settings_backups_body">نسخ احتياطي مجدول لوحدات مختارة إلى مجلد أو قرص USB</string>
+    <string name="settings_backups">النسخ الاحتياطي للتطبيقات</string>
+    <string name="settings_backups_body">نسخ احتياطي مجدول لتطبيقات مختارة إلى مجلد أو قرص USB</string>
     <string name="settings_port_forwarding">إعادة توجيه المنافذ</string>
     <string name="settings_port_forwarding_body">مرِّر منفذًا في الهاتف إلى جهاز في شبكتك</string>
     <string name="settings_mcp">خادم MCP</string>
@@ -346,7 +346,7 @@
     <string name="settings_app_silent_body">يتطلب Android 12 أو أحدث. قد يطلب Android منك التأكيد على الهاتف مع ذلك.</string>
     <string name="settings_app_auto">التحقق من تحديثات التطبيق يوميًا</string>
     <string name="settings_app_auto_body">يثبّت إصدارًا جديدًا من Super Homedroid تلقائيًا. يتطلب الخيار أعلاه.</string>
-    <string name="settings_modules_auto">تحديث الوحدات تلقائيًا</string>
+    <string name="settings_modules_auto">تحديث التطبيقات تلقائيًا</string>
     <string name="settings_modules_auto_body">مرة واحدة يوميًا، ضمن النافذة أدناه، إذا توفرت تحديثات</string>
     <string name="settings_modules_window">نافذة التحديث</string>
     <string name="settings_modules_window_value">%1$s لمدة %2$d ساعة</string>
@@ -386,7 +386,7 @@
     <string name="settings_repeater_on_snackbar">يعمل. يبدأ مع الخادم.</string>
     <string name="settings_repeater_permission">يحتاج المكرّر إلى إذن لإنشاء شبكة Wi-Fi</string>
     <string name="settings_repeater_join">انضم إلى هذه الشبكة من جهاز آخر، ثم اضبط الوكيل (proxy) هناك.</string>
-    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (Modules ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
+    <string name="settings_repeater_details">الشبكة: %1$s\nعبارة المرور: %2$s\nالوكيل: %3$s\nSOCKS5: %4$s\nالإعداد التلقائي: %5$s\n\nفي لوحة التحكم على الويب (Apps ثم Wi-Fi repeater) رمز QR وتعليمات مفصّلة لكل جهاز.</string>
     <string name="settings_ssh_port_sheet_body">قد يكون خادم SSH آخر على الهاتف (مثل خادم Termux) يستخدم المنفذ %1$d.</string>
     <string name="settings_port">المنفذ</string>
     <string name="settings_port_support">من 1024 إلى 65535. يستخدم Super Homedroid المنافذ 8080 و8800 و8801.</string>
@@ -405,7 +405,7 @@
     <string name="settings_tunnel_support">من Cloudflare Zero Trust ثم Networks ثم Tunnels.</string>
     <string name="settings_tunnel_disconnected">تم قطع اتصال النفق</string>
     <string name="settings_tunnel_saved">تم حفظ رمز النفق</string>
-    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم Modules ثم Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">بدون مفتاح مصادقة، استخدم رابط تسجيل الدخول في لوحة التحكم ثم Apps ثم Tailscale.</string>
     <string name="settings_device_name">اسم الجهاز</string>
     <string name="settings_auth_key">مفتاح المصادقة (اختياري)</string>
     <string name="settings_login_server">خادم تسجيل الدخول (اختياري)</string>
@@ -644,11 +644,11 @@
     <string name="apps_setup_login_err_rejected">رفض %1$s إعدادات تسجيل الدخول</string>
     <string name="apps_alpine_move_title">نقل Alpine Linux إلى الإصدار %1$s؟</string>
     <string name="apps_alpine_move_body">يقوم هذا التحديث بنقل Alpine Linux إلى الإصدار %1$s وترقية جميع حزم Alpine المثبّتة، وليس الحزمة التي اخترتها فقط. ستُعاد تشغيل التطبيقات عند الانتهاء.</string>
-    <string name="apps_alpine_move_heading">قفزات كبيرة في الإصدارات ضمن وحداتك:</string>
+    <string name="apps_alpine_move_heading">قفزات كبيرة في الإصدارات ضمن تطبيقاتك:</string>
     <string name="apps_alpine_move_jump_jellyfin">Jellyfin 10.11 ← 12.3 يرحّل قاعدة بياناته ولا يمكن التراجع عن ذلك.</string>
     <string name="apps_alpine_move_jump_adguard">AdGuard Home 0.107 ← 1.0.</string>
     <string name="apps_alpine_move_jump_ffmpeg">يحصل ffmpeg على تحديث رئيسي (8 ← 9؛ وffmpeg الخاص بـ Jellyfin من 7 ← 8).</string>
-    <string name="apps_alpine_move_backup">خذ نسخة احتياطية أولاً. انسخ بيانات تطبيقاتك إلى هاتف آخر من صفحة Files في لوحة الويب، أو انقل الوحدة بخيار Move في اللوحة مع ترك \"Remove it from the old phone\" غير محدد.</string>
+    <string name="apps_alpine_move_backup">خذ نسخة احتياطية أولاً. انسخ بيانات تطبيقاتك إلى هاتف آخر من صفحة Files في لوحة الويب، أو انقل التطبيق بخيار Move في اللوحة مع ترك \"Remove it from the old phone\" غير محدد.</string>
     <string name="apps_alpine_move_confirm">الانتقال إلى Alpine %1$s والتحديث</string>
     <string name="apps_setup_login_err_unsupported">لا يدعم %1$s إعداد تسجيل الدخول من هنا</string>
     <string name="apps_setup_login_ready">تم حفظ تسجيل دخول %1$s — متاح الآن على شبكتك</string>
@@ -663,9 +663,9 @@
     <string name="apps_fireshare_resource_note">نحو 200 MB في وضع الخمول؛ ويستهلك إنشاء الصور المصغّرة والمعاينات المحوّلة نواة معالجة لبعض الوقت.</string>
     <string name="apps_opentubex_sync_description">خادم مزامنة لتطبيق OpenTubeX. يُبقي الاشتراكات وقوائم التشغيل وسجل المشاهدة والإعدادات متطابقة على جميع أجهزتك؛ ويشفّرها التطبيق قبل أن تغادر الجهاز. في OpenTubeX، اضبط خادم المزامنة على عنوان هذا الهاتف والمنفذ 8180، مثل http://192.168.1.20:8180، ثم أنشئ حسابًا.</string>
     <string name="apps_opentubex_sync_resource_note">نحو 21 MB في وضع الخمول؛ وتستخدم المزامنة قليلًا من المعالج لبرهة.</string>
-    <string name="apps_ytptube_description">واجهة ويب لـ yt-dlp: أضف إلى قائمة الانتظار تنزيلات من YouTube ومواقع كثيرة أخرى، وأنشئ إعدادات مسبقة ومهام مجدولة، وشاهد النتائج أو نزّلها من المتصفح. أنشئ حساب المسؤول عند أول فتح. تُحفظ التنزيلات في المجلد Downloads؛ وإصدار yt-dlp هو المضمّن في الصورة المثبّتة ولا يتغير إلا عند تحديث الوحدة.</string>
+    <string name="apps_ytptube_description">واجهة ويب لـ yt-dlp: أضف إلى قائمة الانتظار تنزيلات من YouTube ومواقع كثيرة أخرى، وأنشئ إعدادات مسبقة ومهام مجدولة، وشاهد النتائج أو نزّلها من المتصفح. أنشئ حساب المسؤول عند أول فتح. تُحفظ التنزيلات في المجلد Downloads؛ وإصدار yt-dlp هو المضمّن في الصورة المثبّتة ولا يتغير إلا عند تحديث التطبيق.</string>
     <string name="apps_ytptube_resource_note">شبه خامل بين التنزيلات؛ ويشغل التنزيل والدمج والتحويل عبر ffmpeg نواة معالجة أثناء معالجة الفيديو.</string>
-    <string name="apps_opencode_description">وكيل برمجة بالذكاء الاصطناعي بواجهة ويب. يعدّل الملفات وينفّذ الأوامر على هذا الهاتف ويرسل شيفرتك إلى مزوّد الذكاء الاصطناعي الذي تضبطه. أضف مفتاح المزوّد في واجهة الويب وأبقِ الوحدة خاصة: افتحها عبر HTTPS في Tailscale مضبوطًا على Tailnet (وليس Funnel أبدًا) أو عبر نطاق خاص، وسجّل الدخول باسم opencode وكلمة المرور الظاهرة في بيانات الاتصال. توجد المشاريع في المجلد Projects، وهو مجرد مجلد افتراضي وليس بيئة معزولة.</string>
+    <string name="apps_opencode_description">وكيل برمجة بالذكاء الاصطناعي بواجهة ويب. يعدّل الملفات وينفّذ الأوامر على هذا الهاتف ويرسل شيفرتك إلى مزوّد الذكاء الاصطناعي الذي تضبطه. أضف مفتاح المزوّد في واجهة الويب وأبقِ التطبيق خاصًا: افتحه عبر HTTPS في Tailscale مضبوطًا على Tailnet (وليس Funnel أبدًا) أو عبر نطاق خاص، وسجّل الدخول باسم opencode وكلمة المرور الظاهرة في بيانات الاتصال. توجد المشاريع في المجلد Projects، وهو مجرد مجلد افتراضي وليس بيئة معزولة.</string>
     <string name="apps_opencode_resource_note">شبه خامل بين الطلبات؛ وعندما يبني الوكيل مشروعًا أو يفهرسه أو ينفّذ أوامر يرتفع استهلاك المعالج والذاكرة.</string>
     <string name="apps_brightbean_description">جدولة منشورات الشبكات الاجتماعية والموافقات وصندوق الوارد ومكتبة الوسائط عبر أكثر من 10 منصات على هاتفك. سجّل الدخول بحساب المسؤول الظاهر في بيانات الاتصال وغيّر كلمة المرور بعد أول دخول. يستغرق التثبيت الأول بعض الوقت (نحو 450 ميغابايت، بما في ذلك بناء أصول الويب).</string>
     <string name="apps_brightbean_resource_note">يبقى PostgreSQL وGunicorn وعامل الخلفية في الذاكرة؛ وتستهلك معالجة الوسائط المرفوعة والمنشورات المجدولة قدرًا أكبر من المعالج لفترة وجيزة.</string>
@@ -687,9 +687,9 @@
     <string name="disclosure_camera_title">الكاميرا لكاميرا ويب Desktop</string>
     <string name="disclosure_camera_body">يستخدم Super Homedroid الكاميرا فقط لمشاركة هذا الهاتف ككاميرا ويب مع حاسوبك الذي يشغّل Super Homedroid Desktop. ينتقل الفيديو مباشرة إلى ذلك الحاسوب عبر شبكتك ولا يُرسل إلى أي مكان آخر. سيسألك Android بعد ذلك. يمكنك إيقاف كاميرا الويب في أي وقت أو سحب الإذن من إعدادات Android.</string>
     <string name="disclosure_battery_title">التشغيل في الخلفية</string>
-    <string name="disclosure_battery_body">تتوقف خوادمك عندما يضع Android تطبيق Super Homedroid في وضع السكون. السماح لـ Super Homedroid بتجاهل تحسين البطارية يُبقيها تعمل والشاشة مطفأة. لا يقرأ ذلك شيئًا ولا يشاركه، ولا يستهلك الطاقة إلا أثناء تشغيل وحداتك. سيسألك Android بعد ذلك. يمكنك إيقاف ذلك في أي وقت من إعدادات Android.</string>
+    <string name="disclosure_battery_body">تتوقف خوادمك عندما يضع Android تطبيق Super Homedroid في وضع السكون. السماح لـ Super Homedroid بتجاهل تحسين البطارية يُبقيها تعمل والشاشة مطفأة. لا يقرأ ذلك شيئًا ولا يشاركه، ولا يستهلك الطاقة إلا أثناء تشغيل تطبيقاتك. سيسألك Android بعد ذلك. يمكنك إيقاف ذلك في أي وقت من إعدادات Android.</string>
     <string name="disclosure_storage_title">الوصول إلى الملفات</string>
-    <string name="disclosure_storage_body">يستخدم Super Homedroid الوصول إلى الملفات فقط لحفظ بيانات الوحدات ومكتبات الوسائط والنسخ الاحتياطية على محركات USB أو بطاقات SD أو المجلدات المشتركة التي تختارها. تبقى الملفات على هذا الهاتف وفي وحدة التخزين التي تختارها، ولا يُرفع أي شيء. سيسألك Android بعد ذلك. يمكنك سحب الإذن في أي وقت من إعدادات Android.</string>
+    <string name="disclosure_storage_body">يستخدم Super Homedroid الوصول إلى الملفات فقط لحفظ بيانات التطبيقات ومكتبات الوسائط والنسخ الاحتياطية على محركات USB أو بطاقات SD أو المجلدات المشتركة التي تختارها. تبقى الملفات على هذا الهاتف وفي وحدة التخزين التي تختارها، ولا يُرفع أي شيء. سيسألك Android بعد ذلك. يمكنك سحب الإذن في أي وقت من إعدادات Android.</string>
     <string name="disclosure_full_screen_title">العرض فوق شاشة القفل</string>
     <string name="disclosure_full_screen_body">يمكن لوضع Dock أن يفتح تلقائيًا عند بدء شحن الهاتف، حتى فوق شاشة القفل. يُستخدم ذلك فقط لعرض الساعة وشاشة Dock. لا يُجمع شيء ولا يُشارك. سيفتح Android إعداداته بعد ذلك. يمكنك إيقاف ذلك في أي وقت من هناك.</string>
     <string name="disclosure_nearby_wifi_title">أجهزة Wi-Fi القريبة</string>

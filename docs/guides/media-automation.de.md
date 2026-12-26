@@ -80,7 +80,7 @@ Manche Indexer liegen hinter einer Cloudflare-Seite „Browser wird überprüft�
 als blockiert. Prowlarr kann solche Anfragen an einen FlareSolverr-ähnlichen Dienst übergeben. Super Homedroid bringt einen eigenen mit: das Modul **Cloudflare-Solver** (Module, einschalten). Es öffnet die Seite in der WebView des Handys, wartet, bis die Prüfung erfolgreich abgeschlossen ist, und gibt Prowlarr die Cookies und den User-Agent,
 die es benötigt. Es wird nichts heruntergeladen, und in Alpine läuft kein zweiter Browser.
 
-1. Schalte **Cloudflare-Solver** in den Modulen ein.
+1. Schalte **Cloudflare-Solver** unter Apps ein.
 2. Innerhalb weniger Minuten bekommt Prowlarr einen **FlareSolverr**-Proxy (Host `http://127.0.0.1:8191/`)
    und einen Tag namens `flaresolverr` (Settings → Indexers).
 3. Super Homedroid weist jedem Indexer in Prowlarr diesen Tag einmalig zu, denn Prowlarr schickt einen

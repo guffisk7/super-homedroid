@@ -6,7 +6,7 @@ Turn an old Android phone into a home server. One app, no root, no Termux, no Do
 
 ![The dashboard's Home page: running apps as lit windows, the phone's battery and memory](docs/screenshots/home.webp)
 
-![The Modules page: apps to install, sorted by what they are for](docs/screenshots/store.webp)
+![The Apps page: apps to install, sorted by what they are for](docs/screenshots/store.webp)
 
 Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by
 Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its own way from there.
@@ -42,19 +42,19 @@ Needs Android 8 or newer. Some apps need a 64-bit phone.
 
 ## Plan
 
-1. ~~An app store that loads signed modules without an app update.~~ Done.
-2. ~~A new dashboard.~~ Done: a new Home, Modules page and look.
+1. ~~An app store that loads signed apps without an app update.~~ Done.
+2. ~~A new dashboard.~~ Done: a new Home, Apps page and look.
 3. More integrations. Under way: seventeen store apps so far.
 4. ~~HTTPS and two-step login.~~ Done.
 5. ~~The first release.~~ Done: 0.1.0.
 
-## Modules
+## Apps
 
-Memory is typical idle use. CPU is what to expect while the module is busy.
+Memory is typical idle use. CPU is what to expect while the app is busy.
 
 ### Built in
 
-| Module | Memory | CPU |
+| App | Memory | CPU |
 | --- | --- | --- |
 | SSH & SFTP | about 10 MB | low |
 | Web hosting | 40–60 MB | low |
@@ -103,7 +103,7 @@ Memory is typical idle use. CPU is what to expect while the module is busy.
 
 ### From the app store
 
-These come with the app too. If you turn on "Look for new apps online" on the Modules page, the phone also
+These come with the app too. If you turn on "Look for new apps online" on the Apps page, the phone also
 gets new ones between updates, from a list signed by this project. [How the store works, and how to add an
 app](store/README.md).
 
@@ -131,7 +131,7 @@ app](store/README.md).
 
 - **It is a separate app from Homedroid.** It has its own ID and signing key, so it does not replace
   Homedroid or read its data. Both use the same ports: run only one of the two servers at a time.
-- **Modules are not isolated from each other.** They all run as the same Android app, so install only
+- **Apps are not isolated from each other.** They all run as the same Android app, so install only
   what you trust.
 - **The dashboard starts out on plain HTTP.** [Switch to HTTPS](docs/guides/https.md), which takes one step per device,
   and use Tailscale or a Cloudflare Tunnel from outside.

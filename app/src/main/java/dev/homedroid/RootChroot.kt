@@ -145,7 +145,7 @@ object RootChroot : RootFeature {
         if (!alpine.installed) {
             markNotReady(app)
             if (was) ServerService.reconcile(app)
-            return RootCore.Outcome.unsupported("Alpine isn't installed yet: install a module first")
+            return RootCore.Outcome.unsupported("Alpine isn't installed yet: install an app first")
         }
         val appCopy = ensureLauncher(app) ?: return RootCore.Outcome.failed("Could not write the launcher")
         val launcher = RootChrootCore.rootLauncherPath(app.packageName)

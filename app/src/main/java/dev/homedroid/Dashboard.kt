@@ -1282,7 +1282,7 @@ class Dashboard(private val ctx: Context) {
 
     private fun moduleConnection(id: String): Response {
         val app = apps.catalog.firstOrNull { it.id == id && it.connection != null && apps.isInstalled(it) }
-            ?: return Response.error(404, "No module connection details")
+            ?: return Response.error(404, "No app connection details")
         val connection = checkNotNull(app.connection)
         val password = connection.password(alpine.root, apps.dataDir(app))
             ?: return Response.error(404, "Default credentials are unavailable")
@@ -1293,14 +1293,14 @@ class Dashboard(private val ctx: Context) {
     /** The unmasked generated login of a module, read from its files on request (never part of polled status). */
     private fun moduleNotice(id: String): Response {
         val app = apps.catalog.firstOrNull { it.id == id && it.noticeFields.isNotEmpty() && apps.isInstalled(it) && !cfg.isDisabled(it.id) }
-            ?: return Response.error(404, "No login details for this module")
+            ?: return Response.error(404, "No login details for this app")
         val text = apps.fileNotice(app, alpine.root) ?: return Response.error(404, "The login has not been generated yet")
         return Response.json(JSONObject().put("notice", text), headers = mapOf("Cache-Control" to "no-store"))
     }
 
     private fun moduleAction(id: String, action: String, r: Request): Response {
         if (action == "gate-on" || action == "gate-off") {
-            if (apps.catalog.none { it.id == id && it.gate != null }) return Response.error(404, "This module has no Super Homedroid login")
+            if (apps.catalog.none { it.id == id && it.gate != null }) return Response.error(404, "This app has no Super Homedroid login")
             cfg.gateOff = if (action == "gate-off") cfg.gateOff + id else cfg.gateOff - id
             return Response.ok()
         }
@@ -1355,7 +1355,7 @@ class Dashboard(private val ctx: Context) {
             val prevTailscaleProxy = cfg.tailscaleProxy
             when (action) {
                 "enable", "disable" -> setCoreEnabled(m.id, action == "enable", r)?.let { return it }
-                else -> return Response.error(400, "built-in modules can only be enabled or disabled")
+                else -> return Response.error(400, "built-in apps can only be enabled or disabled")
             }
             ServerService.reconcile(ctx)
             if (m.id == "tailscale" && action == "enable" && (wasTailscaleEnabled || tailscaledPresent) && prevTailscaleProxy == cfg.tailscaleProxy) {
@@ -1363,7 +1363,7 @@ class Dashboard(private val ctx: Context) {
             }
             return Response.ok()
         }
-        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
+        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no app $id")
         if (Jobs.running && action in setOf("install", "update", "remove", "clear", "setup-login")) return Response.error(409, "another install is running")
         when (action) {
             "dismiss-setup-notice" -> {
@@ -1410,7 +1410,7 @@ class Dashboard(private val ctx: Context) {
         } catch (_: Exception) {
             return Response.error(400, "Invalid request body")
         }
-        val raw = body.optJSONArray("after") ?: return Response.error(400, "Choose the modules to start after")
+        val raw = body.optJSONArray("after") ?: return Response.error(400, "Choose the apps to start after")
         val wanted = (0 until raw.length()).map { raw.optString(it) }
         val known = apps.catalog.map { it.id }.toSet()
         val checked = StartOrderCore.check(
@@ -1421,8 +1421,8 @@ class Dashboard(private val ctx: Context) {
         val name = { id: String -> apps.catalog.firstOrNull { it.id == id }?.name ?: id }
         when (checked.problem) {
             StartOrderCore.Problem.SELF -> return Response.error(400, "${app.name} can't start after itself")
-            StartOrderCore.Problem.UNKNOWN -> return Response.error(400, "No module ${checked.culprit}")
-            StartOrderCore.Problem.CYCLE -> return Response.error(400, "${name(checked.culprit.orEmpty())} already starts after ${app.name}, directly or through other modules")
+            StartOrderCore.Problem.UNKNOWN -> return Response.error(400, "No app ${checked.culprit}")
+            StartOrderCore.Problem.CYCLE -> return Response.error(400, "${name(checked.culprit.orEmpty())} already starts after ${app.name}, directly or through other apps")
             null -> {}
         }
         cfg.setStartAfter(app.id, checked.list)
@@ -1461,7 +1461,7 @@ class Dashboard(private val ctx: Context) {
      */
     private fun exportApp(id: String, r: Request, peer: Peer?): Response {
         if (peer == null) return Response.error(403, "Only other phones in the cluster can copy an app's data")
-        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
+        val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no app $id")
         if (!apps.isInstalled(app)) return Response.error(409, "${app.name} isn't installed on ${cluster.name}")
         val library = r.query["library"] == "1"
         val roots = apps.archiveRoots(app, cfg, alpine, library)
@@ -1484,7 +1484,7 @@ class Dashboard(private val ctx: Context) {
         val from = cluster.state.peer(body.optString("from")) ?: return Response.error(404, "Pick a phone in the cluster to move it from")
         if (Jobs.running) return Response.error(409, "Another job is running on ${cluster.name}; wait for it to finish")
         if (kind == "modules") {
-            val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no module $id")
+            val app = apps.catalog.firstOrNull { it.id == id } ?: return Response.error(404, "no app $id")
             // The other phone may define this id differently, so its data and library can't be matched safely.
             if (app.custom) return Response.error(409, "Custom containers can’t be moved between phones yet")
             // The other phone's store list may define another version of it.
@@ -1552,7 +1552,7 @@ class Dashboard(private val ctx: Context) {
     private fun tailscaleRoute(r: Request, seg: List<String>): Response {
         if (r.method == "GET" && seg.isEmpty()) return Response.json(tailscaleJson())
         if (r.method != "POST") return Response.error(404, "No such Tailscale endpoint")
-        if (!cfg.tailscaleEnabled || daemon("tailscaled") == null) return Response.error(409, "Turn on the Tailscale module first")
+        if (!cfg.tailscaleEnabled || daemon("tailscaled") == null) return Response.error(409, "Turn on the Tailscale app first")
         when (seg) {
             emptyList<String>() -> {
                 val proxy = cfg.tailscaleProxy
@@ -1623,7 +1623,7 @@ class Dashboard(private val ctx: Context) {
             if (body.has(key) && body.opt(key) !is Boolean) return Response.error(400, "Invalid update preference")
         }
         val modules = body.optJSONObject("modules")
-        if (body.has("modules") && modules == null) return Response.error(400, "Invalid automatic module update settings")
+        if (body.has("modules") && modules == null) return Response.error(400, "Invalid automatic app update settings")
         val schedule = modules?.let { AutoUpdateCore.apply(cfg.modulesAutoUpdate, it) }
         schedule?.second?.let { return Response.error(400, it) }
         val silent = if (body.has("silentInstall")) body.getBoolean("silentInstall") else cfg.appSilentInstall
@@ -1696,7 +1696,7 @@ class Dashboard(private val ctx: Context) {
     }
 
     private fun cameraRoute(r: Request, seg: List<String>): Response {
-        if (!cfg.cameraEnabled) return Response.error(409, "Enable the IPCam module first")
+        if (!cfg.cameraEnabled) return Response.error(409, "Enable the IPCam app first")
         val service = CameraService.instance
         val dir = CameraService.directory(ctx)
         if (r.method == "GET" && seg.isEmpty()) {

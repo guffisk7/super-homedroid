@@ -30,7 +30,7 @@ On the phone: **Settings → Services & connections → Wi-Fi repeater**. The fi
 Android asks for the permission. The **Repeater network** row below it shows the network
 name, the passphrase and the proxy address.
 
-Or in the dashboard: **Modules → Wi-Fi repeater**. The dashboard can't ask for the
+Or in the dashboard: **Apps → Wi-Fi repeater**. The dashboard can't ask for the
 permission itself; if it is missing, grant it in the phone's Settings first.
 
 Settings (in the dashboard, or through the API below): the network name (it always begins with
@@ -74,7 +74,7 @@ https_proxy=http://192.168.49.1:8282`, or `curl --socks5-hostname 192.168.49.1:8
 ## What it shows
 
 Connected devices, the number of connections and the bytes relayed in each direction.
-It is in the dashboard (Modules → Wi-Fi repeater) and `GET /api/repeater`.
+It is in the dashboard (Apps → Wi-Fi repeater) and `GET /api/repeater`.
 
 ## Honest limits
 

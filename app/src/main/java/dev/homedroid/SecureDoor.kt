@@ -199,7 +199,7 @@ class SecureDoor(
                     app.connect(target(raw), 5_000)
                 } catch (_: IOException) {
                     DoorCore.readHead(input) ?: return
-                    return answer(out, "502 Bad Gateway", "$name isn't running. Start it from the Super Homedroid dashboard (Modules).")
+                    return answer(out, "502 Bad Gateway", "$name isn't running. Start it from the Super Homedroid dashboard (Apps).")
                 }
                 relay(raw, socket, input, out, app)
             }

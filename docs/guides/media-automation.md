@@ -80,11 +80,11 @@ card or USB drive, the downloads and the library go there too.
 
 Some indexers sit behind a Cloudflare "checking your browser" page, and Prowlarr reports them
 as blocked. Prowlarr can hand such requests to a FlareSolverr-style service. Super Homedroid has one
-built in: the **Cloudflare solver** module (Modules, turn it on). It opens the page in this
+built in: the **Cloudflare solver** app (Apps, turn it on). It opens the page in this
 phone's own WebView, waits for the check to pass and gives Prowlarr the cookies and User-Agent
 it needs. Nothing is downloaded and no second browser runs in Alpine.
 
-1. Turn on **Cloudflare solver** in Modules.
+1. Turn on **Cloudflare solver** in Apps.
 2. Within a few minutes Prowlarr gets a **FlareSolverr** proxy (host `http://127.0.0.1:8191/`)
    and a tag called `flaresolverr` (Settings → Indexers).
 3. Super Homedroid gives every indexer in Prowlarr that tag, once each, because Prowlarr only sends an
@@ -108,7 +108,7 @@ remembers it tagged that indexer and won't put the tag back.
 
 It only listens on this phone (the loopback address) and only accepts public web addresses, so
 nothing on your network can use it. It contacts a site only when Prowlarr asks it to, and its
-**Logs** button on the module's card shows each request and whether the check was passed. It works with a Cloudflare check that passes by itself.
+**Logs** button on the app's card shows each request and whether the check was passed. It works with a Cloudflare check that passes by itself.
 Checks that need a person to click, and sites that block the request outright, still fail, as
 they do with FlareSolverr, and Cloudflare changes its checks often. It needs the phone's WebView
 (Android System WebView or Chrome), which every current phone has. It runs one check at a time.

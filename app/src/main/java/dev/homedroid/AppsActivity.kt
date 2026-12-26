@@ -130,7 +130,7 @@ class AppsActivity : MobileActivity() {
         page.addView(updateAllBanner.view)
 
         val modules = design.group(page)
-        modules.item(design.listRow(Icon.Tune, "Modules & connections", "SSH, web hosting, tunnels, camera and AI") {
+        modules.item(design.listRow(Icon.Tune, "Apps & connections", "SSH, web hosting, tunnels, camera and AI") {
             DashboardActivity.open(this, "modules")
         }.view)
 

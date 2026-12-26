@@ -12,7 +12,7 @@ using the **Self-hosted** server option.
 
 ## Install
 
-1. Open **Modules** in the Super Homedroid web dashboard (or **Apps** in the Super Homedroid phone app).
+1. Open **Apps** in the Super Homedroid web dashboard (or **Apps** in the Super Homedroid phone app).
 2. Select **Install** on **Vaultwarden**.
 3. When installation finishes, the card shows **running** on port **8000**. On first install,
    Super Homedroid generates a random 24-character admin token, stores its Argon2id hash in
@@ -46,7 +46,7 @@ forwarding, even behind CGNAT or on mobile data, and stays active across Super H
      session) and uncheck **Allow new signups** in `/admin`, **or**
    - Attach a **Cloudflare Access** policy restricting `vault.example.com` to yourself until
      you finish account setup and turn off signups.
-2. Enable **Cloudflare Tunnel** in Super Homedroid **Modules** (open its **Setup guide** in the
+2. Enable **Cloudflare Tunnel** in Super Homedroid **Apps** (open its **Setup guide** in the
    dashboard if you haven't created a tunnel yet).
 3. In Cloudflare Zero Trust, open your tunnel's **Public hostnames** (or **Published
    application routes**) and click **Add**.
@@ -61,7 +61,7 @@ covered by its Argon2id token and optionally keep a Cloudflare Access policy on 
 
 If you prefer to keep Vaultwarden private on your own tailnet (off the public internet):
 
-1. Enable **Tailscale** in Super Homedroid **Modules** and sign in.
+1. Enable **Tailscale** in Super Homedroid **Apps** and sign in.
 2. In the [Tailscale DNS settings](https://login.tailscale.com/admin/dns), turn on both
    **MagicDNS** and **HTTPS Certificates**.
 3. Over SSH (or on an HTTPS dashboard), run:
@@ -171,10 +171,10 @@ bw login
   DATA_FOLDER=/var/lib/vaultwarden vaultwarden backup
   ```
 
-- **Cluster migration:** Because `/var/lib/vaultwarden` is declared in the module's `data`
+- **Cluster migration:** Because `/var/lib/vaultwarden` is declared in the app's `data`
   paths, Super Homedroid's **Cluster** move transfers your entire vault and keys to another paired
   phone while Vaultwarden is paused.
-- **Updates:** Use **Check for updates** and **Update** in Super Homedroid **Modules** or **Apps**
+- **Updates:** Use **Check for updates** and **Update** in Super Homedroid **Apps** or **Apps**
   to update `vaultwarden` and `vaultwarden-web-vault` via Alpine without losing data.
 
 ## Troubleshooting
@@ -203,8 +203,8 @@ bw login
     If `/var/lib/vaultwarden/config.json` exists and contains an `"admin_token"` entry, open it
     with `vi /var/lib/vaultwarden/config.json` and delete only the `"admin_token"` key (leaving
     valid JSON with no trailing comma before `}` so all unrelated `/admin` settings remain
-    intact). Then restart **Vaultwarden** from **Modules**, and verify that the previous token
+    intact). Then restart **Vaultwarden** from **Apps**, and verify that the previous token
     is rejected while the new token signs in to `/admin`.
 - **No emails for verification or password hints:** Vaultwarden does not configure SMTP by
   default. You can add SMTP credentials in `/admin` under **SMTP Email Settings** (or use the
-  Super Homedroid **Mail server (Stalwart)** module) if you want email notifications and invites.
+  Super Homedroid **Mail server (Stalwart)** app) if you want email notifications and invites.

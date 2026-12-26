@@ -2,7 +2,7 @@
 
 Super Homedroid kann [Stalwart](https://stalw.art) betreiben, einen Mailserver mit SMTP (Senden und
 Empfangen zwischen Servern), IMAP und JMAP (für deine Mail-Apps) und einer Web-Verwaltung. Installiere ihn
-unter **Module → Mailserver (Stalwart)** und öffne dann **Mail** im Dashboard: Ein Einrichtungs-
+unter **Apps → Mailserver (Stalwart)** und öffne dann **Mail** im Dashboard: Ein Einrichtungs-
 assistent stellt ein paar Fragen, zeigt die DNS-Einträge, die du hinzufügen musst, prüft, ob alles
 stimmt, und listet die Einstellungen für die Mail-Apps auf Handy und Computer auf.
 
@@ -39,7 +39,7 @@ Du brauchst außerdem einen **Domainnamen**, dessen DNS du bearbeiten kannst. Ei
 
 ## 1. Installieren
 
-Module → **Mailserver (Stalwart)** → Installieren. Es lädt etwa 70 MB herunter und braucht etwa
+Apps → **Mailserver (Stalwart)** → Installieren. Es lädt etwa 70 MB herunter und braucht etwa
 230 MB. Das Programm ist Stalwarts offizieller Build für die CPU deines Handys, auf eine Version festgelegt
 und vor der Installation gegen seinen SHA-256 geprüft. Nichts läuft, bis du die
 Einrichtung abgeschlossen hast.
@@ -211,7 +211,7 @@ Hostnamen auf den VPS zeigen. Hinweise:
 - Alles liegt in `/var/lib/stalwart` in Alpine (`files/alpine/var/lib/stalwart` in
   den Daten der App): die Datenbank (`data/stalwart.db`, mit deiner Mail), `etc/config.json`,
   deine Einrichtung in `setup/` und das Admin-Passwort. Nichts kopiert es für dich anderswohin. Für ein
-  Backup schaltest du das Modul in Module aus (damit die Datenbank ruht), kopierst diesen Ordner
+  Backup schaltest du die App unter Apps aus (damit die Datenbank ruht), kopierst diesen Ordner
   vom Handy (SFTP funktioniert) und schaltest es wieder ein. Mach das regelmäßig; ein Handy kann kaputtgehen.
   Der Speicherort der Mail lässt sich mit der Speicher-Einstellung des Moduls auf eine SD-Karte oder ein USB-Laufwerk verlegen.
 
@@ -240,7 +240,7 @@ Diese vermeiden die Ports, die Super Homedroid und seine anderen Apps nutzen (80
   die Reverse-DNS-Prüfung (PTR) an. Ein Relay ist die verlässliche Lösung.
 - **Admin-Passwort verloren.** Es steht in `/var/lib/stalwart/admin-password` in Alpine und
   auf der Mail-Seite.
-- **Neu anfangen.** Module → Mailserver → Daten löschen entfernt Mail und Einstellungen.
+- **Neu anfangen.** Apps → Mailserver → Daten löschen entfernt Mail und Einstellungen.
 
 ## Für Skripte
 

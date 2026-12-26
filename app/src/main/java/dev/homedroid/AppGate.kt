@@ -294,7 +294,7 @@ class AppGate(
         val upstream = try {
             GateAuthCore.connect(internalPort, source)
         } catch (_: IOException) {
-            val msg = "$name isn't running. Start it from the Super Homedroid dashboard (Modules)."
+            val msg = "$name isn't running. Start it from the Super Homedroid dashboard (Apps)."
             out.write(("HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: ${msg.toByteArray().size}\r\n" +
                 "Connection: close\r\n\r\n$msg").toByteArray())
             out.flush()

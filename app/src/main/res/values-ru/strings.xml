@@ -74,7 +74,7 @@
     <string name="home_service_logs_body">Недавняя активность всех служб</string>
     <string name="home_quick_actions">Быстрые действия</string>
     <string name="home_control_panel">Панель управления</string>
-    <string name="home_control_panel_body">Все настройки и модули</string>
+    <string name="home_control_panel_body">Все настройки и приложения</string>
     <string name="home_files">Файлы</string>
     <string name="home_files_body">Просмотр и загрузка</string>
     <string name="home_ai">ИИ и сценарии</string>
@@ -241,7 +241,7 @@
     <string name="settings_root_body">Для телефонов с root через Magisk, KernelSU или APatch. По умолчанию выключено; Super Homedroid никогда сам не получает root на телефоне</string>
     <string name="settings_root_switch">Функции root</string>
     <string name="settings_root_manage">Управление функциями root</string>
-    <string name="settings_root_manage_body">Модули без завершения, стандартные порты, USB-диски и другое</string>
+    <string name="settings_root_manage_body">Приложения без завершения, стандартные порты, USB-диски и другое</string>
     <string name="settings_root_unavailable">Root не найден. Всё равно включите, если используете KernelSU или APatch</string>
     <string name="settings_root_off">Выключено. При включении менеджер root запросит разрешение</string>
     <string name="settings_root_pending">Ожидание доступа root: ответьте на запрос на телефоне</string>
@@ -286,10 +286,10 @@
     <string name="settings_tunnel_body">Доступ к этому телефону из интернета</string>
     <string name="settings_dns">DNS-серверы для приложений</string>
     <string name="settings_dns_body">Чинит установку приложений при ошибках DNS</string>
-    <string name="settings_all_modules">Все модули</string>
+    <string name="settings_all_modules">Все приложения</string>
     <string name="settings_all_modules_body">ИИ, камера и продвинутые сетевые настройки</string>
-    <string name="settings_backups">Резервные копии модулей</string>
-    <string name="settings_backups_body">Резервное копирование выбранных модулей по расписанию в папку или на USB-диск</string>
+    <string name="settings_backups">Резервные копии приложений</string>
+    <string name="settings_backups_body">Резервное копирование выбранных приложений по расписанию в папку или на USB-диск</string>
     <string name="settings_port_forwarding">Проброс портов</string>
     <string name="settings_port_forwarding_body">Перенаправляйте порт телефона на устройство в сети</string>
     <string name="settings_mcp">Сервер MCP</string>
@@ -339,7 +339,7 @@
     <string name="settings_app_silent_body">Нужен Android 12 или новее. Android всё равно может попросить подтверждение на телефоне.</string>
     <string name="settings_app_auto">Проверять обновления приложения каждый день</string>
     <string name="settings_app_auto_body">Сама устанавливает новую версию Super Homedroid. Нужна опция выше.</string>
-    <string name="settings_modules_auto">Обновлять модули автоматически</string>
+    <string name="settings_modules_auto">Обновлять приложения автоматически</string>
     <string name="settings_modules_auto_body">Раз в день, в окне ниже, если есть обновления</string>
     <string name="settings_modules_window">Окно обновления</string>
     <string name="settings_modules_window_value">%1$s, %2$d ч</string>
@@ -379,7 +379,7 @@
     <string name="settings_repeater_on_snackbar">Включено. Запускается вместе с сервером.</string>
     <string name="settings_repeater_permission">Ретранслятору нужно разрешение на создание сети Wi-Fi</string>
     <string name="settings_repeater_join">Подключитесь к этой сети с другого устройства и задайте там прокси.</string>
-    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Модули, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
+    <string name="settings_repeater_details">Сеть: %1$s\nПароль: %2$s\nПрокси: %3$s\nSOCKS5: %4$s\nАвтонастройка: %5$s\n\nНа веб-панели (Приложения, Wi-Fi-ретранслятор) есть QR-код и пошаговая справка для каждого устройства.</string>
     <string name="settings_ssh_port_sheet_body">Другой SSH-сервер на телефоне (например, Termux) уже может занимать порт %1$d.</string>
     <string name="settings_port">Порт</string>
     <string name="settings_port_support">1024–65535. Super Homedroid использует 8080, 8800 и 8801.</string>
@@ -398,7 +398,7 @@
     <string name="settings_tunnel_support">Из Cloudflare Zero Trust → Networks → Tunnels.</string>
     <string name="settings_tunnel_disconnected">Туннель отключён</string>
     <string name="settings_tunnel_saved">Токен туннеля сохранён</string>
-    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Панели управления → Модули → Tailscale.</string>
+    <string name="settings_tailscale_sheet_body">Без ключа авторизации используйте ссылку входа в Панели управления → Приложения → Tailscale.</string>
     <string name="settings_device_name">Имя устройства</string>
     <string name="settings_auth_key">Ключ авторизации (необязательно)</string>
     <string name="settings_login_server">Сервер входа (необязательно)</string>
@@ -613,9 +613,9 @@
     <string name="apps_fireshare_resource_note">Около 200 МБ в простое; миниатюры и перекодированные превью после загрузки на время занимают ядро.</string>
     <string name="apps_opentubex_sync_description">Сервер синхронизации для OpenTubeX. Держит подписки, плейлисты, историю просмотра и настройки одинаковыми на всех устройствах; приложение шифрует их до отправки с устройства. В OpenTubeX укажите адрес этого телефона с портом 8180 как сервер синхронизации, например http://192.168.1.20:8180, и создайте учётную запись.</string>
     <string name="apps_opentubex_sync_resource_note">Около 21 МБ в простое; синхронизация на миг задействует немного ЦП.</string>
-    <string name="apps_ytptube_description">Веб-интерфейс для yt-dlp: ставьте в очередь загрузки с YouTube и многих других сайтов, создавайте пресеты и задачи по расписанию, смотрите или скачивайте результаты в браузере. Создайте аккаунт администратора при первом открытии. Загрузки сохраняются в папку Downloads; yt-dlp — версия из закреплённого образа, и она меняется только при обновлении модуля.</string>
+    <string name="apps_ytptube_description">Веб-интерфейс для yt-dlp: ставьте в очередь загрузки с YouTube и многих других сайтов, создавайте пресеты и задачи по расписанию, смотрите или скачивайте результаты в браузере. Создайте аккаунт администратора при первом открытии. Загрузки сохраняются в папку Downloads; yt-dlp — версия из закреплённого образа, и она меняется только при обновлении приложения.</string>
     <string name="apps_ytptube_resource_note">Почти не нагружает систему между загрузками; скачивание, склейка и конвертация в ffmpeg занимают ядро, пока обрабатывается видео.</string>
-    <string name="apps_opencode_description">ИИ-агент для программирования с веб-интерфейсом. Он правит файлы и выполняет команды на этом телефоне и отправляет ваш код выбранному вами ИИ-провайдеру. Добавьте ключ провайдера в веб-интерфейсе и держите модуль закрытым: открывайте его через HTTPS Tailscale в режиме Tailnet (никогда Funnel) или через частный домен и входите как opencode с паролем из «Деталей подключения». Проекты лежат в папке Projects — это лишь папка по умолчанию, а не песочница.</string>
+    <string name="apps_opencode_description">ИИ-агент для программирования с веб-интерфейсом. Он правит файлы и выполняет команды на этом телефоне и отправляет ваш код выбранному вами ИИ-провайдеру. Добавьте ключ провайдера в веб-интерфейсе и держите приложение закрытым: открывайте его через HTTPS Tailscale в режиме Tailnet (никогда Funnel) или через частный домен и входите как opencode с паролем из «Деталей подключения». Проекты лежат в папке Projects — это лишь папка по умолчанию, а не песочница.</string>
     <string name="apps_opencode_resource_note">Почти не нагружает систему между запросами; пока агент собирает или индексирует проект либо выполняет команды, нагрузка на процессор и память растёт.</string>
     <string name="apps_brightbean_description">Самостоятельная платформа для планирования публикаций в соцсетях, согласований, единого ящика и медиатеки на более чем 10 платформах. Войдите под учётной записью администратора из «Деталей подключения» и смените пароль после первого входа. Первая установка занимает время (около 450 МБ, включая сборку веб-ресурсов).</string>
     <string name="apps_brightbean_resource_note">PostgreSQL, Gunicorn и фоновый воркер остаются в памяти; обработка загруженных медиафайлов и отложенных публикаций ненадолго повышает нагрузку на процессор.</string>
@@ -655,11 +655,11 @@
     <string name="apps_setup_login_err_rejected">%1$s отклонил настройки входа</string>
     <string name="apps_alpine_move_title">Перевести Alpine Linux на версию %1$s?</string>
     <string name="apps_alpine_move_body">Это обновление переводит Alpine Linux на версию %1$s и обновляет все установленные пакеты Alpine, а не только выбранный. После завершения приложения перезапустятся.</string>
-    <string name="apps_alpine_move_heading">Крупные скачки версий среди ваших модулей:</string>
+    <string name="apps_alpine_move_heading">Крупные скачки версий среди ваших приложений:</string>
     <string name="apps_alpine_move_jump_jellyfin">Jellyfin 10.11 → 12.3 переносит свою базу данных, откатить это нельзя.</string>
     <string name="apps_alpine_move_jump_adguard">AdGuard Home 0.107 → 1.0.</string>
     <string name="apps_alpine_move_jump_ffmpeg">ffmpeg получает обновление основной версии (8 → 9; ffmpeg в Jellyfin: 7 → 8).</string>
-    <string name="apps_alpine_move_backup">Сначала сделайте резервную копию. Скопируйте данные приложений на другой телефон на странице Files веб-панели или перенесите модуль параметром Move панели, не отмечая «Remove it from the old phone».</string>
+    <string name="apps_alpine_move_backup">Сначала сделайте резервную копию. Скопируйте данные приложений на другой телефон на странице Files веб-панели или перенесите приложение параметром Move панели, не отмечая «Remove it from the old phone».</string>
     <string name="apps_alpine_move_confirm">Перейти на Alpine %1$s и обновить</string>
     <string name="apps_setup_login_err_unsupported">%1$s не поддерживает настройку входа здесь</string>
     <string name="apps_setup_login_ready">Вход в %1$s сохранён — теперь доступен в вашей сети</string>
@@ -680,9 +680,9 @@
     <string name="disclosure_camera_title">Камера для веб-камеры Desktop</string>
     <string name="disclosure_camera_body">Super Homedroid использует камеру только для того, чтобы передавать этот телефон как веб-камеру на ваш компьютер с Super Homedroid Desktop. Видео идёт напрямую на этот компьютер по вашей сети и больше никуда не отправляется. Далее Android задаст вопрос. Веб-камеру можно выключить в любой момент или отозвать разрешение в настройках Android.</string>
     <string name="disclosure_battery_title">Работа в фоновом режиме</string>
-    <string name="disclosure_battery_body">Ваши серверы останавливаются, когда Android усыпляет Super Homedroid. Если разрешить Super Homedroid игнорировать оптимизацию батареи, они продолжат работать при выключенном экране. Это ничего не читает и не передаёт и расходует энергию, только пока работают ваши модули. Далее Android задаст вопрос. Отключить это можно в любой момент в настройках Android.</string>
+    <string name="disclosure_battery_body">Ваши серверы останавливаются, когда Android усыпляет Super Homedroid. Если разрешить Super Homedroid игнорировать оптимизацию батареи, они продолжат работать при выключенном экране. Это ничего не читает и не передаёт и расходует энергию, только пока работают ваши приложения. Далее Android задаст вопрос. Отключить это можно в любой момент в настройках Android.</string>
     <string name="disclosure_storage_title">Доступ к файлам</string>
-    <string name="disclosure_storage_body">Super Homedroid использует доступ к файлам только для хранения данных модулей, медиатек и резервных копий на USB-накопителях, SD-картах или общих папках, которые вы выберете. Файлы остаются на этом телефоне и в выбранном вами хранилище, ничего не загружается. Далее Android задаст вопрос. Отозвать доступ можно в любой момент в настройках Android.</string>
+    <string name="disclosure_storage_body">Super Homedroid использует доступ к файлам только для хранения данных приложений, медиатек и резервных копий на USB-накопителях, SD-картах или общих папках, которые вы выберете. Файлы остаются на этом телефоне и в выбранном вами хранилище, ничего не загружается. Далее Android задаст вопрос. Отозвать доступ можно в любой момент в настройках Android.</string>
     <string name="disclosure_full_screen_title">Показ поверх экрана блокировки</string>
     <string name="disclosure_full_screen_body">Режим Dock может открываться сам, когда телефон начинает заряжаться, в том числе поверх экрана блокировки. Это нужно только для показа часов и экрана Dock. Ничего не собирается и не передаётся. Далее Android откроет свои настройки. Отключить это можно в любой момент там.</string>
     <string name="disclosure_nearby_wifi_title">Устройства Wi-Fi поблизости</string>

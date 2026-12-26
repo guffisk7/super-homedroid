@@ -8,10 +8,10 @@ model, Android version, and the service's log (dashboard → Logs, or `files/log
 - **Issues** are for bugs and for changes to Super Homedroid itself.
 - **[Discussions](https://github.com/guffisk7/super-homedroid/discussions)** are for everything else:
   - [Q&A](https://github.com/guffisk7/super-homedroid/discussions/categories/q-a) for setup help;
-  - [Module requests](https://github.com/guffisk7/super-homedroid/discussions/categories/module-requests) for new apps; upvote an existing request instead of opening a new one;
+  - [App requests](https://github.com/guffisk7/super-homedroid/discussions/categories/module-requests) for new apps; upvote an existing request instead of opening a new one;
   - [Phones & benchmarks](https://github.com/guffisk7/super-homedroid/discussions/categories/phones-benchmarks) for reports from your phone;
   - [Translations](https://github.com/guffisk7/super-homedroid/discussions/categories/translations) to coordinate a language before you open a pull request (see [`docs/i18n.md`](docs/i18n.md)).
-- Pull requests that add a module should link the request they implement.
+- Pull requests that add an app should link the request they implement.
 
 ## Development setup
 
@@ -126,7 +126,7 @@ A multi-process app can run container images (see `immich` in `apps.json`). Use 
 
 Catalog apps are isolated by default under `Supervisor.reconcile`: installing, uninstalling,
 enabling, disabling, updating, or clearing an app normally cycles only the affected process(es)
-without restarting unrelated modules or core services. Keep `run`, `env`, `binds`, and persisted
+without restarting unrelated apps or core services. Keep `run`, `env`, `binds`, and persisted
 secrets (`{{secret}}`) deterministic so unrelated reconciles normally leave the app running
 (exception: adding/removing storage volumes or changing All Files Access alters every `proot` `-b`
 mount flag, so the next reconcile restarts all `proot` daemons). Multi-service apps (`services`),

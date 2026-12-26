@@ -510,7 +510,7 @@ class ServerService : Service() {
         runCatching { Updater.autoUpdateTick(this)?.let(Jobs::line) }
             .onFailure { Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
         runCatching { autoUpdateModules() }
-            .onFailure { autoModulesChecking = false; Jobs.line("Module auto-update: ${it.message ?: it.javaClass.simpleName}") }
+            .onFailure { autoModulesChecking = false; Jobs.line("App auto-update: ${it.message ?: it.javaClass.simpleName}") }
         runCatching { Store.tick(this) }.onFailure { Jobs.line("App store: ${it.message ?: it.javaClass.simpleName}") }
     }
 
@@ -539,11 +539,11 @@ class ServerService : Service() {
         val ids = AppUpdatesCore.selectUpdateAllIds(
             AutoUpdateCore.idsToUpdate(eligible.map { it.id to it.update.kind }, alpine.migrationPending()), null,
         )
-        if (eligible.size > ids.size) Jobs.line("Module auto-update: skipped Alpine package updates until you confirm the Alpine upgrade in the dashboard")
+        if (eligible.size > ids.size) Jobs.line("App auto-update: skipped Alpine package updates until you confirm the Alpine upgrade in the dashboard")
         if (ids.isEmpty()) {
-            Jobs.line("Module auto-update: checked, nothing to update")
+            Jobs.line("App auto-update: checked, nothing to update")
         } else {
-            Jobs.line("Module auto-update: updating ${ids.size} module${if (ids.size == 1) "" else "s"}")
+            Jobs.line("App auto-update: updating ${ids.size} app${if (ids.size == 1) "" else "s"}")
             updateAll(this, ids)
         }
     }
@@ -1016,7 +1016,7 @@ class ServerService : Service() {
                 try { call("POST", "/api/modules/${app.id}/remove", org.json.JSONObject().put("deleteData", true).put("deleteLibrary", deleteLibrary)
                     // The user chose to move the library here, so the copy left behind may go.
                     .apply { if (deleteLibrary) put(LibraryDeleteCore.FIELD, LibraryDeleteCore.PHRASE) }) }
-                catch (e: Exception) { Jobs.line("Couldn't remove it there: ${e.message}. Remove it from ${src.name}'s Modules page.") }
+                catch (e: Exception) { Jobs.line("Couldn't remove it there: ${e.message}. Remove it from ${src.name}'s Apps page.") }
             }
             null
         } catch (e: Exception) {

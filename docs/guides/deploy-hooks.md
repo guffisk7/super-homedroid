@@ -18,7 +18,7 @@ or `500 {"ok":false,"error":"…"}` so the CI job fails. Without it the answer i
 Wrong or missing tokens get `401`. After 5 failures from one address, or 50 in all, hooks
 answer `429` for 15 minutes (the dashboard login is not affected).
 
-The phone has to be reachable from the CI runner: through the Cloudflare Tunnel module with a
+The phone has to be reachable from the CI runner: through the Cloudflare Tunnel app with a
 public hostname for the dashboard port (8800), or Tailscale (for example the
 `tailscale/github-action` step) for a private address.
 

@@ -253,7 +253,7 @@ class Mcp(
     }
 
     private fun wake(device: String): String {
-        if (!cfg.wolEnabled) throw McpCore.ToolError("Wake on LAN is off; turn it on in Modules")
+        if (!cfg.wolEnabled) throw McpCore.ToolError("Wake on LAN is off; turn it on in Apps")
         val list = try { JSONArray(File(ctx.filesDir, "wol.json").readText()) } catch (_: Exception) { JSONArray() }
         val d = (0 until list.length()).map { list.getJSONObject(it) }
             .firstOrNull { it.optString("id") == device || it.optString("name").equals(device.trim(), ignoreCase = true) }

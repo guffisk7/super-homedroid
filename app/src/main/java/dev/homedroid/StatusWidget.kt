@@ -276,7 +276,7 @@ class StatusWidget : AppWidgetProvider() {
             setViewVisibility(R.id.widget_services_label, if (p.isEmpty() && empty) View.GONE else View.VISIBLE)
             setViewVisibility(R.id.widget_message, if (empty) View.VISIBLE else View.GONE)
             setTextViewText(R.id.widget_message, if (!d.running) "The server is stopped. Start it to bring your apps online."
-                else "Nothing is running yet. Turn on a module in the dashboard.")
+                else "Nothing is running yet. Turn on an app in the dashboard.")
             action(ctx, this, d)
             setOnClickPendingIntent(R.id.widget_dock, DockClockWidget.dockIntent(ctx))
             setOnClickPendingIntent(android.R.id.background, appIntent(ctx))

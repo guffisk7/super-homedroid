@@ -173,7 +173,7 @@ class CameraService : Service() {
         val result = CompletableFuture<Response>()
         handler.post {
             if (closing || !Config(this).cameraEnabled) {
-                result.complete(Response.error(409, "Camera module is disabled"))
+                result.complete(Response.error(409, "Camera app is disabled"))
                 return@post
             }
             try {

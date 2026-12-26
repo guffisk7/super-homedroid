@@ -74,7 +74,7 @@ class WakeOnLan(ctx: Context, private val cfg: Config) {
     }
 
     fun handle(r: Request, seg: List<String>): Response {
-        if (!cfg.wolEnabled) return Response.error(409, "Turn on Wake on LAN in Modules first")
+        if (!cfg.wolEnabled) return Response.error(409, "Turn on Wake on LAN in Apps first")
         return when {
             r.method == "GET" && seg.isEmpty() -> Response.json(JSONObject()
                 .put("devices", JSONArray(withStatus(load())))

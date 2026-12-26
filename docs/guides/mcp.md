@@ -2,7 +2,7 @@
 
 Super Homedroid has a built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so
 assistants such as Claude, Cursor and VS Code can check on the phone and, if you allow it,
-manage it: status, services and their logs, modules, deployments, files, the network, and
+manage it: status, services and their logs, apps, deployments, files, the network, and
 Wake on LAN.
 
 It is off by default.
@@ -102,7 +102,7 @@ with the same `Authorization` header; the stream tells them where to post messag
 | `network_info` | Network interfaces, Tailscale and Cloudflare Tunnel state | |
 | `list_services` | Services and their state | |
 | `get_service_logs` | Last lines of a service's log (`name`, `lines` up to 200) | |
-| `list_modules` | Built-in modules and catalog apps | |
+| `list_modules` | Built-in apps and catalog apps | |
 | `list_deployments` | Git deployments | |
 | `list_files` | Locations, or a folder in one (`root`, `path`) | |
 | `read_text_file` | Start of a text file (`root`, `path`, `maxBytes` up to 256 KB) | |

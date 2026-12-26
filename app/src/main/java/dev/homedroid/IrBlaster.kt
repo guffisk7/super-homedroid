@@ -39,7 +39,7 @@ class IrBlaster(private val ctx: Context, private val cfg: Config) {
     }
 
     private fun transmit(body: JSONObject): Response {
-        if (!cfg.irEnabled) return Response.error(409, "Turn on the IR blaster in Modules first")
+        if (!cfg.irEnabled) return Response.error(409, "Turn on the IR blaster in Apps first")
         val ir = manager?.takeIf { available } ?: return Response.error(409, "This phone has no IR emitter")
         val signal = IrCore.parseRequest(body, ranges()).getOrElse { return Response.error(400, it.message ?: "Invalid signal") }
         // The emitter sends one signal at a time; later requests wait their turn (2 s at most each).

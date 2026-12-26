@@ -1,18 +1,18 @@
 # IR blaster
 
 Some phones (many Xiaomi models, and a few from other makers) have an infrared emitter,
-the same kind a TV remote uses. The IR blaster module sends IR codes through it, so a Home
+the same kind a TV remote uses. The IR blaster app sends IR codes through it, so a Home
 Assistant automation can switch a TV, air conditioner or fan on and off.
 
 It uses only Android's own `ConsumerIrManager` (the normal `TRANSMIT_IR` permission). No root,
-and the module makes no network calls of its own.
+and the app makes no network calls of its own.
 
 > **Not yet tested on real IR hardware.** The code is covered by unit tests and the dashboard
 > mock; the emulator has no IR emitter. Please report what you see on your phone.
 
 ## Turn it on
 
-1. Open **Modules** in the dashboard and find **IR blaster**. It is off by default.
+1. Open **Apps** in the dashboard and find **IR blaster**. It is off by default.
 2. If the card says the phone has no IR emitter, this phone can't use it. The switch stays off.
 3. Turn it on and open the **IR blaster** page. It lists the carrier frequencies the emitter
    supports and has a **Send test code** form.

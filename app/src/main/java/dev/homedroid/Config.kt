@@ -154,7 +154,7 @@ class Config(ctx: Context) {
         get() = prefs.getLong("app_auto_checked_at", 0L)
         set(v) = prefs.edit().putLong("app_auto_checked_at", v).apply()
 
-    /** "Update modules automatically" (off by default), its daily window and the date its window last ran (see [AutoUpdateCore]). */
+    /** "Update apps automatically" (off by default), its daily window and the date its window last ran (see [AutoUpdateCore]). */
     var modulesAutoUpdate: AutoUpdateCore.Schedule
         get() = AutoUpdateCore.Schedule(
             prefs.getBoolean("modules_auto", false),
