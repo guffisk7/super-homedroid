@@ -273,7 +273,7 @@ function pfUpsert(x, b) {
   if (!old && x.portForwards.length >= 32) fail(400, "That's the most rules this list holds (32)");
   const listenPort = Number(b.listenPort), port = Number(b.port), host = String(b.host || '').trim().replace(/^\[|\]$/g, '').toLowerCase();
   if (!Number.isInteger(listenPort) || listenPort < 1024 || listenPort > 65535) fail(400, 'The listen port must be between 1024 and 65535');
-  if (PF_RESERVED.includes(listenPort)) fail(400, `Port ${listenPort} is used by Super Homedroid or one of its modules; choose another`);
+  if (PF_RESERVED.includes(listenPort)) fail(400, `Port ${listenPort} is used by Super Homedroid or one of its apps; choose another`);
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail(400, 'The destination port must be between 1 and 65535');
   if (!host) fail(400, 'Enter the address of the device to forward to');
   if (net.isIP(host) ? !pfPrivate(host) : (host === 'localhost' || host.endsWith('.localhost') || !/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host) || /^[\d.]+$/.test(host))) fail(400, 'Only addresses on your own network are allowed');
@@ -333,7 +333,7 @@ function domainsRoute(x, s, method, b, url, res, send, F2, p) {
 const need = (v, m = 'Not found') => v || fail(404, m);
 
 // ---- MCP -------------------------------------------------------------------------------------
-const MCP_TOOLS = [['get_status', 'Phone status', 0], ['list_services', 'List services', 0], ['get_service_logs', 'Service logs', 0], ['restart_service', 'Restart service', 1], ['list_modules', 'List modules', 0],
+const MCP_TOOLS = [['get_status', 'Phone status', 0], ['list_services', 'List services', 0], ['get_service_logs', 'Service logs', 0], ['restart_service', 'Restart service', 1], ['list_modules', 'List apps', 0],
   ['list_deployments', 'List deployments', 0], ['redeploy', 'Redeploy', 1], ['list_files', 'List files', 0], ['read_text_file', 'Read text file', 0], ['wake_on_lan', 'Wake on LAN', 1], ['network_info', 'Network info', 0]];
 function mcpState() {
   const t = Date.now();
@@ -619,7 +619,7 @@ function mailDns(x, p) {
 function mailCheck(x, p) {
   const s = x.mail.setup || fail(409, 'Answer the setup questions first'), up = mailPhase(x, p) === 'ready', c = [];
   const add = (id, group, title, status, detail, fix = '') => c.push({id, group, title, status, detail, fix});
-  if (up) add('server', 'server', 'Mail server is running', 'ok', 'Stalwart answers on port 8825.'); else add('server', 'server', 'Mail server is running', 'fail', 'Stalwart isn\'t answering yet (starting). The first start takes a minute or two.', 'Make sure the server is started in the Super Homedroid app and the Mail server module is on. Look at its log for errors.');
+  if (up) add('server', 'server', 'Mail server is running', 'ok', 'Stalwart answers on port 8825.'); else add('server', 'server', 'Mail server is running', 'fail', 'Stalwart isn\'t answering yet (starting). The first start takes a minute or two.', 'Make sure the server is started in the Super Homedroid app and the Mail server app is on. Look at its log for errors.');
   for (const [port, name, pub] of [[2525, 'SMTP', 25], [2587, 'Submission', 587], [4650, 'Submission over TLS', 465], [9930, 'IMAP over TLS', 993]]) add('port-' + port, 'ports', `${name} on port ${port} (public ${pub})`, up ? 'ok' : 'fail', up ? 'Listening on the phone.' : 'Nothing is listening.', up ? '' : 'Wait for the server to finish starting, or check its log.');
   if (x.mail.certInstalled) add('tls', 'tls', 'Certificate on the IMAP port', 'ok', `Issued for ${s.hostname}, valid until 2027-02-14.`);
   else add('tls', 'tls', 'Certificate on the IMAP port', 'warn', 'Self-signed. Mail apps will ask you to trust it, and other mail servers can\'t verify it (most accept that).', `Install a certificate for ${s.hostname} with the Mail page's certificate form.`);
@@ -664,7 +664,7 @@ function mailRoute(x, p, rest, method, b, res, send, ctx) {
     return send(res, mailStatus(x, p));
   }
   if (one === 'setup' && method === 'POST') {
-    if (phase() === 'not_installed') fail(409, 'Install the Mail server (Stalwart) from Modules first');
+    if (phase() === 'not_installed') fail(409, 'Install the Mail server (Stalwart) from Apps first');
     const old = m.setup, relay = b.relay && String(b.relay.host || '').trim() ? {...b.relay} : null;
     if (relay && (!relay.password || relay.password === '***')) relay.password = old?.relay?.password || '';
     const body = {domain: String(b.domain || ''), hostname: String(b.hostname || ''), mode: b.mode, address: b.address || '', spfInclude: b.spfInclude || [], dmarcPolicy: b.dmarcPolicy || 'none', reportEmail: b.reportEmail || '', relay};

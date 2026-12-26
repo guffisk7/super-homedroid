@@ -149,7 +149,7 @@ test('the choice is stored, restored at start and open to viewers', () => {
   assert.match(script, /setModFilter\(stored\('hd\.modFilter'\)\);/);
   assert.match(script, /store\('hd\.modFilter', b\.dataset\.filter\)/);
   assert.match(script, /VIEWER_ACTS = new Set\(\['modFilter'/);
-  assert.match(html, /role="group" aria-label="Show modules"/);
+  assert.match(html, /role="group" aria-label="Show apps"/);
   // Show all hides itself, so keyboard focus moves to the All button.
   assert.match(script, /b\.id === 'modShowAll'\) \$\('#modFilter \[data-filter="all"\]'\)\.focus\(\)/);
 });

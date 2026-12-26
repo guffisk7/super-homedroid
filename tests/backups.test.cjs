@@ -62,7 +62,7 @@ test('the form is checked the way BackupsCore checks it', () => {
   for (const time of ['', '25:00', '3:75', 'noon']) assert.match(EN.bkProblem({...ok, schedule: {...ok.schedule, time}}), /time like 03:00/);
   assert.equal(EN.bkProblem({...ok, schedule: {kind: 'daily', days: [], time: '9:05'}}), '');
   assert.match(EN.bkProblem({...ok, schedule: {kind: 'weekly', days: [], time: '03:00'}}), /day of the week/);
-  assert.match(EN.bkProblem({...ok, modules: []}), /at least one module/);
+  assert.match(EN.bkProblem({...ok, modules: []}), /at least one app/);
   assert.match(EN.bkProblem({...ok, destination: ''}), /where to keep/);
   assert.equal(EN.bkProblem({...ok, enabled: false, modules: [], destination: ''}), '', 'off can be saved half way');
 });
@@ -76,7 +76,7 @@ test('every phrase the page can show has a row in all four languages', () => {
   for (const m of pageCode.matchAll(/\? '([A-Z][^']{2,200})' : '([A-Z][^']{2,200})'/g)) { add(m[1]); add(m[2]); }
   for (const m of pageCode.matchAll(/ '(<(?:div|span)[^']*>)([A-Z][^<]+)</g)) add(m[2]);
   for (const m of pageCode.matchAll(/^\s+'([A-Z][^']{20,300})'[,\]]/gm)) add(m[1]);
-  for (const k of ['Backups', 'Next backup', 'Back up now', 'Schedule', 'Backups kept for each module', 'Show backups', 'Restore', 'Restore started', 'Type the module’s name to confirm']) add(k);
+  for (const k of ['Backups', 'Next backup', 'Back up now', 'Schedule', 'Backups kept for each app', 'Show backups', 'Restore', 'Restore started', 'Type the app’s name to confirm']) add(k);
   assert.ok(found.size > 35, `found ${found.size} phrases`);
   for (const junk of ['bad', 'info', 'warn', '']) found.delete(junk);
   const missing = [...found].filter(s => !EN.DASH.has(s));
@@ -187,10 +187,10 @@ test('names and paths are marked as data so they are never translated', async ()
 
 test('a running backup disables the buttons and shows the notice; off shows how to turn it on', async () => {
   const p = page('en', {running: true}); await p.P.renderBackups();
-  assert.match(p.nodes['#bkHead'].innerHTML, /data-act="bkRun" disabled/); assert.match(p.nodes['#bkHead'].innerHTML, /Only the module being backed up is stopped/);
+  assert.match(p.nodes['#bkHead'].innerHTML, /data-act="bkRun" disabled/); assert.match(p.nodes['#bkHead'].innerHTML, /Only the app being backed up is stopped/);
   assert.equal((p.nodes['#bkResults'].innerHTML.match(/data-act="bkRun" data-id="[^"]+" disabled/g) || []).length, 2);
   const off = page('en', {settings: {enabled: false, modules: [], destination: ''}, results: {}}); await off.P.renderBackups();
-  assert.match(off.nodes['#bkHead'].innerHTML, /Scheduled backups are off/); assert.match(off.nodes['#bkHead'].innerHTML, /back up a module now/);
+  assert.match(off.nodes['#bkHead'].innerHTML, /Scheduled backups are off/); assert.match(off.nodes['#bkHead'].innerHTML, /back up an app now/);
   assert.match(off.nodes['#bkResults'].innerHTML, /Nothing is set up yet/); assert.doesNotMatch(off.nodes['#bkForm'].innerHTML, /name="enabled" checked/);
   const err = page('en'); err.state.destinationError = 'USB drive isn\'t connected';
   await err.P.renderBackups(); assert.match(err.nodes['#bkHead'].innerHTML, /notice bad.*USB drive isn&#39;t connected/);
@@ -222,7 +222,7 @@ test('saving sends the form as the phone expects it, and Back up now saves first
   const before = p.calls.length;
   vm.runInContext('bkValues = () => (' + JSON.stringify({...values, keep: '99'}) + ')', p.box);
   await p.ACT.bkSave();
-  assert.equal(p.calls.length, before); assert.deepEqual(p.toasts.at(-1), ['Keep between 1 and 50 backups of each module', true]);
+  assert.equal(p.calls.length, before); assert.deepEqual(p.toasts.at(-1), ['Keep between 1 and 50 backups of each app', true]);
   // Back up now: with unsaved edits it saves first, then starts the job for one module or all.
   vm.runInContext('bkValues = () => (' + JSON.stringify(values) + ')', p.box);
   p.P.bk.dirty = true;
@@ -302,8 +302,8 @@ test('mock: defaults, then settings are validated like BackupsCore does', async 
   assert.ok(first.volumes.some(v => v.path === '/storage/7A1B-22F0' && v.removable)); assert.ok(first.modules.some(x => x.id === 'jellyfin'));
   const saved = await m.request('backups', 'POST', SAVE);
   assert.equal(saved.status, 200); assert.deepEqual(saved.data.settings.schedule, {kind: 'weekly', days: [1, 5], time: '04:30'}); assert.ok(saved.data.nextRun > Date.now());
-  for (const [patch, text] of [[{keep: 0}, /between 1 and 50/], [{keep: 51}, /between 1 and 50/], [{modules: ['nope']}, /no module called nope/], [{modules: ['../x']}, /no module called/],
-    [{modules: []}, /at least one module/], [{destination: ''}, /where to keep/], [{destination: '/etc'}, /isn't on a drive/], [{destination: '/storage/7A1B-22F0/../emulated/0'}, /isn't on a drive/],
+  for (const [patch, text] of [[{keep: 0}, /between 1 and 50/], [{keep: 51}, /between 1 and 50/], [{modules: ['nope']}, /no app called nope/], [{modules: ['../x']}, /no app called/],
+    [{modules: []}, /at least one app/], [{destination: ''}, /where to keep/], [{destination: '/etc'}, /isn't on a drive/], [{destination: '/storage/7A1B-22F0/../emulated/0'}, /isn't on a drive/],
     [{destination: 'relative'}, /isn't on a drive/], [{schedule: {kind: 'monthly', days: [], time: '03:00'}}, /daily or weekly/], [{schedule: {kind: 'weekly', days: [], time: '03:00'}}, /at least one day/],
     [{schedule: {kind: 'daily', days: [8], time: '03:00'}}, /days of the week/], [{schedule: {kind: 'daily', days: [], time: '25:00'}}, /time like 03:00/]]) {
     const r = await m.request('backups', 'POST', {...SAVE, ...patch}); assert.equal(r.status, 400, JSON.stringify(patch)); assert.match(r.data.error, text);

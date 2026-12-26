@@ -958,7 +958,7 @@ test('the Tailscale card warns when another VPN app holds a tailnet address, in 
   };
   const out = make('en')({status: {state: 'NeedsLogin', authUrl: '', vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedOut'}}});
   assert.match(out, /Another VPN app on this phone \(probably the Tailscale app\) is using tailnet address 100\.90\.80\.70/);
-  assert.match(out, /sign in to Super Homedroid's Tailscale module/);
+  assert.match(out, /sign in to Super Homedroid's Tailscale app/);
   const loggedIn = make('en')({status: {state: 'Running', ips: ['100.101.102.103'], peers: 0, peersOnline: 0, vpnConflict: {address: '100.90.80.70', key: 'conflictLoggedIn'}}});
   assert.match(loggedIn, /only reachable at Super Homedroid's own Tailscale address/);
   assert.doesNotMatch(make('en')({status: {state: 'Running', ips: [], peers: 0, peersOnline: 0}}), /Another VPN app/);
@@ -1076,7 +1076,7 @@ test('start order: the card names what a module waits for, and the dialog saves 
   assert.deepEqual(rows.map(r => [r.id, r.fixed, r.blocked, r.on]), [['mosquitto', true, false, true], ['jellyfin', false, false, true], ['adguard', false, true, false]]);
   const pending = vm.runInContext(`startOrderEdit('homeassistant')`, ctx);
   assert.match(form.innerHTML, /Set by Super Homedroid/);
-  assert.match(form.innerHTML, /Already starts after this module/);
+  assert.match(form.innerHTML, /Already starts after this app/);
   assert.match(form.innerHTML, /name="after" value="adguard" disabled/);
   boxes.push({value: 'mosquitto', checked: true}, {value: 'jellyfin', checked: true});
   dialog.returnValue = 'ok'; dialog.onclose();

@@ -170,7 +170,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     }
     const a = need(p.apps.find(x => x.def.id === id), 'No such module');
     if (action === 'gate-on' || action === 'gate-off') {
-      if (!a.def.gate) fail(404, 'This module has no Super Homedroid login');
+      if (!a.def.gate) fail(404, 'This app has no Super Homedroid login');
       a.gateOff = action === 'gate-off';
       return ok;
     }
@@ -187,12 +187,12 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (action === 'start-after') {
       // Mirrors StartOrderCore.check: known modules only, not itself, no cycle with the catalog's and the others' lists.
       if (!a.installed) fail(409, `${a.def.name} isn't installed`);
-      if (!Array.isArray(b.after)) fail(400, 'Choose the modules to start after');
+      if (!Array.isArray(b.after)) fail(400, 'Choose the apps to start after');
       const wanted = [...new Set(b.after.map(x => String(x).trim()).filter(Boolean))];
       const edges = new Map(p.apps.map(x => [x.def.id, new Set([...(x.def.after || []), ...(x.def.id === id ? wanted : x.startAfter || [])])]));
       for (const dep of wanted) {
         if (dep === id) fail(400, `${a.def.name} can't start after itself`);
-        if (!edges.has(dep)) fail(400, `No module ${dep}`);
+        if (!edges.has(dep)) fail(400, `No app ${dep}`);
       }
       for (const dep of wanted) {
         const seen = new Set(), todo = [dep];
@@ -331,7 +331,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
   }
   function addCapture(p, ext) { const name = `${Date.now()}-${crypto.randomUUID()}.${ext}`; p.camera.files.unshift({name, bytes: ext === 'jpg' ? 412331 : ext === 'wav' ? 64044 : 18220114}); return name; }
   async function cameraRoute(p, s, method, b, req, res, url) {
-    if (!p.cameraEnabled) fail(409, 'Enable the IPCam module first');
+    if (!p.cameraEnabled) fail(409, 'Enable the IPCam app first');
     const c = p.camera, action = s.join('/');
     if (method === 'GET' && !action) return send(res, F.cameraState(p));
     if (method === 'GET' && s[0] === 'files') { const f = need(c.files.find(x => x.name === s[1]), 'No such capture'); return download(req, res, url, f.name, fileData(f), fileType(f.name)); }
@@ -448,7 +448,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       if (n.serverUntil < Date.now() && n.jobs.server) n.jobs.server.running = false;
       return send(res, F.networkJson(p));
     }
-    if (!n.enabled) fail(409, 'Turn on Network tools in Modules first');
+    if (!n.enabled) fail(409, 'Turn on Network tools in Apps first');
     if (method !== 'POST') return false;
     if (action === 'discover') {
       n.discovery.running = true; n.discovery.started = Date.now();
@@ -687,8 +687,8 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
         const slug = slugify(String(body.id || '').trim() || name).replace(/^custom-/, '').slice(0, 33).replace(/-+$/, '')
           || slugify(String(body.image || '').split('@')[0].split('/').pop().split(':')[0]);
         const id = existingId || (slug ? `custom-${slug}` : '');
-        if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(id)) fail(400, 'Module ID must be 2–40 lowercase letters, numbers or hyphens');
-        if (reserved.has(id)) fail(400, `The ID "${id}" is reserved by a built-in module; choose another name or ID`);
+        if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(id)) fail(400, 'App ID must be 2–40 lowercase letters, numbers or hyphens');
+        if (reserved.has(id)) fail(400, `The ID "${id}" is reserved by a built-in app; choose another name or ID`);
         const image = String(body.image || '').trim();
         if (!image || /\s/.test(image) || image.includes('..')) fail(400, 'Enter a valid container image, like traefik/whoami:v1.10.3 or ghcr.io/org/app:tag');
         const port = Number(body.port || 0);
@@ -927,11 +927,11 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       return send(res, {ok: true, version: v, job: true});
     }
     if (method === 'GET' && s[0] === 'modules' && s.length === 3 && s[2] === 'connection') {
-      const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.def.connection), 'No module connection details');
+      const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.def.connection), 'No app connection details');
       return send(res, {port: a.def.port, username: a.def.connection.username, password: 'mock-default-password'});
     }
     if (method === 'GET' && s[0] === 'modules' && s.length === 3 && s[2] === 'notice') {
-      const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.enabled && F.LOGIN_NOTICES[a.def.id]), 'No login details for this module');
+      const a = need(p.apps.find(a => a.def.id === s[1] && a.installed && a.enabled && F.LOGIN_NOTICES[a.def.id]), 'No login details for this app');
       return send(res, {notice: F.loginNotice(a.def.id, false)}, 200, {'Cache-Control': 'no-store'});
     }
     if (method === 'POST' && s[0] === 'modules' && s.length === 3) return send(res, moduleAction(p, s[1], s[2], b));
@@ -1064,7 +1064,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       // Mirrors IrBlaster.kt / IrCore.kt: status is always served, transmitting needs the module on and an emitter.
       if (method === 'GET' && s.length === 1) return send(res, F.irJson(p));
       if (method === 'POST' && s[1] === 'transmit' && s.length === 2) {
-        if (!p.ir.enabled) fail(409, 'Turn on the IR blaster in Modules first');
+        if (!p.ir.enabled) fail(409, 'Turn on the IR blaster in Apps first');
         if (!p.ir.available) fail(409, 'This phone has no IR emitter');
         const signal = F.irParse(b, p.ir.ranges);
         if (signal.error) fail(400, signal.error);
@@ -1088,7 +1088,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       for (const k of ['silentInstall', 'autoUpdate']) if (k in b && typeof b[k] !== 'boolean') fail(400, 'Invalid update preference');
       const m = {...p.update.modulesAuto};
       if ('modules' in b) {
-        const w = b.modules; if (!w || typeof w !== 'object' || Array.isArray(w)) fail(400, 'Invalid automatic module update settings');
+        const w = b.modules; if (!w || typeof w !== 'object' || Array.isArray(w)) fail(400, 'Invalid automatic app update settings');
         if ('enabled' in w) { if (typeof w.enabled !== 'boolean') fail(400, 'Invalid automatic update preference'); m.enabled = w.enabled; }
         if ('start' in w) { if (typeof w.start !== 'string' || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.start.trim())) fail(400, 'Enter the start time as HH:MM, like 03:00'); m.start = w.start.trim().padStart(5, '0'); }
         if ('hours' in w) { if (!Number.isInteger(w.hours) || w.hours < 1 || w.hours > 6) fail(400, 'Choose a window of 1 to 6 hours'); m.hours = w.hours; }
