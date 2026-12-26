@@ -21,7 +21,7 @@ on:
       mode:
         description: smoke, screens (settings screens, deep sleep), unplug (get ready to pull the cable) or replug (read the result)
         type: choice
-        options: [smoke, screens, unplug, replug]
+        options: [smoke, screens, unplug, replug, peek]
         default: smoke
 
 concurrency:

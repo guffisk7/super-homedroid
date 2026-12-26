@@ -113,6 +113,7 @@ done`;
   if (!/level=\d+ .*pid=\d+/.test(first)) throw new Error(`the recorder on the phone does not write: ${first || 'nothing'}`);
   console.log(`info ${first}`);
 }
+export const peekRecorder = k => k.shell(`date +%s; wc -l < ${LOG}; tail -n 2 ${LOG}`).trim().replaceAll('\n', '\ninfo ');
 export function stopRecorder(k) {
   const lines = k.tryShell(`cat ${LOG} 2>/dev/null`).trim().split('\n').filter(l => /^\d+ level=/.test(l));
   k.tryShell(`rm -f ${SCRIPT} ${LOG}; kill $(cat ${SCRIPT}.pid); rm -f ${SCRIPT}.pid`);

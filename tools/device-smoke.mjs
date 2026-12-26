@@ -14,7 +14,8 @@
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
 //   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
 //   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; unplug: install the apps, start
-//                writing down the battery and stop there, for pulling the cable; replug: read what was written
+//                writing down the battery and stop there, for pulling the cable; replug: read what was written;
+//                peek: only look whether it is still being written
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
-import {deepSleep, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
+import {deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
 const MODE = process.env.MODE || 'smoke';
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
@@ -185,6 +186,7 @@ try {
   const prop = n => shell(`getprop ${n}`).trim(), abi = prop('ro.product.cpu.abi');
   console.log(`info ${prop('ro.product.manufacturer')} ${prop('ro.product.model')}, Android ${prop('ro.build.version.release')}, ${abi}, kernel ${shell('uname -r').trim()}`);
   since = shell("date '+%m-%d %H:%M:%S.000'").trim();
+  if (MODE === 'peek') { console.log(`info ${peekRecorder(kit)}`); throw DONE; }
   awake();
   await wake();
   if (MODE === 'replug') {
@@ -326,7 +328,7 @@ try {
   console.log(`FAIL ${e.message}`);
   try { shot('failure'); } catch {} }
 }
-if (MODE !== 'unplug') awake();
+if (MODE !== 'unplug' && MODE !== 'peek') awake();
 if (stayOn) tryShell(/^\d+$/.test(stayOn) ? `settings put global stay_on_while_plugged_in ${stayOn}` : 'settings delete global stay_on_while_plugged_in');
 if (since) {
   // Only what concerns the app: the rest of the log is the phone owner's.
