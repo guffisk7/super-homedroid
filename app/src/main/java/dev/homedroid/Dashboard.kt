@@ -741,7 +741,7 @@ class Dashboard(private val ctx: Context) {
             .put("version", ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName)
             .put("metrics", Metrics.sample(ctx))
             .put("node", JSONObject().put("id", cluster.state.id).put("name", cluster.name))
-            .put("https", JSONObject().put("ports", securePorts()))
+            .put("https", JSONObject().put("ports", securePorts()).put("only", cfg.httpsOnly))
     }
 
     private fun servicesJson() = jsonArray(
