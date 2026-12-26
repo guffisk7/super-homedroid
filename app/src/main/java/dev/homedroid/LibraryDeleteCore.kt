@@ -16,17 +16,6 @@ object LibraryDeleteCore {
     /** Whether [typed] is the confirmation word, ignoring case and surrounding spaces. */
     fun confirmed(typed: String?): Boolean = typed?.trim()?.equals(PHRASE, ignoreCase = true) == true
 
-    /** The explanation shown before the word is typed. */
-    fun warning(label: String, dir: String?, sharing: List<String>): String {
-        val what = label.lowercase()
-        val others = when (sharing.size) {
-            0 -> ""
-            1 -> " ${sharing[0]} uses it too and will lose it as well."
-            else -> " ${sharing.dropLast(1).joinToString(", ")} and ${sharing.last()} use it too and will lose it as well."
-        }
-        return "Every file in the $what is deleted: ${dir ?: "inside the app"}.$others This can't be undone."
-    }
-
     /** Top-level folders of a storage volume that belong to the user or Android, never to one app. */
     private val SHARED_TOP = setOf(
         "android", "dcim", "pictures", "download", "downloads", "documents", "music", "movies",

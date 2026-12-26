@@ -2,6 +2,22 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.1.1 (2026-12-27)
+
+- Home lists what is left to set up: background running, HTTPS, two-step login and backups. Each line goes away once
+  it is done, and the list can be hidden.
+- One word for one thing: the dashboard's Modules page is now Apps, like on the phone. Addresses and the API are unchanged.
+- The phone's Apps screen speaks all ten languages. In the dashboard, the descriptions of all built-in apps and the
+  Customize panel are now in Portuguese, Arabic, Russian and German too.
+- With "HTTPS only" on, the phone app, Home and the MCP page show `https://` addresses.
+- Fixed: the request log's table fell apart, Home's facts ran off narrow screens in Russian and Portuguese, the
+  Customize panel's close button was out of reach on phones in German, and adding a phone to the cluster could leave
+  an error behind.
+- Better with a keyboard or a screen reader: scrolling areas can be reached, links in text are underlined, and pale
+  text has more contrast. In Arabic, sizes such as 96.0 MB read in the right order.
+- A tidier Network page.
+- Questions, app requests and phone reports have their own issue forms.
+
 ## 0.1.0 (2026-12-26)
 
 First version of Super Homedroid, built on Homedroid 2.1.0.
