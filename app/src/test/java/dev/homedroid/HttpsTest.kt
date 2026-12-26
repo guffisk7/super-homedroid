@@ -300,4 +300,13 @@ class HttpsTest {
     }
 
     private companion object { val BIG = ByteArray(700_001).also { Random(7).nextBytes(it) } }
+
+    @Test fun `a door refuses headers that programs read differently`() {
+        fun head(vararg lines: String) = DoorCore.readHead(("GET / HTTP/1.1\r\nHost: phone:28096\r\n" + lines.joinToString("") { "$it\r\n" } + "\r\n").byteInputStream())
+        for (bad in listOf(listOf("X-Forwarded-For : 1.2.3.4"), listOf("X-A: b", " folded"), listOf("no colon"), listOf(": empty"),
+            listOf("Content-Length: 1", "content-length: 2"), listOf("Host: other"), listOf("Transfer-Encoding: chunked", "Transfer-Encoding: chunked"))) {
+            org.junit.Assert.assertThrows(bad.toString(), DoorCore.BadRequest::class.java) { head(*bad.toTypedArray()) }
+        }
+        org.junit.Assert.assertEquals(4, head("Accept: a", "Accept: b")!!.size)
+    }
 }

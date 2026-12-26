@@ -9,7 +9,8 @@ einen Schritt.
 1. Öffne im Dashboard **Einstellungen → Sichere Verbindung** und lade das Zertifikat herunter.
 2. Installiere es auf diesem Gerät. Die Schritte für Android, iPhone, Windows, Mac und Linux stehen unter dem Knopf.
 3. Öffne die sichere Adresse: dieselbe mit `https://`, zum Beispiel `https://192.168.1.23:8800`.
-4. Von dort aus kannst du **Nur HTTPS** einschalten. Die alte Adresse führt dann zur sicheren.
+4. Von dort aus kannst du **Nur HTTPS** einschalten. Die alte Adresse führt dann zur sicheren, und alle
+   anderen Browser müssen sich neu anmelden.
 
 Ob es das richtige Zertifikat ist, siehst du am Fingerabdruck: Vergleiche ihn mit dem in der Handy-App in den
 Einstellungen unter „HTTPS-Zertifikat“.
@@ -39,6 +40,7 @@ deinen Geräten und installiere das neue.
 In den Einstellungen des Dashboards kannst du festlegen, dass nach dem Passwort ein Code aus einer Authenticator-App
 verlangt wird.
 
+- Richte sie von der sicheren Adresse aus ein (siehe oben), damit niemand im Netzwerk den Schlüssel hinter dem QR-Code sieht.
 - Du bekommst zehn Wiederherstellungscodes. Jeder gilt einmal. Bewahre sie nicht nur auf dem Handy auf.
 - Auf der Anmeldeseite kannst du einen Browser für 30 Tage davon ausnehmen.
 - Beim Einschalten werden alle anderen Browser abgemeldet. Skripte können das Passwort nicht mehr verwenden: Erstelle

@@ -68,8 +68,8 @@ export async function checkSecurity({port, password, api, clock}) {
 export async function checkHttpsOnly({ca, port, password, plain}) {
   const headers = {'X-Homedroid-Request': '1'};
   const first = await secure(ca, port, '/api/login', {method: 'POST', body: JSON.stringify({password}), headers});
-  const cookie = String(first.headers['set-cookie']).split(';')[0];
-  const set = async only => { const r = await secure(ca, port, '/api/security/https', {method: 'POST', body: JSON.stringify({only}), headers: {...headers, cookie}}); if (r.status !== 200) throw new Error(`HTTPS only: HTTP ${r.status} ${r.text}`); };
+  let cookie = String(first.headers['set-cookie']).split(';')[0];
+  const set = async only => { const r = await secure(ca, port, '/api/security/https', {method: 'POST', body: JSON.stringify({only}), headers: {...headers, cookie}}); if (r.status !== 200) throw new Error(`HTTPS only: HTTP ${r.status} ${r.text}`); if (r.headers['set-cookie']) cookie = String(r.headers['set-cookie']).split(';')[0]; }; // turning it on signs everyone else out
   const seen = async () => { const out = []; for (const p of ['/', '/api/status', '/ca.crt']) out.push(await plain(p)); return out; };
   const lead = r => `${/^HTTP\/1\.1 (\d+)/.exec(r)?.[1] ?? JSON.stringify(r.slice(0, 120))}${/^location: https:/im.test(r) ? ' to https' : ''}`;
   const before = (await seen()).map(lead);

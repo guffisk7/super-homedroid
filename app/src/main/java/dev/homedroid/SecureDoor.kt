@@ -51,7 +51,13 @@ object DoorCore {
             if (c == '\n'.code && (sb.endsWith("\r\n\r\n") || sb.endsWith("\n\n"))) break
             if (sb.length > MAX_HEAD) throw BadRequest("too long")
         }
-        return sb.toString().trimEnd().lines()
+        val head = sb.toString().trimEnd().lines()
+        // Programs read these differently, so what is checked here might not be what the app sees.
+        if (head.drop(1).any { line -> line.substringBefore(':', "").let { it.isEmpty() || it.any { c -> c <= ' ' } } }) throw BadRequest("bad header")
+        for (name in listOf("host", "content-length", "transfer-encoding")) {
+            if (head.drop(1).count { it.substringBefore(':').equals(name, ignoreCase = true) } > 1) throw BadRequest("$name given twice")
+        }
+        return head
     }
 
     fun header(head: List<String>, name: String): String? = head.drop(1)

@@ -8,7 +8,8 @@ Super Homedroid answers over HTTPS with no setup on the phone. Each device you u
 1. Open the dashboard, then **Settings → Secure connection**, and download the certificate.
 2. Install it on this device. The steps for Android, iPhone, Windows, Mac and Linux are under the button.
 3. Open the secure address: the same one with `https://`, for example `https://192.168.1.23:8800`.
-4. From the secure address you can switch on **HTTPS only**. The old address then leads to the secure one.
+4. From the secure address you can switch on **HTTPS only**. The old address then leads to the secure one, and every
+   other browser has to log in again.
 
 To be sure you got the right certificate, compare its fingerprint with the one in the phone app, under
 **Settings → HTTPS certificate**.
@@ -38,6 +39,7 @@ devices and install the new one.
 Under **Settings → Two-step login** you can have the dashboard ask for a code from an authenticator app after the
 password.
 
+- Set it up from the secure address (above), so nobody on your network sees the key behind the QR code.
 - You get ten recovery codes. Each works once. Keep them somewhere other than your phone.
 - "Don't ask for a code on this browser for 30 days" is on the login page.
 - Turning it on signs out every other browser. Scripts can no longer use the password: make an API token under

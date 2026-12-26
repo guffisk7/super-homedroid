@@ -21,8 +21,8 @@ An installed app keeps the definition it was installed with until the user updat
 it leaves the list. A change to what is installed (image, command, folders, port) shows as an update; a new
 description shows at once.
 
-Without `store-keys.pem` the phone uses only the list in the APK and does not offer to look online. Make the
-key with `sh tools/make-store-key.sh`. Several public keys can be in the file, so a new key can take over.
+Without `store-keys.pem` the phone uses only the list in the APK and does not offer to look online. `sh tools/make-keys.sh`
+makes the key. Several public keys can be in the file, so a new key can take over.
 
 ## Adding or updating an app
 

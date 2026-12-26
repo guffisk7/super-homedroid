@@ -559,7 +559,14 @@ class Dashboard(private val ctx: Context) {
                 https == null -> Response.error(400, "HTTPS is not available on this phone")
                 // Proof that this browser gets through; otherwise the switch could lock everyone out.
                 body.optBoolean("only") && !r.tls -> Response.error(409, "Open the dashboard over https:// first, then turn this on there")
-                else -> { cfg.httpsOnly = body.optBoolean("only"); Response.json(securityJson(r)) }
+                !body.optBoolean("only") || cfg.httpsOnly -> { cfg.httpsOnly = body.optBoolean("only"); Response.json(securityJson(r)) }
+                else -> synchronized(auth) {
+                    // A session from before may have been overheard: everyone logs in again, this browser goes on.
+                    cfg.httpsOnly = true
+                    auth.revokeSessions()
+                    auth.revokeViewerSessions()
+                    newSession(r, extra = securityJson(r))
+                }
             }
             seg == listOf("two-step", "begin") -> if (needsCode()) Response.error(409, "Two-step login is already on") else confirmed {
                 val secret = twoStep.begin()
