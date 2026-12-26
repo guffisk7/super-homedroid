@@ -190,11 +190,16 @@ try {
   awake();
   await wake();
   if (MODE === 'replug') {
+    const before = Number(shell('date +%s')), pid = shell(`pidof ${PKG}`).trim();
+    androidsNotes(kit);
     const rows = stopRecorder(kit);
     user = 'u0_a' + (Number(/uid:(\d+)/.exec(shell(`pm list packages -U ${PKG}`))[1]) - 10000);
     const uses = tryShell('dumpsys batterystats --charged').split('\n'), at = uses.findIndex(l => l.includes('Estimated power use'));
     console.log(uses.slice(at, at + 14).filter(l => /Capacity|Global|UID|Uid|screen|cpu|wifi/i.test(l) && (!/U[Ii][Dd]/.test(l) || l.includes(user.replace('_', '')))).map(l => `info ${l.trim()}`).join('\n'));
-    report(rows);
+    // Some phones end everything started over the cable when it comes out, the recorder too. Then Android's notes have to do.
+    if (rows.filter(r => r.usb === '0').length >= 5) report(rows);
+    else if (rows.length && rows.at(-1).pid === pid) console.log(`ok   the app is still the process it was ${((before - rows.at(-1).at) / 3600).toFixed(1)} h ago (the minute notes ended with the cable)`);
+    else throw new Error(`the app was process ${rows.at(-1)?.pid ?? 'unknown'} and is ${pid || 'gone'}`);
     await startServer();
     for (const m of wanted) if ((await find(m.id)).installed) { await answers(m); console.log(`ok   ${m.id}: ${(await find(m.id)).restarts || 0} restarts`); }
     await vitals('after the time on battery');
