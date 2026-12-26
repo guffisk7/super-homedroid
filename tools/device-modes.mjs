@@ -62,7 +62,7 @@ export async function settingsScreens(k) {
     }
     const name = (locale.slice(1) || 'en') + (dark ? '-dark' : '');
     await shows(str('settings_language', now)); await sleep(1000);
-    const [, w] = /(\d+)x/.exec(k.shell('wm size')).map(Number), [, left, right] = /bounds="\[(\d+),\d+\]\[(\d+)/.exec([...screen().matchAll(/<node [^>]*>/g)].map(x => x[0]).find(n => n.includes(`text="${str('settings_language', now)}"`))).map(Number);
+    const [, w] = /(\d+)x/.exec(k.shell('wm size')).map(Number), [, left, right] = /bounds="\[(\d+),\d+\]\[(\d+)/.exec([...screen().matchAll(/<node [^>]*>/g)].map(x => x[0]).find(n => n.includes(`text="${str('nav_overview', now)}"`))).map(Number); // the first tab
     if ((locale === '-ar') !== (left + right > w)) throw new Error(`the page in ${locale || 'English'} faces the wrong way`);
     await reach(k, str('settings_two_step', now)); shot(`rows-${name}`);
     await tap(str('settings_https_certificate', now)); await until('the sheet', 20, () => screen().includes('class="android.widget.EditText"')); await sleep(800); shot(`certificate-${name}`);
