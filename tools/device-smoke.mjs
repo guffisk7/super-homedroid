@@ -13,6 +13,8 @@
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
 //   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
+//   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; unplug: install the apps, start
+//                writing down the battery and stop there, for pulling the cable; replug: read what was written
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -20,7 +22,9 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
+import {deepSleep, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
+const MODE = process.env.MODE || 'smoke';
 const out = process.argv[2], ids = process.argv.slice(3).join(' ').split(' ').filter(Boolean);
 if (!out) { console.error('usage: node tools/device-smoke.mjs <out> [id ...]'); process.exit(1); }
 const PKG = 'io.github.guffisk7.superhomedroid', IDLE_MIN = Number(process.env.IDLE_MIN || 5);
@@ -160,8 +164,15 @@ async function vitals(when) {
   console.log(`info ${when}: battery ${s.battery}% at ${s.batteryTemp} C${s.hot ? ' (too hot)' : ''}, ${s.ramFreeMb} of ${s.ramTotalMb} MB memory free, the app uses about ${memory()} MB, ${s.storageFreeMb} MB storage free`);
 }
 
+const DONE = Symbol('done'); // the other modes end early
 const wanted = load().filter(m => !ids.length || ids.includes(m.id)), failed = [];
 fs.mkdirSync(out, {recursive: true});
+/** Undoes a forced sleep: safe to call at any time. */
+const awake = () => { tryShell('dumpsys deviceidle unforce; dumpsys battery reset'); };
+const kit = {pkg: PKG, shell, tryShell, screen, tap, shot, until, sleep, api, awake, password: () => password, dashboard: () => dashboard, clock: () => Date.now()};
+/** Installs [m] and waits for it, without the closer look the smoke test takes. */
+async function add(m) { await api(`modules/${m.id}/install`, {}); await job(`installing ${m.name}`, 45); await answers(m); console.log(`ok   ${m.id}: installed and answers`); }
+
 let EMULATOR = false, user = '', since = '', stayOn = '';
 try {
   process.env.ANDROID_SERIAL = chooseDevice();
@@ -169,7 +180,19 @@ try {
   const prop = n => shell(`getprop ${n}`).trim(), abi = prop('ro.product.cpu.abi');
   console.log(`info ${prop('ro.product.manufacturer')} ${prop('ro.product.model')}, Android ${prop('ro.build.version.release')}, ${abi}, kernel ${shell('uname -r').trim()}`);
   since = shell("date '+%m-%d %H:%M:%S.000'").trim();
+  awake();
   await wake();
+  if (MODE === 'replug') {
+    const rows = stopRecorder(kit);
+    user = 'u0_a' + (Number(/uid:(\d+)/.exec(shell(`pm list packages -U ${PKG}`))[1]) - 10000);
+    const uses = tryShell('dumpsys batterystats --charged').split('\n'), at = uses.findIndex(l => l.includes('Estimated power use'));
+    console.log(uses.slice(at, at + 14).filter(l => /Capacity|Global|UID|Uid|screen|cpu|wifi/i.test(l) && (!/U[Ii][Dd]/.test(l) || l.includes(user.replace('_', '')))).map(l => `info ${l.trim()}`).join('\n'));
+    report(rows);
+    await startServer();
+    for (const m of wanted) if ((await find(m.id)).installed) { await answers(m); console.log(`ok   ${m.id}: ${(await find(m.id)).restarts || 0} restarts`); }
+    await vitals('after the time on battery');
+    throw DONE;
+  }
   const apk = process.env.APK || await (await import('./fetch-apk.mjs')).fetchApk(abi);
   if (tryShell(`pm path ${PKG}`).trim()) { adb('uninstall', PKG); console.log('info removed the copy that was installed'); }
   try { adb('install', '-g', apk); } catch (e) {
@@ -187,6 +210,16 @@ try {
   const first = await api('modules');
   console.log(`ok   the server runs: ${first.apps.length} apps, ${first.apps.filter(a => a.store).length} from the store (list ${first.store.serial}, online ${first.store.online})`);
   if (first.apps.filter(a => a.store).length !== load().length) throw new Error('some store apps are missing');
+
+  const ahead = Number(shell('date +%s')) * 1000 - Date.now(); kit.clock = () => Date.now() + ahead;
+  if (MODE !== 'smoke') {
+    if (MODE === 'screens') { const night = shell('cmd uimode night').trim().split(' ').pop(); try { await settingsScreens(kit); } finally { tryShell(`cmd uimode night ${night}`); } await startServer(); }
+    for (const m of wanted) await add(m);
+    const ip = (await api('status')).ips.find(x => /^\d+(\.\d+){3}$/.test(x));
+    if (MODE === 'screens') { if (IDLE_MIN > 0) await deepSleep(kit, IDLE_MIN, wanted.map(m => ({id: m.id, here: m.here, port: m.port})), ip); }
+    else { await startRecorder(kit, [8800, ...wanted.map(m => m.port)]); shell('input keyevent KEYCODE_HOME; input keyevent KEYCODE_SLEEP'); console.log('ok   ready: the cable can come out now'); }
+    throw DONE;
+  }
 
   // The page itself, and every font and script it asks for: the server only hands out files it knows.
   const page = await (await fetch(`http://127.0.0.1:${dashboard}/`)).text();
@@ -284,10 +317,11 @@ try {
     }
   }
 } catch (e) {
-  failed.push('server');
+  if (e !== DONE) { failed.push('server');
   console.log(`FAIL ${e.message}`);
-  try { shot('failure'); } catch {}
+  try { shot('failure'); } catch {} }
 }
+if (MODE !== 'unplug') awake();
 if (stayOn) tryShell(/^\d+$/.test(stayOn) ? `settings put global stay_on_while_plugged_in ${stayOn}` : 'settings delete global stay_on_while_plugged_in');
 if (since) {
   // Only what concerns the app: the rest of the log is the phone owner's.

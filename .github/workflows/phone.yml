@@ -18,6 +18,12 @@ on:
         description: Use the APK of this Build run (empty for the newest good one on main)
         default: ""
 
+      mode:
+        description: smoke, screens (settings screens, deep sleep), unplug (get ready to pull the cable) or replug (read the result)
+        type: choice
+        options: [smoke, screens, unplug, replug]
+        default: smoke
+
 concurrency:
   group: phone
 
@@ -48,6 +54,7 @@ jobs:
           APPS: ${{ inputs.apps }}
           IDLE_MIN: ${{ inputs.idle_min }}
           BUILD_RUN: ${{ inputs.build_run }}
+          MODE: ${{ inputs.mode }}
           GH_TOKEN: ${{ github.token }}
           SHOTS_IN_LOG: "1"
           UNLOCK_MIN: "180"
