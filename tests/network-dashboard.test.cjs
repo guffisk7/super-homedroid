@@ -27,7 +27,7 @@ function setup() {
     pollTimer: 0, seq: 0, document: {hidden: false}, location: {hash: '#network'},
     esc: s => String(s).replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
     setHTML: (el, content) => el.innerHTML = content, hist: {rx: [], tx: []}, push() {}, rate: n => n + ' B/s', spark: () => '<svg></svg>',
-    refresh() {}, noteNodeError() {}, toast() {},
+    refresh() {}, noteNodeError() {}, toast() {}, t: text => text,
     setTimeout: (fn, ms) => { timers.push(ms); return 1; }, clearTimeout() {},
     api: async (path, options) => { requests.push({path, options}); return path === 'network/enabled' ? {enabled: state.enabled} : state; },
     run: async promise => { await promise; return true; },

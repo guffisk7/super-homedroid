@@ -87,7 +87,7 @@ test('every phrase the page can show has a row in all four languages', () => {
     for (const s of found) {
       if (/%\d/.test(s)) continue;
       const hit = l.DASH.lookup(l.DASH.norm(s), null);
-      assert.ok(hit && (hit !== s || ['Manual', 'Backups'].includes(s)), `${locale}: "${s}"`);
+      assert.ok(hit && (hit !== s || ['Manual', 'Backups', 'Apps'].includes(s)), `${locale}: "${s}"`);
     }
   }
 });
@@ -167,7 +167,7 @@ test('the page is drawn in each language: status, form, results and where backup
     assert.match(form, /name="time"[^>]*value="03:30"/); assert.match(form, /name="keep" min="1" max="50"[^>]*value="7"/);
     assert.match(results, /jellyfin-20261216T033000Z\.hdmove/); assert.match(results, /Not enough space: filex needs about 25 MB/);
     assert.equal((results.match(/data-act="bkRun" data-id=/g) || []).length, 2, 'a button for each listed module');
-    assert.match(how, /\/storage\/7A1B-22F0\/Backups\/Super Homedroid backups\/&lt;module&gt;\/|\/storage\/7A1B-22F0\/Backups\/&lt;module&gt;\//);
+    assert.match(how, /\/storage\/7A1B-22F0\/Backups\/Super Homedroid backups\/&lt;app&gt;\/|\/storage\/7A1B-22F0\/Backups\/&lt;app&gt;\//);
     assert.match(how, /\.hdmove/);
     assert.doesNotMatch(all, /undefined|\[object|NaN/, locale);
     assert.match(form, /needs All files access|·/); // the SD-less drive needs access in this fixture

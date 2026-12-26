@@ -124,7 +124,7 @@ test('older Android versions get no app update switches, only the module ones', 
   const {ctx} = markupContext();
   const old = vm.runInContext(`autoUpdateMarkup({silentSupported: false, modulesAuto: {enabled: false, start: '03:00', hours: 2, days: [1]}})`, ctx);
   assert.doesNotMatch(old, /silentInstall|autoUpdate/);
-  assert.match(old, /Update modules automatically/);
+  assert.match(old, /Update apps automatically/);
 });
 
 test('changing a switch or the window posts to update/settings and refreshes the card', async () => {
