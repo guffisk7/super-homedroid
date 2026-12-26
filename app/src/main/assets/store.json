@@ -1,6 +1,6 @@
 {
  "format": 1,
- "serial": 8,
+ "serial": 9,
  "modules": [
   {
    "id": "actual",
@@ -26,7 +26,7 @@
      "run": [
       "/bin/sh",
       "-c",
-      "P=\"$FIRST_PASSWORD\"; unset FIRST_PASSWORD; cd /app; (for i in $(seq 1 60); do sleep 1; wget -q -O /dev/null http://127.0.0.1:5006/account/needs-bootstrap || continue; wget -q -O /dev/null --header 'Content-Type: application/json' --post-data \"{\\\"password\\\":\\\"$P\\\"}\" http://127.0.0.1:5006/account/bootstrap; break; done) & exec node app.js"
+      "cd /app; P=\"$FIRST_PASSWORD\"; unset FIRST_PASSWORD\nif [ ! -e /data/.password-set ]; then\n  ACTUAL_PORT=15006 node app.js & S=$!\n  U=http://127.0.0.1:15006/account; R=\n  for i in $(seq 1 90); do R=$(wget -q -O - $U/needs-bootstrap) && break; kill -0 $S || exit 1; sleep 1; done\n  case \"$R\" in\n    *'\"bootstrapped\":true'*) ;;\n    *) wget -q -O /dev/null --header 'Content-Type: application/json' --post-data \"{\\\"password\\\":\\\"$P\\\"}\" $U/bootstrap || { kill $S; exit 1; } ;;\n  esac\n  kill $S; wait $S\n  touch /data/.password-set\nfi\nexec node app.js"
      ],
      "env": {
       "ACTUAL_HOSTNAME": "127.0.0.1",
@@ -69,7 +69,7 @@
      "note": "Der erste Start setzt das Passwort; danach kannst du es in der App ändern."
     }
    },
-   "rev": "1f4e201b13c75f3a"
+   "rev": "bc2d63a35df17ec3"
   },
   {
    "id": "changedetection",
