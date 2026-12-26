@@ -447,7 +447,6 @@
     <string name="settings_two_step_how">Open the dashboard on a computer: Settings → Two-step login</string>
     <string name="settings_two_step_off">Turn off two-step login</string>
     <string name="settings_two_step_off_body">Use this if you lost your authenticator and your recovery codes. The dashboard password alone is enough afterwards.</string>
-    <string name="settings_two_step_off_button">Turn off</string>
     <string name="settings_two_step_off_done">Two-step login is off</string>
     <string name="settings_https_certificate">HTTPS certificate</string>
     <string name="settings_https_certificate_body">Its fingerprint, to compare with the one you download</string>

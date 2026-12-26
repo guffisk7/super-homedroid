@@ -670,7 +670,7 @@ class SettingsActivity : MobileActivity() {
     private fun turnOffTwoStep() {
         if (!twoStepOn()) return design.snackbar(getString(R.string.settings_two_step_how))
         val s = design.sheet(getString(R.string.settings_two_step_off), getString(R.string.settings_two_step_off_body))
-        s.actions(getString(R.string.settings_two_step_off_button), ButtonKind.Danger) {
+        s.actions(getString(R.string.settings_turn_off), ButtonKind.Danger) {
             Dashboard.turnOffTwoStepFromPhone(this)
             design.snackbar(getString(R.string.settings_two_step_off_done))
             bind()

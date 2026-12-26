@@ -44,20 +44,27 @@ export async function settingsScreens(k) {
   await shows(str('settings_two_step_on'), 30);
   shot('two-step-on');
   await tap(row); await shows(str('settings_two_step_off')); await sleep(800); shot('two-step-turn-off');
-  await tap(str('settings_two_step_off_button')); await shows(str('settings_two_step_is_off')); shot('two-step-turned-off');
+  await tap(str('settings_turn_off')); await shows(str('settings_two_step_is_off')); shot('two-step-turned-off');
   if ((await api('login', {password: k.password()})).needCode || (await api('security')).twoStep.on) throw new Error('two-step login is still on');
   console.log('ok   two-step login can be turned off in the phone app, and the password alone works again');
 
-  // The same rows in the dark, and from right to left.
-  for (const [locale, code, dark] of [['', 'en-US', true], ['-ar', 'ar', false], ['-de', 'de-DE', false]]) {
+  // The same rows in the dark, and from right to left, with the language chosen the way a person does.
+  let now = '';
+  for (const [locale, language, dark] of [['', '', true], ['-ar', 'settings_language_arabic', false], ['-de', 'settings_language_german', false], ['', 'settings_language_system', false]]) {
     k.shell(`cmd uimode night ${dark ? 'yes' : 'no'}`);
-    k.tryShell(`cmd locale set-app-locales ${k.pkg} --locales ${code}`);
     await restart(k);
-    await tap(str('nav_settings', locale)); await reach(k, str('settings_two_step', locale)); shot(`rows-${code}${dark ? '-dark' : ''}`);
-    await tap(str('settings_https_certificate', locale)); await until('the sheet', 20, () => screen().includes('class="android.widget.EditText"')); await sleep(800); shot(`certificate-${code}${dark ? '-dark' : ''}`);
+    await tap(str('nav_settings', now));
+    if (language) {
+      await tap(str('settings_language', now));
+      await tap(str(language, now), 'text', 30);
+      now = locale; await shows(str('nav_settings', now)); await sleep(1000);
+      if (language.endsWith('system')) break;
+    }
+    const name = (locale.slice(1) || 'en') + (dark ? '-dark' : '');
+    await reach(k, str('settings_two_step', now)); shot(`rows-${name}`);
+    await tap(str('settings_https_certificate', now)); await until('the sheet', 20, () => screen().includes('class="android.widget.EditText"')); await sleep(800); shot(`certificate-${name}`);
     k.shell('input keyevent KEYCODE_BACK'); await sleep(800);
   }
-  k.tryShell(`cmd locale set-app-locales ${k.pkg} --locales en-US`);
   await restart(k);
 }
 

@@ -420,7 +420,6 @@
     <string name="settings_two_step_how">컴퓨터에서 대시보드를 여세요: 설정 → 2단계 로그인</string>
     <string name="settings_two_step_off">2단계 로그인 끄기</string>
     <string name="settings_two_step_off_body">인증 앱과 복구 코드를 모두 잃어버렸을 때 사용하세요. 이후에는 대시보드 비밀번호만으로 로그인할 수 있습니다.</string>
-    <string name="settings_two_step_off_button">끄기</string>
     <string name="settings_two_step_off_done">2단계 로그인이 꺼졌습니다</string>
     <string name="settings_https_certificate">HTTPS 인증서</string>
     <string name="settings_https_certificate_body">다운로드한 인증서와 비교할 지문</string>

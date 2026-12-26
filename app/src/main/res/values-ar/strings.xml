@@ -460,7 +460,6 @@
     <string name="settings_two_step_how">افتح لوحة التحكم على حاسوب: الإعدادات ← تسجيل الدخول بخطوتين</string>
     <string name="settings_two_step_off">إيقاف تسجيل الدخول بخطوتين</string>
     <string name="settings_two_step_off_body">استخدم هذا إذا فقدت تطبيق المصادقة ورموز الاسترداد. تكفي بعدها كلمة مرور لوحة التحكم وحدها.</string>
-    <string name="settings_two_step_off_button">إيقاف</string>
     <string name="settings_two_step_off_done">تسجيل الدخول بخطوتين متوقف</string>
     <string name="settings_https_certificate">شهادة HTTPS</string>
     <string name="settings_https_certificate_body">بصمتها، لمقارنتها بالشهادة التي تنزّلها</string>
