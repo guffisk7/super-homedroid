@@ -55,7 +55,7 @@ export async function settingsScreens(k) {
     await restart(k);
     await tap(str('nav_settings', now));
     if (language) {
-      await tap(str('settings_language', now));
+      await tap(str('settings_language', now), 'text', 60, true);
       await tap(str(language, now), 'text', 30);
       now = locale; await shows(str('nav_settings', now)); await sleep(1000);
       if (language.endsWith('system')) break;

@@ -72,11 +72,11 @@ async function until(what, seconds, check) {
   throw new Error(`${what}: not within ${seconds} s${last ? ` (${last.message})` : ''}`);
 }
 
-/** Taps the control whose [attribute] is [value], once it has stopped moving: screens slide in. */
-async function tap(value, attribute = 'text', seconds = 120) {
+/** Taps the control whose [attribute] is [value], once it has stopped moving: screens slide in. [under]: a heading says the same. */
+async function tap(value, attribute = 'text', seconds = 120, under = false) {
   let last = '';
   const node = await until(`"${value}" on screen`, seconds, () => {
-    const xml = screen(), found = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => n.includes(`${attribute}="${value}"`));
+    const xml = screen(), found = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).filter(n => n.includes(`${attribute}="${value}"`)).at(under ? -1 : 0);
     const still = found && found === last;
     last = found;
     if (still) return found;
