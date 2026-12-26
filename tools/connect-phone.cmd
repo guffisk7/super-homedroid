@@ -4,7 +4,7 @@ title Super Homedroid - phone tests
 rem Lets GitHub Actions run this project's phone tests (.github/workflows/phone.yml) on the phone plugged into
 rem this computer. It installs GitHub's own runner program for the repository below, nothing else, in
 rem %LOCALAPPDATA%\SuperHomedroidRunner, and runs it in this window. Close the window to stop it.
-rem To remove it for good: double-click remove-runner.cmd, or run "connect-phone.cmd remove".
+rem To remove it for good: double-click remove-runner.cmd.
 
 set "REPO=guffisk7/super-homedroid"
 set "VERSION=2.338.0"
@@ -12,7 +12,6 @@ set "SUM=f48e0750a21812bca5f82de5f7f5aeae71abee647fab5a582f1742d07eba455f"
 set "DIR=%LOCALAPPDATA%\SuperHomedroidRunner"
 set "SYS=%SystemRoot%\System32"
 
-if /i "%~1"=="remove" goto remove
 
 echo.
 echo  1/4  Looking for adb and the phone
@@ -78,36 +77,6 @@ set "TOKEN="
 echo  4/4  Ready. Leave this window open while the phone should be tested.
 echo.
 call run.cmd
-goto end
-
-:remove
-cd /d "%DIR%" 2>nul || (echo  It is not installed. & goto end)
-if not exist .runner goto delete
-echo.
-echo  Close the other window, the one that runs the phone tests, before you go on.
-pause
-set "TOKEN="
-where gh >nul 2>&1
-if errorlevel 1 goto askremove
-call gh api -X POST repos/%REPO%/actions/runners/remove-token --jq .token >token.tmp 2>nul && set /p TOKEN=<token.tmp
-if exist token.tmp del token.tmp
-if defined TOKEN goto unregister
-:askremove
-start "" "https://github.com/%REPO%/settings/actions/runners"
-echo  On the page that opens: click the runner, then "Remove runner", and copy the code after  --token
-set /p "TOKEN=  Paste it here and press Enter: "
-if not defined TOKEN goto failed
-:unregister
-call config.cmd remove --token "%TOKEN%"
-if errorlevel 1 goto failed
-set "TOKEN="
-:delete
-rem Only the folder this script made.
-cd /d "%SYS%"
-rmdir /s /q "%DIR%"
-if exist "%DIR%" (
-  echo  GitHub no longer knows this computer, but a program still uses %DIR%. Delete that folder after a restart.
-) else echo  Done. The runner and its folder are gone.
 goto end
 
 :failed
