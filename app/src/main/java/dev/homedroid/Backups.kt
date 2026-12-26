@@ -53,6 +53,9 @@ class Backups(context: Context) {
         save(BackupsCore.State(st.settings, st.lastSlot, st.results, st.restores + (r.module to r)))
     }
 
+    /** A schedule is on and has something to copy. */
+    fun scheduled(): Boolean = synchronized(lock) { state().settings.let { it.enabled && it.modules.isNotEmpty() } }
+
     /** The modules whose scheduled backup is due now; the slot is marked handled, so each runs once. */
     fun due(now: Instant = Instant.now()): List<String> = synchronized(lock) {
         val st = state(); val s = st.settings
@@ -100,7 +103,7 @@ class Backups(context: Context) {
         val cfg = Config(ctx)
         val settings = state().settings
         val targets = ids.distinct()
-        Jobs.begin(if (targets.size == 1) "Backing up ${apps.catalog.firstOrNull { it.id == targets[0] }?.name ?: targets[0]}" else "Backing up ${targets.size} modules")
+        Jobs.begin(if (targets.size == 1) "Backing up ${apps.catalog.firstOrNull { it.id == targets[0] }?.name ?: targets[0]}" else "Backing up ${targets.size} apps")
         running = true
         val failed = mutableListOf<Pair<String, String>>()
         try {
@@ -117,7 +120,7 @@ class Backups(context: Context) {
                 val name = app?.name ?: id
                 Jobs.step("Backing up (${i + 1}/${targets.size}): $name", name)
                 val result = try {
-                    if (app == null) throw IOException("There is no module called $id")
+                    if (app == null) throw IOException("There is no app called $id")
                     backUp(app, apps, alpine, cfg, settings, dest, scheduled, pause)
                 } catch (e: Exception) {
                     BackupsCore.Result(id, System.currentTimeMillis(), false, e.message ?: e.toString(), null, 0, scheduled)
@@ -199,7 +202,7 @@ class Backups(context: Context) {
         running = true
         var source: File? = null
         val error = try {
-            if (app == null) throw IOException("There is no module called $module")
+            if (app == null) throw IOException("There is no app called $module")
             val dest = destinationFor(state().settings.destination)
             val dir = BackupsCore.backupDir(dest, module)
             val file = BackupsCore.restoreSource(dir, module, fileName) ?: throw IOException("That backup isn't in the backup folder")
@@ -306,7 +309,7 @@ class Backups(context: Context) {
             }
             r.method == "GET" && seg == listOf("files") -> {
                 val module = r.query["module"].orEmpty()
-                if (!BackupsCore.validModuleId(module)) return Response.error(400, "Pick a module")
+                if (!BackupsCore.validModuleId(module)) return Response.error(400, "Pick an app")
                 val dest = state().settings.destination
                 if (dest.isEmpty()) return Response.json(JSONObject().put("files", JSONArray()))
                 val dir = try { BackupsCore.backupDir(destinationFor(dest), module) } catch (e: IOException) { return Response.error(409, e.message ?: "The destination isn't available") }
@@ -315,8 +318,8 @@ class Backups(context: Context) {
             r.method == "POST" && seg == listOf("restore") -> {
                 val o = r.json()
                 val module = o.optString("module"); val name = o.optString("file")
-                val app = Apps(ctx, Paths(ctx)).catalog.firstOrNull { it.id == module } ?: return Response.error(404, "There is no module called $module")
-                if (!BackupsCore.confirms(o.optString("confirm"), app.name)) return Response.error(400, "Type the module's name to confirm")
+                val app = Apps(ctx, Paths(ctx)).catalog.firstOrNull { it.id == module } ?: return Response.error(404, "There is no app called $module")
+                if (!BackupsCore.confirms(o.optString("confirm"), app.name)) return Response.error(400, "Type the app's name to confirm")
                 val dest = state().settings.destination
                 if (dest.isEmpty()) return Response.error(400, "Pick where the backups are kept first")
                 if (Jobs.running) return Response.error(409, "Another job is running; wait for it to finish")
@@ -331,7 +334,7 @@ class Backups(context: Context) {
                 val asked = r.json().optJSONArray("modules")?.let { a -> (0 until a.length()).map { a.optString(it) } }
                 val ids = (asked ?: s.modules).distinct().filter { it in installed }
                 if (s.destination.isEmpty()) return Response.error(400, "Pick where to keep the backups first")
-                if (ids.isEmpty()) return Response.error(400, "Pick at least one installed module to back up")
+                if (ids.isEmpty()) return Response.error(400, "Pick at least one installed app to back up")
                 if (Jobs.running) return Response.error(409, "Another job is running; wait for it to finish")
                 try { destinationFor(s.destination) } catch (e: IOException) { return Response.error(409, e.message ?: "The destination isn't available") }
                 ServerService.backup(ctx, ids, false)

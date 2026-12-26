@@ -11,13 +11,13 @@ its own dashboard, never by another phone in a cluster, and the read-only viewer
 
 | Feature | What it does | Undone by switching off |
 | --- | --- | --- |
-| Keep modules alive | Lifts Android 12+'s phantom process limit, adds Super Homedroid to the battery-optimization allowlist, allows background running and puts the app in the active standby bucket. The dashboard also shows the equivalent `adb` commands for phones without root. | Restores the recorded previous values |
+| Keep apps alive | Lifts Android 12+'s phantom process limit, adds Super Homedroid to the battery-optimization allowlist, allows background running and puts the app in the active standby bucket. The dashboard also shows the equivalent `adb` commands for phones without root. | Restores the recorded previous values |
 | Standard ports | Redirects ports 80 (web) and 53 (DNS, when AdGuard Home is installed) from the local network to Super Homedroid's own unprivileged ports with iptables. Never applied to loopback, Tailscale, the Wi-Fi repeater or tethering interfaces. Port 443 needs an HTTPS listener Super Homedroid doesn't have yet. | Removes its own `HD_PORTS` chains |
 | Repeater without a proxy | While the Wi-Fi repeater runs, routes its clients through the phone (forwarding, NAT, policy routing, DNS), so they don't need the proxy settings. Keeps the repeater's "home network" rule. | Removes its chains and routing rules |
-| USB disks | Scans USB mass storage (never internal storage) and mounts ext4, f2fs, vfat, exFAT and NTFS partitions inside Super Homedroid's storage, where they appear as storage volumes for modules. | Syncs and unmounts the disks it mounted |
+| USB disks | Scans USB mass storage (never internal storage) and mounts ext4, f2fs, vfat, exFAT and NTFS partitions inside Super Homedroid's storage, where they appear as storage volumes for apps. | Syncs and unmounts the disks it mounted |
 | CPU power profile | Sets a CPU governor the phone offers. | Restores the previous governors |
 | Scheduled reboot | Restarts the phone at a set time and days, only after a minimum uptime (never a reboot loop). Turn on **Start on boot** so the server comes back. | Stops the schedule |
-| Run modules with chroot (experimental) | Runs module daemons in a real chroot instead of proot: faster, but **modules then run as real root on the phone**. Modules that need System V IPC, container-image modules, the terminal, installs and deployments stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Modules restart under proot |
+| Run apps with chroot (experimental) | Runs app daemons in a real chroot instead of proot: faster, but **apps then run as real root on the phone**. Apps that need System V IPC, container-image apps, the terminal, installs and deployments stay on proot. A daemon whose chroot launch keeps failing falls back to proot. | Apps restart under proot |
 
 Battery guard also gains a **Root** control: instead of switching a smart plug, it stops and resumes
 charging through the kernel's charging control (Samsung `batt_slate_mode`, Qualcomm
@@ -33,7 +33,7 @@ started again, charging stays off until Super Homedroid starts or the phone rebo
 - On phones whose root manager runs `su` in a separate mount namespace, disks are mounted inside
   Super Homedroid's namespace with `nsenter`.
 - Chroot mode trades isolation for speed. While it is on, root runs programs from Super Homedroid's Alpine
-  files, and anything that runs as Super Homedroid (any module, including ones still on proot, a deployment,
-  or the SSH user) can change those files. So with chroot mode on, **any compromised module or
+  files, and anything that runs as Super Homedroid (any app, including ones still on proot, a deployment,
+  or the SSH user) can change those files. So with chroot mode on, **any compromised app or
   deployment can take over the whole phone**. Leave it off unless you trust everything you run and
   need the performance.

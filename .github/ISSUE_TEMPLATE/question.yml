@@ -1,0 +1,16 @@
+name: Question
+description: Help with setting something up
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do, and what happens instead?
+      description: The guides linked in the README may already cover it.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone, Android version and Super Homedroid version
+      placeholder: moto g82, Android 13, 0.1.1

@@ -162,13 +162,15 @@ class Mcp(
 
     private fun settings(): JSONObject {
         val port = cfg.dashboardPort
+        // With "HTTPS only" the plain addresses refuse to answer.
+        val web = if (cfg.httpsOnly) "https" else "http"
         val hosts = Device(ctx).ips.map { if (':' in it) "[$it]" else it }
         return JSONObject()
             .put("enabled", cfg.mcpEnabled)
             .put("allowWrite", cfg.mcpAllowWrite)
             .put("versions", JSONArray(McpCore.VERSIONS))
-            .put("urls", JSONArray(hosts.map { "http://$it:$port/mcp" }))
-            .put("sseUrls", JSONArray(hosts.map { "http://$it:$port/mcp/sse" }))
+            .put("urls", JSONArray(hosts.map { "$web://$it:$port/mcp" }))
+            .put("sseUrls", JSONArray(hosts.map { "$web://$it:$port/mcp/sse" }))
             .put("tailscaleUrl", if (cfg.tailscaleEnabled && cfg.tailscaleServe != "off") "https://${cfg.tailscaleHostname}.<your-tailnet>.ts.net/mcp" else JSONObject.NULL)
             .put("tools", JSONArray().apply { McpCore.TOOLS.forEach { put(JSONObject().put("name", it.name).put("title", it.title).put("write", it.write)) } })
     }
@@ -251,7 +253,7 @@ class Mcp(
     }
 
     private fun wake(device: String): String {
-        if (!cfg.wolEnabled) throw McpCore.ToolError("Wake on LAN is off; turn it on in Modules")
+        if (!cfg.wolEnabled) throw McpCore.ToolError("Wake on LAN is off; turn it on in Apps")
         val list = try { JSONArray(File(ctx.filesDir, "wol.json").readText()) } catch (_: Exception) { JSONArray() }
         val d = (0 until list.length()).map { list.getJSONObject(it) }
             .firstOrNull { it.optString("id") == device || it.optString("name").equals(device.trim(), ignoreCase = true) }

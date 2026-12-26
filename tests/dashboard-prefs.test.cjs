@@ -193,9 +193,10 @@ test('every theme passes WCAG AA for text, accents, status colours, borders and 
 const homeCode = script.slice(script.indexOf('/** One sentence about the server.'), script.indexOf('function paintApps('));
 function home(modules, deploys = [], {status = {}, crashing = []} = {}) {
   const out = {}, ctx = vm.createContext({
-    esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), icon: () => '', setHTML: (el, markup) => { out.html = markup; },
-    $: () => ({classList: {toggle: (c, on) => { out[c] = on; }}})});
-  vm.runInContext(homeCode + '\nthis.api = {homeWindows, paintHealth};', ctx);
+    esc: s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), icon: () => '', setHTML: (el, markup) => { out[el.sel === '#ovSetup' ? 'setup' : 'html'] = markup; },
+    ACT: {}, node: null, rootEl: {dataset: {role: 'admin'}}, stored: () => null, secureSelf: () => 'https://192.168.1.5:8800/',
+    $: sel => ({sel, classList: {toggle: (c, on) => { out[c] = on; }}})});
+  vm.runInContext(homeCode + '\nthis.api = {homeWindows, paintHealth, setupHtml};', ctx); out.setupHtml = ctx.api.setupHtml;
   const d = {modules: {apps: modules, core: []}, deploys, services: crashing.map(name => ({name, state: 'backoff'})), status: {metrics: {thermal: 'none'}, ...status}};
   out.windows = plain(ctx.api.homeWindows(d)); ctx.api.paintHealth(null, d); out.say = /<b>(.*?)<\/b>/.exec(out.html)[1];
   return out;
@@ -221,6 +222,17 @@ test('an app that needs a step from the user is not reported as broken, and has 
   assert.deepEqual([eula.windows[0].bad, eula.windows[0].note, eula.say, eula['needs-attention']], [false, 'Waiting for you', 'minecraft is waiting for you', false]);
   const login = home([installed('abs', 'running', {loginSetup: {pending: true}})]);
   assert.deepEqual([login.windows[0].port, login.windows[0].note, login.say], [0, 'Set up its login', 'abs is waiting for you']);
+});
+test('Home lists what is left to set up, and nothing once it is done, hidden or not for this login', () => {
+  const none = {background: false, https: false, twoStep: false, backups: false}, all = {background: true, https: true, twoStep: true, backups: true};
+  const h = home([installed('web', 'running')], [], {status: {setup: none}}), steps = s => (s.match(/<li>/g) || []).length;
+  assert.equal(steps(h.setup), 4); assert.match(h.setup, /href="#settings\/httpsBox"/); assert.match(h.setup, /href="#settings\/twoStepBox"/); assert.match(h.setup, /href="#backups"/);
+  assert.match(html, /id="httpsBox"/); assert.match(html, /id="twoStepBox"/);
+  assert.equal(steps(home([], [], {status: {setup: none}}).setup), 3, 'nothing to back up without apps');
+  assert.equal(steps(h.setupHtml(none, {secure: true, apps: true, hidden: false})), 3, 'an address that is already safe needs no HTTPS');
+  assert.equal(steps(h.setupHtml({...all, twoStep: false}, {secure: true, apps: true, hidden: false})), 1);
+  assert.equal(h.setupHtml(all, {secure: false, apps: true, hidden: false}), ''); assert.equal(h.setupHtml(none, {secure: false, apps: true, hidden: true}), '');
+  assert.equal(h.setupHtml(undefined, {secure: false, apps: true, hidden: false}), '', 'an older phone in the cluster does not send it');
 });
 test('menu groups fold: saved, cleaned up, and never hiding the current page or a count', () => {
   const d = A.defaultPrefs(); assert.deepEqual(d.nav.folded, ['network', 'devices']);

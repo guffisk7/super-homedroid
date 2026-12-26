@@ -97,7 +97,7 @@ object BackupsCore {
         if (found.isEmpty()) return "This backup is empty"
         val allowed = (0 until dataCount).map { "data$it" } + "appdata" + (if (hasLibrary) listOf("library") else emptyList())
         val extra = found.filter { it !in allowed }
-        return if (extra.isEmpty()) null else "This backup doesn't belong to this module (it holds ${extra.first()})"
+        return if (extra.isEmpty()) null else "This backup doesn't belong to this app (it holds ${extra.first()})"
     }
 
     /** Whether typed [text] confirms restoring [moduleName]. */
@@ -231,12 +231,12 @@ object BackupsCore {
         val enabled = o.optBoolean("enabled")
         val ids = o.optJSONArray("modules")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().distinct()
         val bad = ids.firstOrNull { !validModuleId(it) || it !in known }
-        if (bad != null) return fail("There is no module called $bad")
+        if (bad != null) return fail("There is no app called $bad")
         val keep = o.optInt("keep", DEFAULT_KEEP)
-        if (keep !in MIN_KEEP..MAX_KEEP) return fail("Keep between $MIN_KEEP and $MAX_KEEP backups of each module")
+        if (keep !in MIN_KEEP..MAX_KEEP) return fail("Keep between $MIN_KEEP and $MAX_KEEP backups of each app")
         val schedule = parseSchedule(o.optJSONObject("schedule")).getOrElse { return fail(it.message ?: "Choose when to back up") }
         val destination = o.optString("destination").trim()
-        if (enabled && ids.isEmpty()) return fail("Pick at least one module to back up")
+        if (enabled && ids.isEmpty()) return fail("Pick at least one app to back up")
         if (enabled && destination.isEmpty()) return fail("Pick where to keep the backups")
         return kotlin.Result.success(Settings(enabled, ids, destination, keep, o.optBoolean("library"), schedule))
     }

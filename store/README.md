@@ -1,11 +1,11 @@
 # App store
 
-The apps here are shown on the Modules page next to the built-in ones. Each is one file in `modules/`:
+The apps here are shown on the Apps page next to the built-in ones. Each is one file in `modules/`:
 container images pinned by digest, and how to run them. They are data, not code: a store app has no install
 script, runs nothing in Alpine, and can mount only its own data folder and a library folder of its own.
 The rules are in `tools/store.mjs` (`problems`) and applied again on the phone (`StoreCore.kt`).
 
-It is not a sandbox. Like every module, a store app runs with Super Homedroid's own access, so review an
+It is not a sandbox. Like every app, a store app runs with Super Homedroid's own access, so review an
 image and its project before adding it.
 
 ## How the list reaches phones

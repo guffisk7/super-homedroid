@@ -35,7 +35,9 @@ test('the password decides the role, and a wrong one is refused', async t => {
   assert.equal((await f.call('session', {cookie: admin.cookie})).data.role, 'admin');
   assert.equal((await f.call('session', {cookie: viewer.cookie})).data.role, 'viewer');
   assert.equal((await f.call('status', {cookie: viewer.cookie})).data.role, 'viewer', 'a page reload learns the role from status');
-  assert.equal((await f.call('status', {cookie: admin.cookie})).data.role, undefined);
+  assert.equal((await f.call('status', {cookie: viewer.cookie})).data.setup, undefined, 'viewers are not told what is unprotected');
+  const status = (await f.call('status', {cookie: admin.cookie})).data; assert.equal(status.role, undefined);
+  assert.deepEqual(Object.keys(status.setup), ['background', 'https', 'twoStep', 'backups']);
   assert.equal((await f.call('status', {bearer: 'viewer-demo-1'})).status, 401, 'scripts cannot use the viewer password');
 });
 

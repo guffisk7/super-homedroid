@@ -148,7 +148,7 @@ class Mail(private val cfg: Config, private val apps: Apps, private val alpine: 
     // --- setup -----------------------------------------------------------------------------------
 
     private fun saveSetup(body: JSONObject): Response {
-        if (!installed()) return Response.error(409, "Install the Mail server (Stalwart) from Modules first")
+        if (!installed()) return Response.error(409, "Install the Mail server (Stalwart) from Apps first")
         val s = MailCore.setup(body, savedSetup()).getOrElse { return Response.error(400, it.message ?: "Invalid setup") }
         synchronized(cliLock) {
             setupDir.mkdirs()
@@ -212,7 +212,7 @@ class Mail(private val cfg: Config, private val apps: Apps, private val alpine: 
         out += if (running) Check("server", "server", "Mail server is running", "ok", "Stalwart answers on port ${MailCore.Ports.HTTP}.")
         else Check("server", "server", "Mail server is running", "fail",
             if (d == null) "The server isn't running." else "Stalwart isn't answering yet (${d.state.name.lowercase()}). The first start takes a minute or two.",
-            "Make sure the server is started in the Super Homedroid app and the Mail server module is on. Look at its log for errors.")
+            "Make sure the server is started in the Super Homedroid app and the Mail server app is on. Look at its log for errors.")
         for ((port, name) in listOf(MailCore.Ports.SMTP to "SMTP", MailCore.Ports.SUBMISSION to "Submission", MailCore.Ports.SUBMISSIONS to "Submission over TLS", MailCore.Ports.IMAPS to "IMAP over TLS")) {
             val up = listening(port)
             out += Check("port-$port", "ports", "$name on port $port (public ${MailCore.Ports.PUBLIC.getValue(port)})", if (up) "ok" else "fail",

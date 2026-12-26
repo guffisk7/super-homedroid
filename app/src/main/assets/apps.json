@@ -727,7 +727,7 @@
     },
     "notice": {
       "pattern": "Rocket has launched from",
-      "text": "Opens over HTTPS with this phone's certificate (Settings → Secure connection). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account"
+      "text": "Opens over HTTPS with this phone's certificate (Settings → Secure connection). See Web dashboard → Apps → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account"
     },
     "update": {
       "kind": "apk",
@@ -740,7 +740,7 @@
   {
     "id": "minecraft",
     "name": "Minecraft (Paper)",
-    "description": "Host a Minecraft Java Edition server with Paper. Pick a Paper version, accept the Minecraft EULA from the module card, turn it on, and join this phone on TCP port 25565 with a matching Java Edition client.",
+    "description": "Host a Minecraft Java Edition server with Paper. Pick a Paper version, accept the Minecraft EULA from the app card, turn it on, and join this phone on TCP port 25565 with a matching Java Edition client.",
     "port": 25565,
     "openable": false,
     "size": "≈ 350 MB",
@@ -1243,7 +1243,7 @@
   {
     "id": "ytptube",
     "name": "YTPTube",
-    "description": "Web interface for yt-dlp: queue downloads from YouTube and many other sites, make presets and scheduled tasks, and watch or download the results from your browser. Create your administrator account on first open. Downloads go to the Downloads folder; yt-dlp is the version bundled with the pinned image and changes only when you update the module. File actions in the browser (rename, delete) are off; set YTP_BROWSER_CONTROL_ENABLED=true in config/.env to allow them.",
+    "description": "Web interface for yt-dlp: queue downloads from YouTube and many other sites, make presets and scheduled tasks, and watch or download the results from your browser. Create your administrator account on first open. Downloads go to the Downloads folder; yt-dlp is the version bundled with the pinned image and changes only when you update the app. File actions in the browser (rename, delete) are off; set YTP_BROWSER_CONTROL_ENABLED=true in config/.env to allow them.",
     "port": 8480,
     "setupNotice": true,
     "size": "≈ 1.2 GB",
@@ -1304,7 +1304,7 @@
   {
     "id": "opencode",
     "name": "opencode",
-    "description": "AI coding agent with a web interface. It edits files and runs commands on this phone and sends your code to the AI provider you configure. Add your provider key in the web interface and keep the module private: open it over Tailscale HTTPS set to Tailnet (never Funnel) or a private domain, and sign in as opencode with the password under Connection details. Projects live in the Projects folder, which is only a default, not a sandbox.",
+    "description": "AI coding agent with a web interface. It edits files and runs commands on this phone and sends your code to the AI provider you configure. Add your provider key in the web interface and keep the app private: open it over Tailscale HTTPS set to Tailnet (never Funnel) or a private domain, and sign in as opencode with the password under Connection details. Projects live in the Projects folder, which is only a default, not a sandbox.",
     "port": 4096,
     "openable": false,
     "size": "≈ 400 MB",

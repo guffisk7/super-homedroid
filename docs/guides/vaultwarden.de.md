@@ -12,7 +12,7 @@ Die offiziellen **Bitwarden**-Apps (Android, iOS, Desktop, Browser-Erweiterungen
 
 ## Installieren
 
-1. Öffne im Super-Homedroid-Web-Dashboard **Module** (oder in der Super-Homedroid-Handy-App **Apps**).
+1. Öffne im Super-Homedroid-Web-Dashboard **Apps** (oder dasselbe in der Super-Homedroid-Handy-App).
 2. Wähle **Installieren** bei **Vaultwarden**.
 3. Wenn die Installation abgeschlossen ist, zeigt die Karte **läuft** auf Port **8000**. Bei der Erstinstallation
    erzeugt Super Homedroid ein zufälliges Admin-Token mit 24 Zeichen, speichert dessen Argon2id-Hash in
@@ -46,7 +46,7 @@ Weiterleitung, auch hinter CGNAT oder mit mobilen Daten, und bleibt über Super-
      Sitzung) und entferne in `/admin` den Haken bei **Allow new signups**, **oder**
    - Hänge eine **Cloudflare-Access**-Richtlinie an, die `vault.example.com` auf dich beschränkt, bis
      du die Kontoeinrichtung abgeschlossen und Registrierungen ausgeschaltet hast.
-2. Schalte **Cloudflare Tunnel** in den Super Homedroid-**Modulen** ein (öffne im
+2. Schalte **Cloudflare Tunnel** in den Super Homedroid-**Apps** ein (öffne im
    Dashboard die **Einrichtungsanleitung**, falls du noch keinen Tunnel erstellt hast).
 3. Öffne in Cloudflare Zero Trust die **Public hostnames** deines Tunnels (oder **Published
    application routes**) und klicke auf **Add**.
@@ -61,7 +61,7 @@ durch sein Argon2id-Token geschützt und behalte optional eine Cloudflare-Access
 
 Wenn du Vaultwarden lieber privat in deinem eigenen Tailnet halten willst (nicht im öffentlichen Internet):
 
-1. Schalte **Tailscale** in den Super Homedroid-**Modulen** ein und melde dich an.
+1. Schalte **Tailscale** in den Super Homedroid-**Apps** ein und melde dich an.
 2. Schalte in den [Tailscale-DNS-Einstellungen](https://login.tailscale.com/admin/dns) sowohl
    **MagicDNS** als auch **HTTPS Certificates** ein.
 3. Führe über SSH (oder in einem HTTPS-Dashboard) aus:
@@ -173,7 +173,7 @@ bw login
 - **Cluster-Umzug:** Da `/var/lib/vaultwarden` in den `data`-
   Pfaden des Moduls deklariert ist, überträgt der **Cluster**-Umzug von Super Homedroid deinen gesamten Tresor samt Schlüsseln auf ein anderes gekoppeltes
   Handy, während Vaultwarden pausiert.
-- **Updates:** Nutze **Nach Updates suchen** und **Aktualisieren** in den Super Homedroid-**Modulen** oder **Apps**,
+- **Updates:** Nutze **Nach Updates suchen** und **Aktualisieren** unter **Apps**,
   um `vaultwarden` und `vaultwarden-web-vault` über Alpine ohne Datenverlust zu aktualisieren.
 
 ## Fehlerbehebung
@@ -202,7 +202,7 @@ bw login
     Wenn `/var/lib/vaultwarden/config.json` existiert und einen Eintrag `"admin_token"` enthält, öffne sie
     mit `vi /var/lib/vaultwarden/config.json` und lösche nur den Schlüssel `"admin_token"` (lass gültiges
     JSON ohne Komma vor `}` zurück, damit alle anderen `/admin`-Einstellungen
-    erhalten bleiben). Starte dann **Vaultwarden** in den **Modulen** neu und prüfe, dass das bisherige Token
+    erhalten bleiben). Starte dann **Vaultwarden** unter **Apps** neu und prüfe, dass das bisherige Token
     abgelehnt wird, während das neue Token sich bei `/admin` anmeldet.
 - **Keine E-Mails zur Verifizierung oder für Passwort-Hinweise:** Vaultwarden konfiguriert SMTP standardmäßig
   nicht. Du kannst SMTP-Zugangsdaten in `/admin` unter **SMTP Email Settings** hinterlegen (oder das

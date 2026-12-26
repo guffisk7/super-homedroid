@@ -30,9 +30,9 @@ function nextSlot(sc, from = Date.now()) {
 function validate(b, known, fail) {
   const ids = [...new Set(Array.isArray(b.modules) ? b.modules.map(String) : [])];
   const bad = ids.find(id => !MODULE_ID.test(id) || !known.has(id));
-  if (bad) fail(400, `There is no module called ${bad}`);
+  if (bad) fail(400, `There is no app called ${bad}`);
   const keep = 'keep' in b ? b.keep : 7;
-  if (!Number.isInteger(keep) || keep < 1 || keep > 50) fail(400, 'Keep between 1 and 50 backups of each module');
+  if (!Number.isInteger(keep) || keep < 1 || keep > 50) fail(400, 'Keep between 1 and 50 backups of each app');
   const sc = b.schedule || fail(400, 'Choose when to back up');
   if (!['daily', 'weekly'].includes(sc.kind || 'daily')) fail(400, 'Choose daily or weekly');
   const days = Array.isArray(sc.days) ? sc.days : [];
@@ -41,7 +41,7 @@ function validate(b, known, fail) {
   const tm = TIME.exec(String(sc.time ?? '03:00').trim());
   if (!tm) fail(400, 'Enter a time like 03:00');
   const enabled = !!b.enabled, destination = String(b.destination || '').trim();
-  if (enabled && !ids.length) fail(400, 'Pick at least one module to back up');
+  if (enabled && !ids.length) fail(400, 'Pick at least one app to back up');
   if (enabled && !destination) fail(400, 'Pick where to keep the backups');
   if (destination) {
     const parts = destination.split('/');
@@ -74,14 +74,14 @@ function handle(p, method, s, b, {fail, job, query = new URLSearchParams()}) {
   }
   if (method === 'GET' && s[1] === 'files' && s.length === 2) {
     const id = query.get('module') || '';
-    if (!MODULE_ID.test(id)) fail(400, 'Pick a module');
+    if (!MODULE_ID.test(id)) fail(400, 'Pick an app');
     const err = st.settings.destination && destinationError(st.settings.destination);
     if (err) fail(409, err);
     return {files: [...(st.files[id] || [])].sort((a, b) => b.name.localeCompare(a.name))};
   }
   if (method === 'POST' && s[1] === 'restore' && s.length === 2) {
-    const a = p.apps.find(x => x.def.id === b.module) || fail(404, `There is no module called ${b.module}`);
-    if (String(b.confirm || '').trim().toLowerCase() !== a.def.name.trim().toLowerCase()) fail(400, "Type the module's name to confirm");
+    const a = p.apps.find(x => x.def.id === b.module) || fail(404, `There is no app called ${b.module}`);
+    if (String(b.confirm || '').trim().toLowerCase() !== a.def.name.trim().toLowerCase()) fail(400, "Type the app's name to confirm");
     if (!st.settings.destination) fail(400, 'Pick where the backups are kept first');
     if (p.job.running) fail(409, 'Another job is running; wait for it to finish');
     const err = destinationError(st.settings.destination);
@@ -99,7 +99,7 @@ function handle(p, method, s, b, {fail, job, query = new URLSearchParams()}) {
     const cfg = st.settings, installed = new Set(p.apps.filter(a => a.installed).map(a => a.def.id));
     const ids = [...new Set(Array.isArray(b.modules) ? b.modules.map(String) : cfg.modules)].filter(id => installed.has(id));
     if (!cfg.destination) fail(400, 'Pick where to keep the backups first');
-    if (!ids.length) fail(400, 'Pick at least one installed module to back up');
+    if (!ids.length) fail(400, 'Pick at least one installed app to back up');
     if (p.job.running) fail(409, 'Another job is running; wait for it to finish');
     const err = destinationError(cfg.destination);
     if (err) fail(409, err);

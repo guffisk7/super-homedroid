@@ -29,7 +29,7 @@ Am Handy: **Einstellungen → Dienste & Verbindungen → WLAN-Repeater**. Beim e
 fragt Android nach der Berechtigung. Die Zeile **Repeater-Netzwerk** darunter zeigt Netzwerk-
 name, Passphrase und Proxy-Adresse.
 
-Oder im Dashboard: **Module → WLAN-Repeater**. Das Dashboard kann die
+Oder im Dashboard: **Apps → WLAN-Repeater**. Das Dashboard kann die
 Berechtigung nicht selbst anfragen; fehlt sie, erteile sie zuerst in den Einstellungen des Handys.
 
 Einstellungen (im Dashboard oder über die API unten): der Netzwerkname (er beginnt immer mit
@@ -72,7 +72,7 @@ https_proxy=http://192.168.49.1:8282` oder `curl --socks5-hostname 192.168.49.1:
 ## Was angezeigt wird
 
 Verbundene Geräte, die Anzahl der Verbindungen und die in jede Richtung weitergeleiteten Bytes.
-Das steht im Dashboard (Module → WLAN-Repeater) und in `GET /api/repeater`.
+Das steht im Dashboard (Apps → WLAN-Repeater) und in `GET /api/repeater`.
 
 ## Ehrliche Grenzen
 

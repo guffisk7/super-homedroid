@@ -342,7 +342,8 @@ function status(p) {
     model: p.model, android: p.android, battery: p.battery, batteryTemp: round1(p.metrics.batteryTemp), charging: p.charging,
     hot: metrics.thermal === 'hot', ramFreeMb: Math.round(p.ramTotalMb * rand(0.36, 0.4)), ramTotalMb: p.ramTotalMb,
     storageFreeMb: p.storageFreeMb, storageTotalMb: p.storageTotalMb, ips: p.ips, uptime: Math.floor((now() - p.bootAt) / 1000),
-    running: true, version: p.version, metrics, node: {id: p.id, name: p.name}, https: {ports: securePorts(p)},
+    running: true, version: p.version, metrics, node: {id: p.id, name: p.name}, https: {ports: securePorts(p), only: !!p.security?.only},
+    setup: {background: true, https: !!p.security?.only, twoStep: !!p.security?.twoStep.on, backups: !!(p.backups?.settings.enabled && p.backups.settings.modules.length)},
   };
 }
 
@@ -527,7 +528,7 @@ function modules(p) {
     }
     // Generated logins are masked in polled status (like Dashboard.modules()); GET /api/modules/<id>/notice has the real text.
     if (a.installed && a.enabled && LOGIN_NOTICES[def.id]) { o.notice = loginNotice(def.id, true); o.hasLoginNotice = true; }
-    if (a.installed && a.enabled && def.id === 'vaultwarden') o.notice = 'Opens over HTTPS with this phone\'s certificate (Settings → Secure connection). See Web dashboard → Modules → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account';
+    if (a.installed && a.enabled && def.id === 'vaultwarden') o.notice = 'Opens over HTTPS with this phone\'s certificate (Settings → Secure connection). See Web dashboard → Apps → Vaultwarden → Setup guide; admin token: /var/lib/vaultwarden/.admin-token. New installs have sign-up off: open /admin and invite your own email to create the first account';
     if (a.installed && def.id === 'minecraft') {
       o.server = minecraftState(p);
       if (a.enabled && !p.minecraft.eula) o.notice = 'The Minecraft EULA has to be accepted before the server can start. Accept it from this card, or set eula=true in the Minecraft folder under Files.';

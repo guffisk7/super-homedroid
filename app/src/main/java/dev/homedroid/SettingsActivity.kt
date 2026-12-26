@@ -557,7 +557,7 @@ class SettingsActivity : MobileActivity() {
         val token = design.field(s.body, getString(R.string.settings_token), cfg.mcpToken, secret = true, mono = true)
         token.edit.isFocusable = false; token.edit.isLongClickable = false
         val ip = Device.localIps().firstOrNull()
-        val endpoint = ip?.let { "http://$it:${cfg.dashboardPort}/mcp" }
+        val endpoint = ip?.let { "${if (cfg.httpsOnly) "https" else "http"}://$it:${cfg.dashboardPort}/mcp" }
         if (endpoint != null) {
             s.body.addView(design.text(getString(R.string.settings_endpoint), TypeStyle.LabelLarge, p.onSurfaceVariant), design.lp(top = Space.LG, start = 4))
             s.body.addView(design.text(endpoint, TypeStyle.BodyLarge).apply { setTextIsSelectable(true) }, design.lp(top = Space.XS, start = 4))

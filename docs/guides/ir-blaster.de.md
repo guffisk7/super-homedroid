@@ -12,7 +12,7 @@ und das Modul stellt selbst keine Netzwerkverbindungen her.
 
 ## Einschalten
 
-1. Öffne im Dashboard **Module** und suche **IR-Blaster**. Er ist standardmäßig aus.
+1. Öffne im Dashboard **Apps** und suche **IR-Blaster**. Er ist standardmäßig aus.
 2. Wenn die Karte meldet, dass das Handy keinen IR-Sender hat, kann dieses Handy ihn nicht nutzen. Der Schalter bleibt aus.
 3. Schalte ihn ein und öffne die Seite **IR-Blaster**. Sie listet die Trägerfrequenzen auf,
    die der Sender unterstützt, und hat ein Formular **Testcode senden**.

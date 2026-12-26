@@ -11,7 +11,7 @@ Play Protect scores apps on signals, not on proof. Several apply to Super Homedr
 1. **Permission combination.** Camera, microphone, boot start, full-screen intents, battery-optimization
    exemption, install-packages and all-files access in one app look like stalkerware to heuristics, even
    though each has a documented, user-visible use (see [../permissions.md](../permissions.md)).
-2. **Downloaded and executed code.** Super Homedroid downloads and runs proot, an Alpine rootfs and module
+2. **Downloaded and executed code.** Super Homedroid downloads and runs proot, an Alpine rootfs and app
    binaries after install. Anything that fetches and executes code gets extra scrutiny.
 3. **Sideloading and low install base.** An app outside Google Play with few installs and no history
    has no reputation, and unknown signing identities are treated cautiously.
@@ -79,7 +79,7 @@ verification over.
 The opt-in root features are a Play Protect and trust risk if done carelessly. Keep these rules:
 
 - Never bundle `su`, Magisk, a root exploit or any privilege-escalation code in the APK, in a
-  downloaded module, or in a release asset.
+  downloaded app, or in a release asset.
 - Only call a `su` binary that the user already installed, and only after the user turns the feature
   on explicitly. Default off; no root probing at startup, and no root call on any other path.
 - Show a disclosure (same `disclosure_*` pattern) before the first `su` request, and let the user

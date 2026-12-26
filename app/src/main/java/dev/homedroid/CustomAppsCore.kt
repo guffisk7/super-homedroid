@@ -123,10 +123,10 @@ object CustomAppsCore {
         val id = if (raw.id.isNotBlank()) customId(raw.id)
         else customId(name).ifEmpty { customId(raw.image.substringBefore('@').substringAfterLast('/').substringBefore(':')) }
         if (!ID_RE.matches(id)) {
-            throw IllegalArgumentException("Module ID must be 2–40 lowercase letters, numbers or hyphens")
+            throw IllegalArgumentException("App ID must be 2–40 lowercase letters, numbers or hyphens")
         }
         if (id in RESERVED_IDS || id in reservedIds) {
-            throw IllegalArgumentException("The ID \"$id\" is reserved by a built-in module; choose another name or ID")
+            throw IllegalArgumentException("The ID \"$id\" is reserved by a built-in app; choose another name or ID")
         }
         val image = raw.image.trim()
         if (!validImageRef(image)) {

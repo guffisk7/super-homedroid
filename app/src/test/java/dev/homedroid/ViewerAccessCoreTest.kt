@@ -89,7 +89,7 @@ class ViewerAccessCoreTest {
 
     @Test fun overviewIsRedactedInEverySection() {
         val body = JSONObject()
-            .put("status", JSONObject().put("model", "Pixel").put("role", "admin"))
+            .put("status", JSONObject().put("model", "Pixel").put("role", "admin").put("setup", JSONObject().put("twoStep", false)))
             .put("modules", JSONObject().put("core", JSONArray()).put("apps", JSONArray().put(JSONObject().put("id", "a").put("notice", "pw: x"))))
             .put("deploys", JSONArray().put(JSONObject().put("id", "d").put("name", "site").put("env", JSONObject().put("API_KEY", "***"))
                 .put("repo", "https://github.com/a/b").put("build", "npm i").put("start", "node x").put("hooks", JSONObject().put("deploy", "/hooks/deploy/d"))
@@ -97,6 +97,7 @@ class ViewerAccessCoreTest {
             .put("services", JSONArray())
         val out = JSONObject(redacted("/api/overview", body.toString()))
         assertEquals("viewer", out.getJSONObject("status").getString("role"))
+        assertFalse("viewers are not told what is unprotected", out.getJSONObject("status").has("setup"))
         assertFalse(out.getJSONObject("modules").getJSONArray("apps").getJSONObject(0).has("notice"))
         val deploy = out.getJSONArray("deploys").getJSONObject(0)
         listOf("env", "repo", "build", "start", "hooks").forEach { assertFalse(it, deploy.has(it)) }

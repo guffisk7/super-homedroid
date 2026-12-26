@@ -1,8 +1,8 @@
+name: Phone report
+description: Tell others how it runs on your phone. Good news is welcome too
 title: "[Phone] "
+labels: [phone report]
 body:
-  - type: markdown
-    attributes:
-      value: Every phone report helps others pick a phone and helps us fix device-specific problems. Good news is welcome too!
   - type: input
     id: phone
     attributes:
@@ -14,30 +14,32 @@ body:
     id: version
     attributes:
       label: Super Homedroid version
-      placeholder: 1.2.1
+      placeholder: 0.1.1
+    validations:
+      required: true
   - type: checkboxes
     id: works
     attributes:
       label: What did you try?
       options:
-        - label: Dashboard, SSH and web hosting
+        - label: Dashboard
+        - label: Screen off for more than an hour
+        - label: Restarting the phone
         - label: Jellyfin (did hardware transcoding work?)
         - label: Immich
-        - label: qBittorrent
         - label: Home Assistant
         - label: USB drive or microSD card
         - label: AI on the phone (GPU or CPU?)
-        - label: Cluster with another phone
   - type: textarea
     id: notes
     attributes:
       label: How did it go?
-      description: Anything that worked well, anything that didn't, how warm the phone got.
+      description: Which apps, what worked and what didn't, how warm the phone got.
     validations:
       required: true
   - type: textarea
     id: bench
     attributes:
       label: Benchmark output (optional)
-      description: Output of `python tools/bench.py` (see the README's Measurements section).
+      description: Output of `python tools/bench.py`.
       render: text

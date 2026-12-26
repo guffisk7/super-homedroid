@@ -1,11 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Ask a question
-    url: https://github.com/guffisk7/super-homedroid/discussions/categories/q-a
-    about: Setup help and "how do I…" questions go to Discussions.
-  - name: Request a module
-    url: https://github.com/guffisk7/super-homedroid/discussions/categories/module-requests
-    about: Ask for an app to self-host, or upvote an existing request.
-  - name: Share your phone
-    url: https://github.com/guffisk7/super-homedroid/discussions/categories/phones-benchmarks
-    about: Tell us how Super Homedroid runs on your phone and share benchmark numbers.
+  - name: Report a security problem
+    url: https://github.com/guffisk7/super-homedroid/security/advisories/new
+    about: Privately. Please don't open a public issue for it.
