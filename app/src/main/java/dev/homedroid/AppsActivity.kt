@@ -591,13 +591,14 @@ class AppsActivity : MobileActivity() {
             "stalwart" -> getString(R.string.apps_stalwart_description)
             "syncthing" -> getString(R.string.apps_syncthing_description)
             "vaultwarden" -> getString(R.string.apps_vaultwarden_description)
-            // Store apps bring their own texts, in the dashboard's languages.
-            else -> app.store?.translations?.let { all ->
-                val locale = resources.configuration.locales[0]
-                (all.optJSONObject(locale.toLanguageTag()) ?: all.optJSONObject(if (locale.language == "pt") "pt-BR" else locale.language))
-                    ?.optString("description")?.takeIf { it.isNotEmpty() }
-            } ?: app.description
+            else -> storeText(app, "description") ?: app.description
         }
+
+    /** A store app's own translation of [key], which it brings in the dashboard's languages; null when there is none. */
+    private fun storeText(app: AppDef, key: String): String? {
+        val language = resources.configuration.locales[0].language
+        return app.store?.translations?.optJSONObject(if (language == "pt") "pt-BR" else language)?.optString(key)?.takeIf { it.isNotEmpty() }
+    }
 
     private fun storageLabel(app: AppDef): String? =
         when (app.id) {
@@ -790,7 +791,7 @@ class AppsActivity : MobileActivity() {
                 "opencode" -> getString(R.string.apps_opencode_resource_note)
                 "brightbean" -> getString(R.string.apps_brightbean_resource_note)
                 "holyarrs" -> getString(R.string.apps_holyarrs_resource_note)
-                else -> resources.note
+                else -> storeText(app, "note") ?: resources.note
             }
             if (note.isNotBlank()) s.body.addView(design.text(note, TypeStyle.BodySmall, p.onSurfaceVariant),
                 design.lp(bottom = Space.MD))
