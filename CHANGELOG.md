@@ -2,7 +2,7 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-26)
 
 First version of Super Homedroid, built on Homedroid 2.1.0.
 

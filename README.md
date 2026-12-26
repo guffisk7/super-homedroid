@@ -24,7 +24,8 @@ It is unofficial and not affiliated with Homedroid.
 3. In the app, press **Start server**, and allow it to run in the background when it asks.
 4. On a computer in the same network, open the address the app shows and log in with the password from the app.
 
-Then [switch to HTTPS](docs/guides/https.md). Keep the phone on a charger, somewhere it stays cool.
+Then [switch to HTTPS](docs/guides/https.md). Keep the phone on a charger, somewhere it stays cool. In a
+power cut it goes on: a moto g82 with three apps used 13% of its battery in six hours.
 
 ## What it does
 
