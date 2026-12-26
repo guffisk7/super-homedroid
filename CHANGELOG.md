@@ -29,6 +29,8 @@ First version of Super Homedroid, built on Homedroid 2.1.0.
   addresses. HTTPS only can be switched on. See [the guide](docs/guides/https.md).
 - Two-step login with an authenticator app, recovery codes and browsers that are remembered for 30 days.
 - Vaultwarden opens at home without a tunnel.
+- The phone app is mirrored when Arabic is chosen on a phone in another language, and choosing a language no longer leaves
+  the screen without focus.
 - The dashboard translates sentences that are redrawn while the page is open.
 - `tools/device-smoke.mjs`: installs the app on an emulator or a test phone and uses it, without root.
 - `tools/rebrand.py` and `docs/UPSTREAM.md` for taking in new Homedroid releases.
