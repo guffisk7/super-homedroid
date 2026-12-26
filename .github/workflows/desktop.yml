@@ -159,8 +159,9 @@ jobs:
           cat SHA256SUMS-desktop.txt
 
       # Signed build provenance for each archive: `gh attestation verify <file> --repo <owner>/<repo>`
-      # shows it was built by this workflow, from this repository, at this tag.
-      - uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+      # shows it was built by this workflow, from this repository, at this tag. GitHub offers it to public repositories only.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
         with:
           subject-path: assets/super-homedroid-desktop-*
 

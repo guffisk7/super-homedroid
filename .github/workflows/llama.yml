@@ -4,6 +4,7 @@ name: llama.cpp runtime
 # Releases build it in release.yml and attach it to the GitHub release.
 on:
   push:
+    branches: ["**"] # not for tags: Release builds it itself
     paths: [native/build-llama.sh, .github/workflows/llama.yml]
   workflow_dispatch:
 
