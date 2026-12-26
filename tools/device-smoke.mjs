@@ -59,7 +59,12 @@ function screen() {
 }
 const texts = xml => [...xml.matchAll(/text="([^"]+)"/g)].map(m => m[1]).filter(t => !password || t !== password);
 function shot(name) {
-  try { screen(); } catch { return; }
+  // Only the app: when its screen can't be read, Android still says whose window is in front.
+  try { screen(); } catch (e) {
+    const front = tryShell('dumpsys window | grep -E "mCurrentFocus|mFocusedApp"').trim();
+    console.log(`info ${name}: ${e.message}; ${front.replace(/\s+/g, ' ')}`);
+    if (!new RegExp(`mCurrentFocus=.*${PKG.replaceAll('.', '\\.')}`).test(front)) return;
+  }
   const png = execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 1 << 26});
   fs.writeFileSync(path.join(out, name + '.png'), png);
   if (process.env.SHOTS_IN_LOG) console.log(`::group::Screenshot ${name}\n${png.toString('base64').replace(/.{8000}/g, '$&\n')}\n::endgroup::`);
