@@ -1,0 +1,23 @@
+name: App request
+description: Ask for an app to self-host. Look first whether someone has, and give that one a thumbs up
+title: "[App] "
+labels: [app request]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Which app, and where is its project page?
+      placeholder: Mealie, https://github.com/mealie-recipes/mealie
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would you use it for?
+    validations:
+      required: true
+  - type: textarea
+    id: runs
+    attributes:
+      label: How does it run? (if you know)
+      description: Does it have a build for Alpine Linux or a Docker image for arm64? How much memory does it need?

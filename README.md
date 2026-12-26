@@ -6,16 +6,27 @@ Turn an old Android phone into a home server. One app, no root, no Termux, no Do
 
 ![The dashboard's Home page: running apps as lit windows, the phone's battery and memory](docs/screenshots/home.webp)
 
+A phone in a drawer has a processor, storage, Wi-Fi and its own battery. Super Homedroid runs real self-hosted
+apps on it, such as Jellyfin, Immich, Home Assistant and Paperless, and gives you a dashboard to look after them
+from any browser.
+
+- **44 apps to install with a tap,** and your own container images. They run on Alpine Linux inside the app.
+- **It keeps going.** Apps that crash are restarted, the server starts with the phone, and it runs with the screen off.
+- **A dashboard for the rest:** files, terminal, backups, domains, logs, and sites deployed from Git.
+- **Safe on your network.** HTTPS for the dashboard and every app, and two-step login.
+- **From anywhere,** through Tailscale or a Cloudflare Tunnel, without opening ports on your router.
+- **It uses the phone:** camera, on-phone AI, Wi-Fi repeater, infrared remote, a macro pad for your computer.
+- **No tracking.** No account, no ads, no analytics.
+
 ![The Apps page: apps to install, sorted by what they are for](docs/screenshots/store.webp)
 
-Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by
-Sudipta Goswami and contributors. It starts from Homedroid 2.1.0 and goes its own way from there.
-It is unofficial and not affiliated with Homedroid.
-
-> **Status: early.** 0.1.0 is the first release. It is Homedroid 2.1.0 with a new identity, an app store, a new
-> dashboard, HTTPS and two-step login. Expect rough edges, and keep backups of what matters.
+> **This is young software.** 0.1.0 came out in December 2026. It has been tested the most on one phone, a moto g82 with
+> Android 13. Keep a copy of anything you can't lose, and [tell us how it runs on
+> yours](https://github.com/guffisk7/super-homedroid/issues/new?template=phone_report.yml).
 
 ## Install
+
+You need Android 8 or newer. Some apps need a 64-bit phone.
 
 1. On the phone, open the [newest release](https://github.com/guffisk7/super-homedroid/releases/latest) and download the
    file for it. Most phones since 2017 take **arm64-v8a**, older ones **armeabi-v7a**. Not sure? **universal** fits all.
@@ -24,153 +35,137 @@ It is unofficial and not affiliated with Homedroid.
 3. In the app, press **Start server**, and allow it to run in the background when it asks.
 4. On a computer in the same network, open the address the app shows and log in with the password from the app.
 
-Then [switch to HTTPS](docs/guides/https.md). Keep the phone on a charger, somewhere it stays cool. In a
-power cut it goes on: a moto g82 with three apps used 13% of its battery in six hours.
+Home then lists what is left to do, such as [switching to HTTPS](docs/guides/https.md) and scheduling backups.
 
-## What it does
-
-- Runs 27 built-in self-hosted apps, more from its [app store](#from-the-app-store), and your own container
-  images, on Alpine Linux inside the app.
-- Restarts what crashes, starts on boot, and keeps running with the screen off.
-- Gives you a web dashboard for apps, files, terminal, backups, domains, logs and Git deployments.
-- Reaches you anywhere through Tailscale or a Cloudflare Tunnel.
-- Encrypts itself and its apps on your own network, and can ask for a code at login.
-- Uses the phone itself: camera, on-phone AI, Wi-Fi repeater, IR blaster, MacroPads.
-- Joins several phones into a cluster.
-
-Needs Android 8 or newer. Some apps need a 64-bit phone.
-
-## Plan
-
-1. ~~An app store that loads signed apps without an app update.~~ Done.
-2. ~~A new dashboard.~~ Done: a new Home, Apps page and look.
-3. More integrations. Under way: seventeen store apps so far.
-4. ~~HTTPS and two-step login.~~ Done.
-5. ~~The first release.~~ Done: 0.1.0.
+Keep the phone on a charger, somewhere it stays cool. In a power cut it goes on: a moto g82 with three apps used 13% of
+its battery in six hours.
 
 ## Apps
 
-Memory is typical idle use. CPU is what to expect while the app is busy.
+Memory is typical idle use. CPU is what to expect while the app is busy. A phone with 4 GB runs a handful of the
+smaller ones.
 
-### Built in
+**Films, music and books**
 
-| App | Memory | CPU |
-| --- | --- | --- |
-| SSH & SFTP | about 10 MB | low |
-| Web hosting | 40–60 MB | low |
-| Cloudflare Tunnel | 30–60 MB | low |
-| Tailscale | 40–80 MB | medium |
-| IPCam | 50–120 MB | medium |
-| On-phone AI | model size + 0.3–1 GB | high |
-| Wake on LAN | under 1 MB | low |
-| IR blaster | under 1 MB | low |
-| Battery guard | under 1 MB | low |
-| Wi-Fi repeater | 10–30 MB | medium |
-| Network tools | about 5 MB | low |
-| Cloudflare solver | 20–40 MB idle, 100–250 MB while checking | medium |
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| Jellyfin | Your films, shows and music, streamed to any device | 200–450 MB | high |
+| Navidrome | Your music, in a browser or a Subsonic app | 45–60 MB | low |
+| Audiobookshelf | Audiobooks and podcasts | 115–125 MB | low |
+| Kavita | E-books, comics and manga | 300–550 MB | low |
+| Fireshare | A gallery for game clips | 200–400 MB | medium |
+| Romm | A library for retro games | 450–800 MB | medium |
+| Minecraft (Paper) | A Minecraft Java server | up to 1 GB heap + Java overhead | high |
 
-### Apps
+**Downloads**
 
-| App | Memory | CPU |
-| --- | --- | --- |
-| Jellyfin | 200–450 MB | high |
-| Navidrome | 45–60 MB | low |
-| Audiobookshelf | 115–125 MB | low |
-| qBittorrent | 40–150 MB | medium |
-| aria2 | 10–30 MB | low |
-| Prowlarr | 150–200 MB | low |
-| Radarr | 180–300 MB | low |
-| Sonarr | 200–300 MB | low |
-| Jellyseerr (Seerr) | 190–300 MB | low |
-| HolyArrs | 90–200 MB | low |
-| Home Assistant | 300–500 MB | medium |
-| Eclipse Mosquitto | 5–15 MB | low |
-| Immich | 0.8–1.5 GB | high |
-| AdGuard Home | 40–100 MB | low |
-| Mail server (Stalwart) | 80–200 MB | low |
-| Syncthing | 40–150 MB | medium |
-| Vaultwarden | 30–90 MB | low |
-| Minecraft (Paper) | up to 1 GB heap + Java overhead | high |
-| filex | 70–200 MB | medium |
-| n8n | 400–650 MB | medium |
-| Node-RED | 110–150 MB | low |
-| Romm | 450–800 MB | medium |
-| Fireshare | 200–400 MB | medium |
-| OpenTubeX Sync | 20–40 MB | low |
-| YTPTube | 135–400 MB | medium |
-| opencode | 340–600 MB | medium |
-| BrightBean Studio | 220–450 MB | medium |
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| qBittorrent | Torrents, with a web page | 40–150 MB | medium |
+| aria2 | Torrents in 10 MB of memory | 10–30 MB | low |
+| YTPTube | Videos from YouTube and other sites | 135–400 MB | medium |
+| Radarr | Finds and files films | 180–300 MB | low |
+| Sonarr | Finds and files shows | 200–300 MB | low |
+| Prowlarr | One list of indexers for both | 150–200 MB | low |
+| Jellyseerr (Seerr) | A page to ask for films and shows | 190–300 MB | low |
+| HolyArrs | Does the work of the four above | 90–200 MB | low |
 
-### From the app store
+**Files, photos and passwords**
 
-These come with the app too. If you turn on "Look for new apps online" on the Apps page, the phone also
-gets new ones between updates, from a list signed by this project. [How the store works, and how to add an
-app](store/README.md).
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| Immich | Backs up the photos on your phones | 0.8–1.5 GB | high |
+| Syncthing | Keeps folders in sync | 40–150 MB | medium |
+| filex | Files and sharing links in the browser | 70–200 MB | medium |
+| Paperless-ngx | Scanned letters you can search | 600–1100 MB | high |
+| Vaultwarden | A Bitwarden password manager | 30–90 MB | low |
 
-| Store app | Memory | CPU |
-| --- | --- | --- |
-| Actual Budget | 150–300 MB | low |
-| changedetection.io | 110–250 MB | low |
-| ezBookkeeping | 30–80 MB | low |
-| FreshRSS | 40–100 MB | low |
-| Gitea | 120–250 MB | low |
-| Homebox | 50–120 MB | low |
-| IT Tools | 10–30 MB | low |
-| Kavita | 300–550 MB | low |
-| linkding | 120–200 MB | low |
-| Mealie | 240–400 MB | low |
-| Memos | 40–100 MB | low |
-| ntfy | 30–60 MB | low |
-| Paperless-ngx | 600–1100 MB | high |
-| Radicale | 40–80 MB | low |
-| SearXNG | 100–250 MB | low |
-| Uptime Kuma | 120–200 MB | low |
-| Vikunja | 40–100 MB | low |
+**Home and network**
+
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| Home Assistant | Home automation | 300–500 MB | medium |
+| Eclipse Mosquitto | MQTT for smart home devices | 5–15 MB | low |
+| Node-RED | Wire devices and services together | 110–150 MB | low |
+| AdGuard Home | Blocks ads for the whole network | 40–100 MB | low |
+| Homebox | What you own, and where it is | 50–120 MB | low |
+
+**Everyday**
+
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| Actual Budget | A monthly budget | 150–300 MB | low |
+| ezBookkeeping | What you spend and earn | 30–80 MB | low |
+| Mealie | Recipes and shopping lists | 240–400 MB | low |
+| Vikunja | To-do lists and boards | 40–100 MB | low |
+| Memos | Quick notes | 40–100 MB | low |
+| Radicale | Calendars and contacts | 40–80 MB | low |
+| linkding | Bookmarks | 120–200 MB | low |
+| FreshRSS | News from feeds | 40–100 MB | low |
+| SearXNG | Private web search | 100–250 MB | low |
+| Mail server (Stalwart) | Your own email | 80–200 MB | low |
+
+**Tools**
+
+| App | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| Uptime Kuma | Tells you when a site goes down | 120–200 MB | low |
+| changedetection.io | Tells you when a page changes | 110–250 MB | low |
+| ntfy | Notifications from your scripts | 30–60 MB | low |
+| n8n | Automation with a visual editor | 400–650 MB | medium |
+| Gitea | Your own Git server | 120–250 MB | low |
+| IT Tools | Converters and generators | 10–30 MB | low |
+| opencode | An AI coding agent | 340–600 MB | medium |
+| BrightBean Studio | Plans social media posts | 220–450 MB | medium |
+| OpenTubeX Sync | Sync for the OpenTubeX app | 20–40 MB | low |
+
+New apps can also arrive between updates: turn on "Look for new apps online" on the Apps page. Only a list signed by this
+project counts. [How that works, and how to add an app](store/README.md).
+
+### Part of Super Homedroid
+
+| Part | What it does | Memory | CPU |
+| --- | --- | --- | --- |
+| SSH & SFTP | A shell and file transfer | about 10 MB | low |
+| Web hosting | Your own sites, with Caddy | 40–60 MB | low |
+| Cloudflare Tunnel | Puts a service on the internet | 30–60 MB | low |
+| Tailscale | Private access from anywhere | 40–80 MB | medium |
+| On-phone AI | Chat with a model that runs on the phone | model size + 0.3–1 GB | high |
+| IPCam | The phone as a security camera | 50–120 MB | medium |
+| Wi-Fi repeater | Shares the phone’s connection | 10–30 MB | medium |
+| IR blaster | The phone as a remote control | under 1 MB | low |
+| Wake on LAN | Starts your computers | under 1 MB | low |
+| Battery guard | Switches the charger with a smart plug | under 1 MB | low |
+| Network tools | Ping, scans and speed tests | about 5 MB | low |
+| Cloudflare solver | Gets indexers past browser checks | 20–40 MB idle, 100–250 MB while checking | medium |
 
 ## Good to know
 
-- **It is a separate app from Homedroid.** It has its own ID and signing key, so it does not replace
-  Homedroid or read its data. Both use the same ports: run only one of the two servers at a time.
-- **Apps are not isolated from each other.** They all run as the same Android app, so install only
-  what you trust.
-- **The dashboard starts out on plain HTTP.** [Switch to HTTPS](docs/guides/https.md), which takes one step per device,
-  and use Tailscale or a Cloudflare Tunnel from outside.
-- [What each permission is for](docs/permissions.md) and [why Play Protect may warn](docs/guides/play-protect.md).
+- **Apps are not isolated from each other.** They all run as the same Android app, so install only what you trust.
+- **The dashboard starts out on plain HTTP.** [Switching to HTTPS](docs/guides/https.md) takes one step per device.
+- **It is not Homedroid.** It has its own ID and signing key, so it installs next to Homedroid and can't read its data.
+  Both use the same ports: run only one of the two servers at a time.
+- [What each permission is for](docs/permissions.md), and [why Play Protect may warn](docs/guides/play-protect.md).
 
-## Build it
+## Guides
 
-GitHub Actions builds the APKs on every push to `main` (Build, then the `apk-arm64-v8a` or `apk-armeabi-v7a`
-artifact, kept for five days). They are signed with a throwaway key, so they are for testing only.
+[HTTPS](docs/guides/https.md) · [Vaultwarden](docs/guides/vaultwarden.md) · [Films and shows](docs/guides/media-automation.md) ·
+[Mail](docs/guides/mail.md) · [Deploy from Git](docs/guides/deploy-hooks.md) · [AI assistants (MCP)](docs/guides/mcp.md) ·
+[MacroPads](docs/guides/macropads.md) · [Wi-Fi repeater](docs/guides/wifi-repeater.md) ·
+[Infrared remote](docs/guides/ir-blaster.md) · [Root](docs/guides/root.md)
 
-Two more checks are started by hand: Emulator installs the app in a virtual phone, and Phone does the same on
-a real test phone (`tools/connect-phone.cmd`, `tools/device-smoke.mjs`).
+## Help and contributing
 
-On your own computer, with JDK 21, Go, the Android SDK and the NDK (Linux or WSL):
-
-```sh
-native/build-all.sh arm64-v8a
-./gradlew assembleRelease
-node tools/test.mjs
-```
-
-[CONTRIBUTING.md](CONTRIBUTING.md) has the details, including a mock server for working on the
-dashboard without a phone.
-
-### Release
-
-1. Once: make the keys with `sh tools/make-keys.sh` (on Windows, double-click `tools/make-keys.cmd`) and add the one
-   secret it copies. Then put the store's public key, which the Store workflow prints, in
-   `app/src/main/assets/store-keys.pem`.
-2. Set the version in `app/build.gradle.kts`, and write `docs/releases/v<version>.md`.
-3. Run the Release workflow with "rehearse" on, which does everything but publish.
-4. Push the tag `v<version>`, or publish an empty release with that new tag on GitHub: the workflow adds the files
-   and the notes. GitHub Actions builds, signs and publishes the release.
-
-[docs/UPSTREAM.md](docs/UPSTREAM.md) explains how new Homedroid releases are merged.
+[Report a bug, ask a question or request an app](https://github.com/guffisk7/super-homedroid/issues/new/choose).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to build it, work on the dashboard without a phone, add an app or
+translate it. Security problems go [here](SECURITY.md) instead.
 
 ## Credits and licence
 
-Built on **Homedroid** by **Sudipta Goswami** and its contributors; see [NOTICE.md](NOTICE.md) and
-[their changelog](docs/CHANGELOG-homedroid.md). Super Homedroid is free software under the
-[GNU General Public License v3.0](LICENSE). Bundled components keep their own licences, listed in
-[THIRD_PARTY.md](THIRD_PARTY.md).
+Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by **Sudipta Goswami** and
+its contributors. It starts from Homedroid 2.1.0 and goes its own way from there: a new dashboard, an app store, HTTPS
+and two-step login so far. It is unofficial and not affiliated with Homedroid. See [NOTICE.md](NOTICE.md) and
+[their changelog](docs/CHANGELOG-homedroid.md).
+
+It is free software under the [GNU General Public License v3.0](LICENSE). Bundled components keep their own licences,
+listed in [THIRD_PARTY.md](THIRD_PARTY.md).

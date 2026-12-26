@@ -5,12 +5,10 @@ model, Android version, and the service's log (dashboard → Logs, or `files/log
 
 ## Where to post
 
-- **Issues** are for bugs and for changes to Super Homedroid itself.
-- **[Discussions](https://github.com/guffisk7/super-homedroid/discussions)** are for everything else:
-  - [Q&A](https://github.com/guffisk7/super-homedroid/discussions/categories/q-a) for setup help;
-  - [App requests](https://github.com/guffisk7/super-homedroid/discussions/categories/module-requests) for new apps; upvote an existing request instead of opening a new one;
-  - [Phones & benchmarks](https://github.com/guffisk7/super-homedroid/discussions/categories/phones-benchmarks) for reports from your phone;
-  - [Translations](https://github.com/guffisk7/super-homedroid/discussions/categories/translations) to coordinate a language before you open a pull request (see [`docs/i18n.md`](docs/i18n.md)).
+- Everything goes in [Issues](https://github.com/guffisk7/super-homedroid/issues/new/choose): bugs, questions, app requests,
+  ideas, and reports of how it runs on your phone. Give an existing request a thumbs up instead of opening a second one.
+- Security problems go in a [private report](https://github.com/guffisk7/super-homedroid/security/advisories/new).
+- Starting on a new language? Open an issue first, so that two people don't do the same work (see [`docs/i18n.md`](docs/i18n.md)).
 - Pull requests that add an app should link the request they implement.
 
 ## Development setup
@@ -147,3 +145,7 @@ Things that don't work in an Android app sandbox, and how the catalog works arou
 Keep changes focused, match the surrounding style, and describe how you tested (device,
 Android version). Patches to upstream projects go in `native/patches/` as unified diffs,
 with a comment explaining why.
+
+## Releases
+
+[docs/RELEASING.md](docs/RELEASING.md) has the test builds and the steps of a release.

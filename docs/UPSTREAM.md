@@ -21,6 +21,7 @@ git remote add upstream https://github.com/sudiptacmd/homedroid    # first time 
 git fetch --no-tags upstream refs/tags/v2.2.0
 new=$(git rev-parse 'FETCH_HEAD^{commit}')
 
+git switch -c rebranded 1159a7f                                     # only if the branch does not exist
 git show main:tools/rebrand.py > /tmp/rebrand.py
 git switch rebranded
 git merge -s ours --no-commit "$new"
@@ -32,6 +33,9 @@ git commit -m "Rebrand Homedroid 2.2.0 as Super Homedroid"
 git switch main
 git merge rebranded
 ```
+
+`1159a7f` is Homedroid 2.1.0 after the script. For later releases, start the branch from the newest commit named
+"Rebrand Homedroid …" in the history of `main`. The branch does not have to be pushed: `main` holds its commits.
 
 `--no-tags` matters: Homedroid's tags (`v1.0.0` and so on) would mix with ours.
 

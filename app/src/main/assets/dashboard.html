@@ -904,12 +904,13 @@ html[data-ov="bento"] .stats > .stat:nth-child(3) { grid-column: span 2; } html[
 
 @media (min-width: 861px) and (max-height: 940px) { .nav-group { margin-top: 14px; } .nav a { min-height: 34px; padding-block: 6px; } .side > .brand { padding-bottom: 12px; } }
 /* ===== Customize panel ===== */
-dialog.slideover { margin: 0 0 0 auto; height: 100vh; height: 100dvh; max-height: none; width: min(480px, 100vw); border-radius: 0; border-width: 0 0 0 1px; display: none; flex-direction: column; animation: slidein .2s var(--ease); }
+dialog.slideover { margin: 0 0 0 auto; height: 100vh; height: 100dvh; max-height: none; max-width: none; width: min(480px, 100vw); border-radius: 0; border-width: 0 0 0 1px; display: none; flex-direction: column; animation: slidein .2s var(--ease); }
 dialog.slideover[open] { display: flex; }
 dialog.slideover::backdrop { background: transparent; }
 @keyframes slidein { from { transform: translateX(32px); opacity: 0; } }
 .cust-head { display: flex; align-items: center; gap: 6px; padding: 16px 12px 8px 20px; flex: none; }
 .cust-head h3 { margin: 0; flex: 1; font-size: var(--text-lg); }
+@media (max-width: 480px) { .cust-head { flex-wrap: wrap; } .cust-head h3 { flex: 1 1 60%; } .cust-head [data-act="custClose"] { order: 1; } .cust-head .sm { order: 2; } .cust-head .sm:first-of-type { margin-inline-start: -10px; } }
 .cust-presets { display: flex; gap: 8px; padding: 4px 20px 12px; overflow-x: auto; flex: none; }
 .cust-presets button { flex: none; text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); cursor: pointer; min-width: 120px; }
 .cust-presets button:hover { border-color: var(--accent); }
@@ -1973,7 +1974,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
 <dialog aria-labelledby="modalTitle" id="modal"><form method="dialog" id="modalForm"></form></dialog>
 <dialog aria-labelledby="logTitle" id="logs" class="wide">
   <div class="dlg-head"><h3 id="logTitle"></h3><button class="btn ghost icon" data-act="closeLogs" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div style="padding:0 18px 18px"><pre id="logBody" style="height:min(62vh,560px)"></pre>
+  <div style="padding:0 18px 18px"><pre id="logBody" tabindex="0" style="height:min(62vh,560px)"></pre>
     <div class="row" style="margin-top:10px"><button class="btn sm" type="button" id="logDiagBtn" data-act="diagCopy">Copy diagnostics</button></div></div>
 </dialog>
 <dialog aria-labelledby="previewTitle" id="preview" class="wide">
@@ -3431,6 +3432,135 @@ const DASH_ROWS = [
   ['DNS servers', 'Servidores DNS', 'خوادم DNS', 'DNS-серверы', 'DNS-Server'],
   ['Unavailable', 'Indisponível', 'غير متاح', 'Недоступно', 'Nicht verfügbar'],
   ['Traffic of the whole phone', 'Tráfego do celular inteiro', 'حركة بيانات الهاتف كله', 'Трафик всего телефона', 'Datenverkehr des ganzen Handys'],
+// 92-customize
+  ['Split layout on Midnight Blue', 'Layout dividido em Midnight Blue', 'تخطيط مقسوم بألوان Midnight Blue', 'Разделённый макет в теме Midnight Blue', 'Geteiltes Layout in Midnight Blue'],
+  ['Icon rail, green on black, monospace', 'Barra de ícones, verde no preto, monoespaçada', 'شريط أيقونات، أخضر على أسود، خط ثابت العرض', 'Полоса значков, зелёное на чёрном, моноширинный шрифт', 'Symbolleiste, Grün auf Schwarz, Festbreitenschrift'],
+  ['Focus layout, light and quiet', 'Layout de foco, claro e discreto', 'تخطيط التركيز، فاتح وهادئ', 'Макет «Фокус», светлый и спокойный', 'Fokus-Layout, hell und ruhig'],
+  ['Wall tablet: OLED Black, big numbers, burn-in care', 'Tablet de parede: OLED Black, números grandes, proteção contra marcas na tela', 'جهاز لوحي على الحائط: OLED Black وأرقام كبيرة وحماية من احتراق الشاشة', 'Планшет на стене: OLED Black, крупные цифры, защита от выгорания', 'Wandtablet: OLED Black, große Zahlen, Schutz vor Einbrennen'],
+  ['Warm light theme with serif type', 'Tema claro e quente com letra serifada', 'سمة فاتحة دافئة بخط مذيّل', 'Тёплая светлая тема со шрифтом с засечками', 'Warmes helles Design mit Serifenschrift'],
+  ['macOS-style glass sidebar, follows light and dark', 'Barra lateral de vidro no estilo macOS, segue claro e escuro', 'شريط جانبي زجاجي بأسلوب macOS يتبع الفاتح والداكن', 'Стеклянная боковая панель в стиле macOS, светлая или тёмная', 'Glas-Seitenleiste im macOS-Stil, folgt Hell und Dunkel'],
+  ['Layout', 'Layout', 'التخطيط', 'Макет', 'Layout'],
+  ['Theme', 'Tema', 'السمة', 'Тема', 'Design'],
+  ['Fonts', 'Fontes', 'الخطوط', 'Шрифты', 'Schriften'],
+  ['Widgets', 'Widgets', 'الأدوات', 'Виджеты', 'Widgets'],
+  ['Navigation', 'Navegação', 'التنقل', 'Меню', 'Navigation'],
+  ['Grouped navigation on the left', 'Menu agrupado à esquerda', 'قائمة مجمّعة على الجانب', 'Меню с группами сбоку', 'Gruppiertes Menü an der Seite'],
+  ['Slim icon rail with tooltips', 'Barra fina de ícones com dicas', 'شريط أيقونات رفيع مع تلميحات', 'Узкая полоса значков с подсказками', 'Schmale Symbolleiste mit Tooltips'],
+  ['Horizontal menus, full-width content', 'Menus horizontais, conteúdo em toda a largura', 'قوائم أفقية ومحتوى بعرض كامل', 'Меню сверху, содержимое во всю ширину', 'Menüs oben, Inhalt in voller Breite'],
+  ['Sidebar plus a live inspector', 'Barra lateral e um inspetor ao vivo', 'شريط جانبي مع لوحة معلومات مباشرة', 'Боковая панель и живой инспектор', 'Seitenleiste und ein Live-Inspektor'],
+  ['No chrome. Jump with Ctrl+K', 'Sem menus. Navegue com Ctrl+K', 'بلا قوائم. تنقّل باستخدام Ctrl+K', 'Без меню. Переход через Ctrl+K', 'Ohne Menüs. Springen mit Strg+K'],
+  ['Big touch tiles for a wall tablet', 'Blocos grandes para um tablet de parede', 'مربعات لمس كبيرة لجهاز لوحي على الحائط', 'Крупные плитки для планшета на стене', 'Große Kacheln für ein Wandtablet'],
+  ['On phones every layout uses the drawer menu, except Focus and Kiosk on tablets.', 'No celular, todo layout usa o menu lateral; Foco e Quiosque são exceção em tablets.', 'على الهواتف تستخدم كل التخطيطات القائمة المنزلقة، باستثناء التركيز والكشك على الأجهزة اللوحية.', 'На телефонах все макеты используют выдвижное меню, кроме «Фокуса» и «Киоска» на планшетах.', 'Auf Handys nutzt jedes Layout das ausklappbare Menü, außer Fokus und Kiosk auf Tablets.'],
+  ['Content width', 'Largura do conteúdo', 'عرض المحتوى', 'Ширина содержимого', 'Breite des Inhalts'],
+  ['Fixed 1200', 'Fixa 1200', 'ثابت 1200', '1200 точек', 'Fest 1200'],
+  ['Wide', 'Larga', 'واسع', 'Широко', 'Breit'],
+  ['Full', 'Total', 'كامل', 'Во весь экран', 'Voll'],
+  ['Overview arrangement', 'Organização da página inicial', 'ترتيب الصفحة الرئيسية', 'Расположение на главной', 'Anordnung der Startseite'],
+  ['Sidebar', 'Barra lateral', 'الشريط الجانبي', 'Боковая панель', 'Seitenleiste'],
+  ['Sidebar style', 'Estilo da barra lateral', 'نمط الشريط الجانبي', 'Вид боковой панели', 'Stil der Seitenleiste'],
+  ['Expanded', 'Expandida', 'موسّع', 'Развёрнута', 'Ausgeklappt'],
+  ['Icons only', 'Só ícones', 'أيقونات فقط', 'Только значки', 'Nur Symbole'],
+  ['Display', 'Exibição', 'العرض', 'Отображение', 'Anzeige'],
+  ['Clock', 'Relógio', 'الساعة', 'Часы', 'Uhr'],
+  ['Clock format', 'Formato da hora', 'تنسيق الساعة', 'Формат времени', 'Uhrzeitformat'],
+  ['24-hour', '24 horas', '24 ساعة', '24 часа', '24 Stunden'],
+  ['12-hour', '12 horas', '12 ساعة', '12 часов', '12 Stunden'],
+  ['Temperature unit', 'Unidade de temperatura', 'وحدة الحرارة', 'Единица температуры', 'Temperatureinheit'],
+  ['Sizes', 'Tamanhos', 'الأحجام', 'Размеры', 'Größen'],
+  ['Byte units', 'Unidades de bytes', 'وحدات البايت', 'Единицы размера', 'Byte-Einheiten'],
+  ['Reduce motion', 'Reduzir animações', 'تقليل الحركة', 'Меньше анимации', 'Weniger Bewegung'],
+  ['Mode', 'Modo', 'الوضع', 'Режим', 'Modus'],
+  ['Theme mode', 'Modo do tema', 'وضع السمة', 'Режим темы', 'Designmodus'],
+  ['Follow my device', 'Seguir meu aparelho', 'اتباع جهازي', 'Как на устройстве', 'Wie mein Gerät'],
+  ['Always the same', 'Sempre o mesmo', 'نفسها دائمًا', 'Всегда одна', 'Immer gleich'],
+  ['Light theme', 'Tema claro', 'السمة الفاتحة', 'Светлая тема', 'Helles Design'],
+  ['Dark theme', 'Tema escuro', 'السمة الداكنة', 'Тёмная тема', 'Dunkles Design'],
+  ['Picking a theme below sets the light or dark theme to match its type.', 'Escolher um tema abaixo define o tema claro ou o escuro, conforme o tipo dele.', 'اختيار سمة أدناه يضبط السمة الفاتحة أو الداكنة حسب نوعها.', 'Тема, выбранная ниже, станет светлой или тёмной темой по своему типу.', 'Ein Design unten wird je nach Art zum hellen oder dunklen Design.'],
+  ['Themes', 'Temas', 'السمات', 'Темы', 'Designs'],
+  ['Accent colour', 'Cor de destaque', 'لون التمييز', 'Цвет акцента', 'Akzentfarbe'],
+  ['Theme default', 'Padrão do tema', 'افتراضي السمة', 'Как в теме', 'Standard des Designs'],
+  ['Indigo', 'Índigo', 'نيلي', 'Индиго', 'Indigo'],
+  ['Blue', 'Azul', 'أزرق', 'Синий', 'Blau'],
+  ['Teal', 'Azul-petróleo', 'أزرق مخضر', 'Бирюзовый', 'Petrol'],
+  ['Green', 'Verde', 'أخضر', 'Зелёный', 'Grün'],
+  ['Amber', 'Âmbar', 'كهرماني', 'Янтарный', 'Bernstein'],
+  ['Orange', 'Laranja', 'برتقالي', 'Оранжевый', 'Orange'],
+  ['Rose', 'Rosa', 'وردي', 'Розовый', 'Rosa'],
+  ['Violet', 'Violeta', 'بنفسجي', 'Фиолетовый', 'Violett'],
+  ['Custom accent colour', 'Cor de destaque própria', 'لون تمييز مخصص', 'Свой цвет акцента', 'Eigene Akzentfarbe'],
+  ['Colours are adjusted automatically so text stays readable (WCAG AA) on every theme.', 'As cores são ajustadas para o texto ficar legível (WCAG AA) em todos os temas.', 'تُضبط الألوان تلقائيًا ليبقى النص مقروءًا (WCAG AA) في كل سمة.', 'Цвета подстраиваются сами, чтобы текст оставался читаемым (WCAG AA) в любой теме.', 'Farben werden angepasst, damit Text in jedem Design lesbar bleibt (WCAG AA).'],
+  ['Style', 'Estilo', 'النمط', 'Стиль', 'Stil'],
+  ['Corners', 'Cantos', 'الزوايا', 'Углы', 'Ecken'],
+  ['Corner style', 'Estilo dos cantos', 'نمط الزوايا', 'Вид углов', 'Eckenform'],
+  ['Sharp', 'Retos', 'حادة', 'Острые', 'Eckig'],
+  ['Pill', 'Arredondados', 'دائرية', 'Круглые', 'Rund'],
+  ['Density', 'Densidade', 'الكثافة', 'Плотность', 'Dichte'],
+  ['Compact', 'Compacta', 'مضغوطة', 'Плотно', 'Kompakt'],
+  ['Comfortable', 'Confortável', 'مريحة', 'Удобно', 'Angenehm'],
+  ['Spacious', 'Espaçosa', 'فسيحة', 'Просторно', 'Luftig'],
+  ['Shadows', 'Sombras', 'الظلال', 'Тени', 'Schatten'],
+  ['Flat', 'Sem sombra', 'مسطّحة', 'Плоско', 'Flach'],
+  ['Soft', 'Suaves', 'ناعمة', 'Мягкие', 'Weich'],
+  ['Elevated', 'Elevadas', 'بارزة', 'Высокие', 'Erhöht'],
+  ['Mesh', 'Malha', 'شبكة', 'Сетка', 'Verlauf'],
+  ['Grain', 'Granulado', 'حبيبات', 'Зерно', 'Körnung'],
+  ['OLED care', 'Cuidados com OLED', 'العناية بشاشة OLED', 'Защита OLED', 'OLED-Schutz'],
+  ['For phones and tablets with OLED screens that stay on all day. Does nothing on LCD.', 'Para celulares e tablets com tela OLED que ficam ligados o dia todo. Não tem efeito em LCD.', 'للهواتف والأجهزة اللوحية ذات شاشات OLED التي تبقى مضاءة طوال اليوم. لا تأثير له على LCD.', 'Для телефонов и планшетов с OLED-экраном, который включён весь день. На LCD не действует.', 'Für Handys und Tablets mit OLED-Bildschirm, der den ganzen Tag an ist. Auf LCD ohne Wirkung.'],
+  ['Pixel shift (moves the screen a few pixels every minute)', 'Deslocar pixels (move a tela alguns pixels por minuto)', 'إزاحة البكسلات (تحرّك الشاشة بضعة بكسلات كل دقيقة)', 'Сдвиг пикселей (экран сдвигается на несколько пикселей в минуту)', 'Pixelverschiebung (bewegt das Bild jede Minute um ein paar Pixel)'],
+  ['Pixel shift', 'Deslocar pixels', 'إزاحة البكسلات', 'Сдвиг пикселей', 'Pixelverschiebung'],
+  ['Screensaver after idle', 'Protetor de tela após inatividade', 'شاشة التوقف بعد الخمول', 'Заставка при бездействии', 'Bildschirmschoner bei Inaktivität'],
+  ['Screensaver delay', 'Tempo até o protetor de tela', 'مهلة شاشة التوقف', 'Задержка заставки', 'Wartezeit des Bildschirmschoners'],
+  ['Dim menus and borders after idle', 'Escurecer menus e bordas após inatividade', 'تعتيم القوائم والحدود بعد الخمول', 'Затемнять меню и рамки при бездействии', 'Menüs und Ränder bei Inaktivität abdunkeln'],
+  ['Dim static chrome', 'Escurecer partes fixas', 'تعتيم العناصر الثابتة', 'Затемнять неподвижные части', 'Feste Bereiche abdunkeln'],
+  ['Lower text brightness', 'Reduzir o brilho do texto', 'خفض سطوع النص', 'Снизить яркость текста', 'Text weniger hell'],
+  ['Lower luminance', 'Reduzir o brilho', 'خفض السطوع', 'Снизить яркость', 'Weniger Helligkeit'],
+  ['Kiosk: swap widget positions every 10 min', 'Quiosque: trocar a posição dos widgets a cada 10 min', 'الكشك: تبديل مواضع الأدوات كل 10 دقائق', 'Киоск: менять виджеты местами каждые 10 мин', 'Kiosk: Widgets alle 10 Min. die Plätze tauschen'],
+  ['Swap widgets', 'Trocar widgets', 'تبديل الأدوات', 'Менять виджеты местами', 'Widgets tauschen'],
+  ['Kiosk: keep the screen on', 'Quiosque: manter a tela ligada', 'الكشك: إبقاء الشاشة مضاءة', 'Киоск: не выключать экран', 'Kiosk: Bildschirm anlassen'],
+  ['Keep screen on', 'Manter a tela ligada', 'إبقاء الشاشة مضاءة', 'Не выключать экран', 'Bildschirm anlassen'],
+  ['Interface font', 'Fonte da interface', 'خط الواجهة', 'Шрифт интерфейса', 'Schrift der Oberfläche'],
+  ['Super Homedroid runs your home server. 0123456789', 'O Super Homedroid cuida do seu servidor. 0123456789', 'Super Homedroid يشغّل خادمك المنزلي. 0123456789', 'Super Homedroid — ваш домашний сервер. 0123456789', 'Super Homedroid betreibt deinen Heimserver. 0123456789'],
+  ['Heading font', 'Fonte dos títulos', 'خط العناوين', 'Шрифт заголовков', 'Schrift der Überschriften'],
+  ['Code and terminal font', 'Fonte de código e terminal', 'خط الشيفرة والطرفية', 'Шрифт кода и терминала', 'Schrift für Code und Terminal'],
+  ['Text', 'Texto', 'النص', 'Текст', 'Text'],
+  ['Size %1', 'Tamanho %1', 'الحجم %1', 'Размер %1', 'Größe %1'],
+  ['Font size', 'Tamanho da fonte', 'حجم الخط', 'Размер шрифта', 'Schriftgröße'],
+  ['Line height', 'Altura da linha', 'ارتفاع السطر', 'Высота строки', 'Zeilenhöhe'],
+  ['Tight', 'Justa', 'ضيق', 'Тесно', 'Eng'],
+  ['Normal', 'Normal', 'عادي', 'Обычно', 'Normal'],
+  ['Relaxed', 'Folgada', 'مريح', 'Свободно', 'Weit'],
+  ['Heading weight', 'Peso dos títulos', 'سُمك العناوين', 'Толщина заголовков', 'Stärke der Überschriften'],
+  ['Semi', 'Seminegrito', 'شبه عريض', 'Полужирный', 'Halbfett'],
+  ['Heavy', 'Pesado', 'ثقيل', 'Очень жирный', 'Extrafett'],
+  ['Tabular numbers in metrics', 'Números alinhados nas métricas', 'أرقام متساوية العرض في القياسات', 'Цифры одинаковой ширины в показателях', 'Ziffern gleicher Breite bei Messwerten'],
+  ['Tabular numbers', 'Números alinhados', 'أرقام متساوية العرض', 'Цифры одинаковой ширины', 'Ziffern gleicher Breite'],
+  ['Rename %1', 'Renomear %1', 'إعادة تسمية %1', 'Переименовать: %1', '%1 umbenennen'],
+  ['Home layout', 'Layout da página inicial', 'تخطيط الصفحة الرئيسية', 'Макет главной', 'Layout der Startseite'],
+  ['Edit layout on the page', 'Editar o layout na página', 'تحرير التخطيط على الصفحة', 'Изменить макет на странице', 'Layout auf der Seite bearbeiten'],
+  ['Add widget', 'Adicionar widget', 'إضافة أداة', 'Добавить виджет', 'Widget hinzufügen'],
+  ['Size of %1', 'Tamanho de %1', 'حجم %1', 'Размер: %1', 'Größe von %1'],
+  ['Move up', 'Mover para cima', 'نقل لأعلى', 'Выше', 'Nach oben'],
+  ['Move down', 'Mover para baixo', 'نقل لأسفل', 'Ниже', 'Nach unten'],
+  ['Names', 'Nomes', 'الأسماء', 'Названия', 'Namen'],
+  ['Dashboard title', 'Título do painel', 'عنوان لوحة التحكم', 'Название панели', 'Titel des Dashboards'],
+  ['Display name for %1', 'Nome exibido de %1', 'الاسم المعروض لـ %1', 'Отображаемое имя: %1', 'Anzeigename für %1'],
+  ['Menu items', 'Itens do menu', 'عناصر القائمة', 'Пункты меню', 'Menüpunkte'],
+  ['Reorder within a group, pin favourites to the top, or hide pages you do not use. Hidden pages stay reachable with Ctrl+K.', 'Reordene dentro do grupo, fixe as favoritas no topo ou oculte as páginas que não usa. As ocultas continuam acessíveis com Ctrl+K.', 'أعد الترتيب داخل المجموعة، أو ثبّت المفضلة في الأعلى، أو أخفِ الصفحات التي لا تستخدمها. تبقى الصفحات المخفية متاحة عبر Ctrl+K.', 'Меняйте порядок внутри группы, закрепляйте нужное сверху или скрывайте лишние страницы. Скрытые доступны через Ctrl+K.', 'Ordne innerhalb einer Gruppe um, hefte Favoriten oben an oder blende Seiten aus, die du nicht brauchst. Ausgeblendete erreichst du weiter mit Strg+K.'],
+  ['Move %1 up', 'Mover %1 para cima', 'نقل %1 لأعلى', 'Поднять: %1', '%1 nach oben'],
+  ['Move %1 down', 'Mover %1 para baixo', 'نقل %1 لأسفل', 'Опустить: %1', '%1 nach unten'],
+  ['Pin %1', 'Fixar %1', 'تثبيت %1', 'Закрепить: %1', '%1 anheften'],
+  ['Unpin %1', 'Desafixar %1', 'إلغاء تثبيت %1', 'Открепить: %1', '%1 lösen'],
+  ['Hide %1', 'Ocultar %1', 'إخفاء %1', 'Скрыть: %1', '%1 ausblenden'],
+  ['Show %1', 'Mostrar %1', 'إظهار %1', 'Показать: %1', '%1 einblenden'],
+  ['Pin to top', 'Fixar no topo', 'تثبيت في الأعلى', 'Закрепить сверху', 'Oben anheften'],
+  ['Always shown', 'Sempre visível', 'تظهر دائمًا', 'Всегда видно', 'Immer sichtbar'],
+  ['Hide from the menu', 'Ocultar do menu', 'إخفاء من القائمة', 'Скрыть из меню', 'Aus dem Menü ausblenden'],
+  ['Add link', 'Adicionar link', 'إضافة رابط', 'Добавить ссылку', 'Link hinzufügen'],
+  ['Remove link', 'Remover link', 'إزالة الرابط', 'Удалить ссылку', 'Link entfernen'],
+  ['Link name', 'Nome do link', 'اسم الرابط', 'Название ссылки', 'Name des Links'],
+  ['Link address', 'Endereço do link', 'عنوان الرابط', 'Адрес ссылки', 'Adresse des Links'],
+  ['Restore %1 hidden', 'Restaurar %1 ocultas', 'استعادة %1 مخفية', 'Вернуть скрытые: %1', '%1 ausgeblendete wiederherstellen'],
+  ['http and https addresses only. They open in a new tab from the sidebar.', 'Só endereços http e https. Eles abrem em uma nova aba pela barra lateral.', 'عناوين http وhttps فقط. تُفتح في علامة تبويب جديدة من الشريط الجانبي.', 'Только адреса http и https. Открываются из боковой панели в новой вкладке.', 'Nur Adressen mit http und https. Sie öffnen sich aus der Seitenleiste in einem neuen Tab.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -7368,13 +7498,14 @@ function addPhone() {
     </div>
     <div class="dlg-foot"><button class="btn primary" value="ok">${icon('cluster')}Pair</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>`;
   const draw = () => {
+    if (!$('#foundList')) return clearInterval(timer); // closed while the phones were being asked
     const list = (cluster?.discovered || []).filter(f => !f.member);
     setHTML($('#foundList'), list.map(f => `<button type="button" data-act="pairFound" data-address="${esc(f.address.includes(':') ? `[${f.address}]` : f.address)}:${f.port}">
         <span class="ficon">${icon('cluster')}</span><span class="grow"><b translate="no">${esc(f.name)}</b><br><span class="hint mono" translate="no">${esc(f.address)}</span></span>${icon('plus')}</button>`).join('')
       || `<div class="row hint">${cluster?.discovering ? '<span class="spinner"></span>Looking for phones on this network…' : 'No other phones found automatically. Enter the address shown in its Super Homedroid app.'}</div>`);
   };
-  draw();
   const timer = setInterval(() => loadCluster().then(draw), 2500);
+  draw();
   dlg.onclose = () => {
     clearInterval(timer);
     const v = form.elements.value.value.trim();

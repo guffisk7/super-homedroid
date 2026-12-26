@@ -106,10 +106,8 @@ to translate it later.
   `strings.xml`, widget/manifest labels, descriptions and accessibility text; use `getString(R.string.key)`
   or `resources.getQuantityString(...)` at call sites. English is the source catalogue and fallback;
   a fresh app defaults to English, and PT-BR remains selectable.
-- Website and web UI: put copy in the surface's locale catalogue/locale route and provide the same
-  UI in English and PT-BR for any new or changed page/component. Follow the route/catalogue pattern
-  documented in `docs/i18n.md`; keep the language selector, canonical URLs and `hreflang` links in
-  sync. Do not create language-specific FAQ questions as a substitute for locale selection.
+- Web UI: put copy in the surface's catalogue (`DASH_ROWS` in `dashboard.html`, `direct-share.js`) and give it every
+  language that surface offers.
 - Keep all supported catalogues in parity for keys, placeholders, plurals and accessible names;
   Android lint must pass without suppressing missing translations for visible strings.
   New language catalogues must include every visible string for that surface before the language is
@@ -122,9 +120,9 @@ to translate it later.
   when every visible string is translated.
 - **Do not translate:** app ids, JSON keys, API names, shell/log output, user data, upstream product
   names (Caddy, Tailscale, Cloudflare, MCP, SSH, SFTP, SOCKS5, APK) or URLs.
-- **Verify** catalogue parity and page routes with `node --test tests/i18n.test.cjs`, all Node tests,
+- **Verify** catalogue parity with `node --test tests/i18n.test.cjs`, all Node tests,
   and Android resource/unit checks as described in `docs/i18n.md`. Update its coverage table and
-  README/site copy for actual shipped coverage. Never claim full product localization while any
+  README copy for actual shipped coverage. Never claim full product localization while any
   major surface remains English.
 
 ## Testing Standards
@@ -192,8 +190,8 @@ When changing `apps.json`, `media-stack.sh`, or module endpoints:
 4. **Measure and capture.** Sample module process PSS and CPU over a stated interval at idle
    and during a representative workload. Reuse the process sampling in `tools/bench.py` and
    identify the module's processes separately from the rest of Super Homedroid. Record Android version,
-   ABI, test hardware and workload. Keep the same resource estimate in the asset, README and
-   website. Capture a screenshot from the running module on the emulator after a successful test.
+   ABI, test hardware and workload. Keep the same resource estimate in the asset and
+   README. Capture a screenshot from the running module on the emulator after a successful test.
    Store screenshots, logs and measurement output outside the checkout while working.
 5. **Review and open the PR.** Run the sync checklist above and, for new UI copy, the resource
    and lint checks in `docs/i18n.md`. Review the staged diff and keep runtime data, secrets and test
