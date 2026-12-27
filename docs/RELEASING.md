@@ -7,6 +7,18 @@ One more check is started by hand: Emulator installs the app in a virtual phone 
 a real phone plugged into your own computer: `node tools/device-smoke.mjs`. Never connect that computer to GitHub as a
 runner: in a public repository, a stranger's pull request could then run programs on it.
 
+## Settings on GitHub
+
+These belong to the repository, not to a file in it. Under Settings:
+
+- **Rules, Rulesets:** for `main`, block force pushes and deletion; for tags `v*`, block updates and deletion.
+- **Actions, General:** require approval for all external contributors, and read-only workflow permissions.
+- **Advanced Security:** private vulnerability reporting, Dependabot alerts and security updates, secret scanning with
+  push protection.
+- **Secrets:** `SIGNING_KEYS` and nothing else. **Runners:** none.
+
+And two-factor authentication on the account that owns it: whoever gets into that can publish updates.
+
 ## Release
 
 1. Once: make the keys with `sh tools/make-keys.sh` (on Windows, double-click `tools/make-keys.cmd`) and add the one

@@ -879,6 +879,7 @@ class MobileUi(val activity: Activity) {
                 val at = edit.selectionEnd
                 edit.transformationMethod = if (shown) null else PasswordTransformationMethod.getInstance()
                 edit.setSelection(at.coerceIn(0, edit.length()))
+                keepFromCapture(edit, shown)
                 eye.contentDescription = activity.getString(if (shown) R.string.common_hide_field else R.string.common_show_field, label.lowercase())
                 (eye.getChildAt(0) as IconView).alpha = if (shown) 1f else 0.7f
             }
@@ -895,6 +896,15 @@ class MobileUi(val activity: Activity) {
         box.addView(support, lp(top = Space.XS, start = Space.LG, end = Space.LG))
         parent.addView(box)
         return Field(box, edit, title, support, supporting)
+    }
+
+    /** While a password can be read, the window that shows it stays out of screenshots, recordings and the app switcher. */
+    private fun keepFromCapture(view: View, on: Boolean) {
+        if (activity is LockActivity) return // always is
+        val root = view.rootView
+        val params = root.layoutParams as? WindowManager.LayoutParams ?: return
+        params.flags = if (on) params.flags or WindowManager.LayoutParams.FLAG_SECURE else params.flags and WindowManager.LayoutParams.FLAG_SECURE.inv()
+        activity.windowManager.updateViewLayout(root, params)
     }
 
     // --- sheets -------------------------------------------------------------------------------

@@ -1064,7 +1064,20 @@ function macroLooks() {
   };
 }
 
+/** Settings → Login history. */
+const signIns = () => {
+  const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1';
+  return [
+    {time: Date.now() - 60e3, what: 'login', from: '192.168.1.40', agent: chrome},
+    {time: Date.now() - 50 * 60e3, what: 'wrong-password', from: 'cf:203.0.113.7', agent: 'python-requests/2.33', count: 4},
+    {time: Date.now() - 3 * 36e5, what: 'token', from: '192.168.1.40', agent: chrome, detail: 'backup script'},
+    {time: Date.now() - 26 * 36e5, what: 'viewer', from: '192.168.1.52', agent: phone},
+    {time: Date.now() - 3 * 864e5, what: 'password', from: 'panel'},
+    {time: Date.now() - 4 * 864e5, what: 'two-step-off', from: 'panel'},
+  ];
+};
 module.exports = {
+  signIns,
   MACRO_ASSET_IDS, macroAssets, macroLooks,
   LOGIN_NOTICES, loginNotice, ASSETS, VERSION, CORE, AI_CATALOG, now, rand, pick, hex, clamp,
   createPhone, createCluster, startJob, installLines, jobProgress, MOCK_DOWNLOAD_BYTES, bump, halt, isStopping, walk, treeSize,

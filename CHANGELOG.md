@@ -2,6 +2,17 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.1.4 (2026-12-27)
+
+- Security: newer versions of the programs inside, which close published security holes: Caddy 2.11.9, Tailscale 1.106.8,
+  cloudflared 2026.12.2, FFmpeg 9.1, llama.cpp 1.1.1, the SSH server's library, Alpine 3.25.1, and the JSON library of
+  Super Homedroid Desktop.
+- New: Login history under Settings lists who logged in, wrong passwords, and changes to passwords, two-step login and API
+  tokens. "Log out all other browsers" ends every other login.
+- The dashboard now runs only the scripts it came with, so text from a file name or a log can never act as one.
+- A password you reveal in the phone app stays out of screenshots, recordings and the app switcher.
+- Releases are signed on a machine that runs no other code, and carry a list of everything inside them (SBOM).
+
 ## 0.1.3 (2026-12-27)
 
 - Security: a device on your network could keep the dashboard from answering by holding many slow connections open; each

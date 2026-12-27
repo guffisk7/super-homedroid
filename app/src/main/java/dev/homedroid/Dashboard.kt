@@ -204,11 +204,13 @@ class Dashboard(private val ctx: Context) {
                 else -> { wrongCode = true; AuthSecurity.Outcome.WRONG }
             }
         }
+        if (!result.accepted) refused(r, result, wrongCode)
         if (!result.accepted) return Result.failure(IllegalStateException(when {
             result.retrySeconds > 0 -> "Too many password attempts. Try again in ${result.retrySeconds} seconds."
             wrongCode -> WRONG_CODE
             else -> "Incorrect password"
         }))
+        history(r, SignInLogCore.LOGIN)
         Result.success(SessionCookie.set(r, auth.newSession()))
     }
 
@@ -349,7 +351,7 @@ class Dashboard(private val ctx: Context) {
      */
     private fun page(r: Request): Response {
         val etag = "\"${ctx.packageManager.getPackageInfo(ctx.packageName, 0).lastUpdateTime}\""
-        val headers = SECURITY_HEADERS + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
+        val headers = pageHeaders + mapOf("ETag" to etag, "Cache-Control" to "no-cache", "Vary" to "Accept-Encoding")
         if (r.headers["if-none-match"] == etag) return Response(304, ByteArray(0), "text/html; charset=utf-8", headers)
         val gzip = r.headers["accept-encoding"].orEmpty().contains("gzip")
         return Response(
@@ -387,6 +389,7 @@ class Dashboard(private val ctx: Context) {
     }
 
     private val pageRaw by lazy { ctx.assets.open("dashboard.html").use { it.readBytes() } }
+    private val pageHeaders by lazy { PageSecurityCore.headers(pageRaw.toString(Charsets.UTF_8)) }
     private val sharePage by lazy { ctx.assets.open("direct-share.html").use { it.readBytes() } }
     private val shareScript by lazy { ctx.assets.open("direct-share.js").use { it.readBytes() } }
     private val pageGzip by lazy {
@@ -518,10 +521,25 @@ class Dashboard(private val ctx: Context) {
                 else -> AuthSecurity.Outcome.WRONG
             }
         }
-        if (result.accepted) return newSession(r, role, trust = remember && gaveCode)
+        if (result.accepted) {
+            history(r, if (role == ViewerAccessCore.VIEWER) SignInLogCore.VIEWER else SignInLogCore.LOGIN)
+            return newSession(r, role, trust = remember && gaveCode)
+        }
         val ask = askCode
+        // The right password without a code yet is only half a try.
+        if (ask == null || ask == WRONG_CODE || result.retrySeconds > 0) refused(r, result, code = ask == WRONG_CODE)
         return if (ask != null && result.retrySeconds == 0L) Response.json(JSONObject().put("error", ask).put("needCode", true), 401) else authError(result)
     }
+
+    private val signIns = SignInLog(ctx)
+
+    private fun history(r: Request, what: String, detail: String = "") = signIns.add(what, r.client, r.headers["user-agent"].orEmpty(), detail)
+
+    private fun refused(r: Request, result: AuthSecurity.Result, code: Boolean = false) = history(r, when {
+        result.retrySeconds > 0 -> SignInLogCore.BLOCKED
+        code -> SignInLogCore.WRONG_CODE
+        else -> SignInLogCore.WRONG_PASSWORD
+    })
 
     private fun newSession(r: Request, role: String = ViewerAccessCore.ADMIN, trust: Boolean = false, extra: JSONObject = JSONObject()): Response {
         val token = if (role == ViewerAccessCore.VIEWER) auth.newViewerSession() else auth.newSession()
@@ -546,6 +564,7 @@ class Dashboard(private val ctx: Context) {
                     else -> { wrongCode = true; AuthSecurity.Outcome.WRONG }
                 }
             }
+            if (!result.accepted) refused(r, result, wrongCode)
             when {
                 result.accepted -> change()
                 wrongCode && result.retrySeconds == 0L -> Response.error(403, WRONG_CODE)
@@ -554,17 +573,29 @@ class Dashboard(private val ctx: Context) {
         }
         return when {
             r.method == "GET" && seg.isEmpty() -> Response.json(securityJson(r))
+            r.method == "GET" && seg == listOf("history") -> Response.json(JSONObject().put("events", signIns.list()))
             r.method != "POST" -> Response.error(404, "No such security endpoint")
+            seg == listOf("sign-out") -> synchronized(auth) {
+                auth.revokeSessions()
+                auth.revokeViewerSessions()
+                history(r, "signed-out")
+                newSession(r)
+            }
             seg == listOf("https") -> when {
                 https == null -> Response.error(400, "HTTPS is not available on this phone")
                 // Proof that this browser gets through; otherwise the switch could lock everyone out.
                 body.optBoolean("only") && !r.tls -> Response.error(409, "Open the dashboard over https:// first, then turn this on there")
-                !body.optBoolean("only") || cfg.httpsOnly -> { cfg.httpsOnly = body.optBoolean("only"); Response.json(securityJson(r)) }
+                !body.optBoolean("only") || cfg.httpsOnly -> {
+                    if (cfg.httpsOnly && !body.optBoolean("only")) history(r, "https-off")
+                    cfg.httpsOnly = body.optBoolean("only")
+                    Response.json(securityJson(r))
+                }
                 else -> synchronized(auth) {
                     // A session from before may have been overheard: everyone logs in again, this browser goes on.
                     cfg.httpsOnly = true
                     auth.revokeSessions()
                     auth.revokeViewerSessions()
+                    history(r, "https-on")
                     newSession(r, extra = securityJson(r))
                 }
             }
@@ -578,12 +609,13 @@ class Dashboard(private val ctx: Context) {
                 else {
                     // Browsers that logged in without a code start over; this one goes on.
                     auth.revokeSessions()
+                    history(r, "two-step-on")
                     newSession(r, extra = JSONObject().put("recovery", jsonArray(codes)))
                 }
             }
-            seg == listOf("two-step", "off") -> confirmed { twoStep.off(); auth.forgetBrowsers(); Response.json(securityJson(r)) }
+            seg == listOf("two-step", "off") -> confirmed { twoStep.off(); auth.forgetBrowsers(); history(r, "two-step-off"); Response.json(securityJson(r)) }
             seg == listOf("two-step", "recovery") -> confirmed {
-                twoStep.renewRecovery()?.let { Response.json(JSONObject().put("recovery", jsonArray(it))) } ?: Response.error(409, "Two-step login is off")
+                twoStep.renewRecovery()?.let { history(r, "recovery"); Response.json(JSONObject().put("recovery", jsonArray(it))) } ?: Response.error(409, "Two-step login is off")
             }
             seg == listOf("two-step", "forget") -> synchronized(auth) { auth.forgetBrowsers(); Response.json(securityJson(r)) }
             else -> Response.error(404, "No such security endpoint")
@@ -623,7 +655,7 @@ class Dashboard(private val ctx: Context) {
         // The password alone is half a login then, and this answer must not tell whether it is right.
         if (needsCode()) return Access(Response.error(401, "Two-step login is on: use an API token instead of the password"))
         val result = synchronized(auth) { auth.password(r.client) { passwordMatches(bearer) } }
-        if (!result.accepted) return Access(authError(result))
+        if (!result.accepted) { refused(r, result); return Access(authError(result)) }
         notePasswordBearer()
         return Access(password = true)
     }
@@ -663,6 +695,7 @@ class Dashboard(private val ctx: Context) {
                     ApiTokensCore.days(body.opt("days")), now).fold(
                     { created ->
                         cfg.apiTokens = ApiTokensCore.serialize(created.tokens)
+                        history(r, "token", created.token.name)
                         // The only time the token is ever sent.
                         Response.json(list(created.tokens).put("token", created.secret).put("id", created.token.id))
                     },
@@ -670,6 +703,7 @@ class Dashboard(private val ctx: Context) {
                 )
                 r.method == "DELETE" && seg.size == 1 -> ApiTokensCore.revoke(tokens, seg[0])?.let { left ->
                     cfg.apiTokens = ApiTokensCore.serialize(left)
+                    history(r, "token-gone", tokens.firstOrNull { it.id == seg[0] }?.name.orEmpty())
                     Response.json(list(left))
                 } ?: Response.error(404, "No such API token")
                 else -> Response.error(404, "No such API tokens endpoint")
@@ -709,7 +743,7 @@ class Dashboard(private val ctx: Context) {
     private fun saveViewerPassword(r: Request): Response = synchronized(auth) {
         val body = r.json()
         val result = auth.password(r.client) { passwordMatches(body.optString("currentPassword")) }
-        if (!result.accepted) return authError(result, 403)
+        if (!result.accepted) { refused(r, result); return authError(result, 403) }
         if (body.optBoolean("clear")) {
             cfg.viewerPasswordHash = ""
         } else {
@@ -717,6 +751,7 @@ class Dashboard(private val ctx: Context) {
             cfg.viewerPasswordHash = ViewerAccessCore.hashPassword(body.optString("password"))
         }
         auth.revokeViewerSessions()
+        history(r, if (cfg.viewerPasswordHash.isEmpty()) "viewer-off" else "viewer-password")
         Response.ok()
     }
 
@@ -1655,7 +1690,7 @@ class Dashboard(private val ctx: Context) {
         val password = body.optString("password")
         if (password.isNotEmpty()) {
             val result = auth.password(r.client) { passwordMatches(body.optString("currentPassword")) }
-            if (!result.accepted) return authError(result, 403)
+            if (!result.accepted) { refused(r, result); return authError(result, 403) }
             if (password.length !in 12..128 || password.any { it.isISOControl() }) {
                 return Response.error(400, "Use 12–128 characters without control characters")
             }
@@ -1689,6 +1724,7 @@ class Dashboard(private val ctx: Context) {
                 cfg.passwordBearerUsed = 0
                 auth.revokeSessions()
                 auth.forgetBrowsers()
+                history(r, "password")
                 return newSession(r)
             }
         }
@@ -1832,6 +1868,7 @@ class Dashboard(private val ctx: Context) {
                 config.dashboardPassword = password
                 AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).run { revokeSessions(); forgetBrowsers() }
             }
+            SignInLog(ctx).add("password", ON_PHONE)
         }
 
         /** For someone who lost their authenticator and recovery codes but holds the phone. */
@@ -1845,6 +1882,7 @@ class Dashboard(private val ctx: Context) {
                 config.twoStep = ""
                 AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).forgetBrowsers()
             }
+            SignInLog(ctx).add("two-step-off", ON_PHONE)
         }
 
         /** True when [password] equals the saved viewer password, so it cannot also be the admin password. */
@@ -1866,19 +1904,17 @@ class Dashboard(private val ctx: Context) {
                 config.viewerPasswordHash = hash
                 AuthSecurity(config.dashboardAuth, persist = { config.dashboardAuth = it }).revokeViewerSessions()
             }
+            SignInLog(ctx).add(if (password == null) "viewer-off" else "viewer-password", ON_PHONE)
         }
 
         /** Says that this browser gave a login code in the last 30 days. */
         private const val TRUST_COOKIE = "homedroid_known"
+        /** Where a change in the phone app comes from, in the login history; its control panel has the same name. */
+        private const val ON_PHONE = "panel"
         private const val WRONG_CODE = "That code is wrong or was already used"
         private val VENDOR = setOf("xterm.js", "xterm.css", "addon-fit.js", "JetBrainsMono-Regular.woff2",
             "Rubik-latin.woff2", "Rubik-latin-ext.woff2", "Rubik-cyrillic.woff2", "Rubik-arabic.woff2")
 
-        private val SECURITY_HEADERS = mapOf(
-            "Content-Security-Policy" to "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
-            "X-Frame-Options" to "DENY",
-            "Referrer-Policy" to "no-referrer",
-        )
 
         private val CORE = listOf(
             Core("ssh", "SSH & SFTP", "Shell and file transfer, public-key login only.", Config.DEFAULT_SSH_PORT, "sshd"),

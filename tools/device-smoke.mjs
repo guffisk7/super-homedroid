@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
-import {checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
+import {checkClosed, checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
 import {androidsNotes, appsScreens, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
 const MODE = process.env.MODE || 'smoke';
@@ -241,6 +241,8 @@ try {
   for (const f of parts) { const r = await fetch(`http://127.0.0.1:${dashboard}${f}`); if (!r.ok || !(await r.arrayBuffer()).byteLength) throw new Error(`the dashboard misses ${f} (${r.status})`); }
   console.log(`ok   the dashboard is served, with its ${parts.length} fonts and scripts`);
   const drift = Number(shell('date +%s')) * 1000 - Date.now();
+  await checkClosed({port: dashboard, password, api});
+  await api('login', {password}); // that check logged everyone out
   const ca = await checkSecurity({port: dashboard, password, api, clock: () => Date.now() + drift});
   const own = (await api('status')).ips.find(ip => /^\d+(\.\d+){3}$/.test(ip));
   if (own) { await checkHttpsOnly({ca, port: dashboard, password, plain: p => shell(`(printf 'GET ${p} HTTP/1.1\\r\\nHost: ${own}:8800\\r\\nConnection: close\\r\\n\\r\\n'; sleep 2) | nc -w 5 ${own} 8800 2>&1 | head -c 400`)});

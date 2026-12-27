@@ -1660,6 +1660,8 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       <div class="card pad ipcam-stack" id="httpsBox"><div class="skeleton" style="width:40%"></div></div>
       <h2>Two-step login</h2>
       <div class="card pad ipcam-stack" id="twoStepBox"><div class="skeleton" style="width:40%"></div></div>
+      <div class="section-head"><h2>Login history</h2><div class="acts"><button class="btn sm" type="button" data-act="signOutOthers">Log out all other browsers</button></div></div>
+      <div class="card" id="signInBox"><div class="pad"><div class="skeleton" style="width:40%"></div></div></div>
       <h2 data-viewer-t="title">Viewer password</h2>
       <div class="card pad ipcam-stack" id="viewerBox">
         <div class="hint" data-viewer-t="hint">An optional second password for read-only access. Anyone who logs in with it can look at the dashboard but cannot change anything or see passwords and keys. Use 12–128 characters that differ from the dashboard password. Setting or removing it signs viewers out.</div>
@@ -3568,6 +3570,32 @@ const DASH_ROWS = [
   ['Support the project', 'Apoie o projeto', 'ادعم المشروع', 'Поддержать проект', 'Projekt unterstützen'],
   ['Super Homedroid is free, without ads or locked features. Telling us how it runs on your phone helps as much as a donation.', 'O Super Homedroid é gratuito, sem anúncios nem recursos bloqueados. Contar como ele roda no seu celular ajuda tanto quanto uma doação.', 'Super Homedroid مجاني، بلا إعلانات ولا ميزات مقفلة. إخبارنا كيف يعمل على هاتفك يساعد بقدر التبرع.', 'Super Homedroid бесплатен, без рекламы и закрытых функций. Рассказать, как он работает на вашем телефоне, — такая же помощь, как пожертвование.', 'Super Homedroid ist kostenlos, ohne Werbung und ohne gesperrte Funktionen. Ein Bericht, wie es auf deinem Handy läuft, hilft so viel wie eine Spende.'],
   ['See how you can help', 'Veja como ajudar', 'اعرف كيف يمكنك المساعدة', 'Узнать, как помочь', 'So kannst du helfen'],
+// login history
+  ['Login history', 'Histórico de logins', 'سجل تسجيل الدخول', 'История входов', 'Anmeldeverlauf'],
+  ['Log out all other browsers', 'Desconectar todos os outros navegadores', 'تسجيل خروج كل المتصفحات الأخرى', 'Выйти во всех других браузерах', 'Alle anderen Browser abmelden'],
+  ['Log out all other browsers?', 'Desconectar todos os outros navegadores?', 'تسجيل خروج كل المتصفحات الأخرى؟', 'Выйти во всех других браузерах?', 'Alle anderen Browser abmelden?'],
+  ['All other browsers logged out', 'Todos os outros navegadores foram desconectados', 'سُجّل خروج كل المتصفحات الأخرى', 'Во всех других браузерах выполнен выход', 'Alle anderen Browser abgemeldet'],
+  ['Everyone else, viewers too, needs the password again. You stay logged in.', 'Todos os demais, inclusive visualizadores, precisarão da senha de novo. Você continua conectado.', 'سيحتاج الجميع، والمشاهدون أيضًا، إلى كلمة المرور من جديد. ستبقى أنت مسجلًا.', 'Всем остальным, включая зрителей, снова понадобится пароль. Вы останетесь в системе.', 'Alle anderen, auch Betrachter, brauchen wieder das Passwort. Du bleibst angemeldet.'],
+  ['Logged in', 'Login efetuado', 'تم تسجيل الدخول', 'Вход выполнен', 'Angemeldet'],
+  ['A viewer logged in', 'Um visualizador entrou', 'سجّل مشاهد الدخول', 'Вошёл зритель', 'Ein Betrachter hat sich angemeldet'],
+  ['Wrong password', 'Senha errada', 'كلمة مرور خاطئة', 'Неверный пароль', 'Falsches Passwort'],
+  ['Wrong login code', 'Código de login errado', 'رمز دخول خاطئ', 'Неверный код входа', 'Falscher Anmeldecode'],
+  ['Blocked after too many tries', 'Bloqueado após tentativas demais', 'حُظر بعد محاولات كثيرة', 'Заблокировано: слишком много попыток', 'Nach zu vielen Versuchen gesperrt'],
+  ['Dashboard password changed', 'Senha do painel alterada', 'تغيّرت كلمة مرور لوحة التحكم', 'Пароль панели изменён', 'Dashboard-Passwort geändert'],
+  ['Viewer password set', 'Senha de visualização definida', 'عُيّنت كلمة مرور المشاهدة', 'Пароль зрителя задан', 'Betrachter-Passwort gesetzt'],
+  ['Viewer password removed', 'Senha de visualização removida', 'أُزيلت كلمة مرور المشاهدة', 'Пароль зрителя удалён', 'Betrachter-Passwort entfernt'],
+  ['Two-step login turned on', 'Login em duas etapas ativado', 'فُعّل تسجيل الدخول بخطوتين', 'Двухэтапный вход включён', 'Anmeldung in zwei Schritten eingeschaltet'],
+  ['Two-step login turned off', 'Login em duas etapas desativado', 'أُوقف تسجيل الدخول بخطوتين', 'Двухэтапный вход выключен', 'Anmeldung in zwei Schritten ausgeschaltet'],
+  ['New recovery codes made', 'Novos códigos de recuperação criados', 'أُنشئت رموز استرداد جديدة', 'Созданы новые коды восстановления', 'Neue Wiederherstellungscodes erstellt'],
+  ['HTTPS only turned on', 'Somente HTTPS ativado', 'فُعّل «HTTPS فقط»', 'Режим «Только HTTPS» включён', '„Nur HTTPS“ eingeschaltet'],
+  ['HTTPS only turned off', 'Somente HTTPS desativado', 'أُوقف «HTTPS فقط»', 'Режим «Только HTTPS» выключен', '„Nur HTTPS“ ausgeschaltet'],
+  ['API token made', 'Token de API criado', 'أُنشئ رمز API', 'Создан токен API', 'API-Token erstellt'],
+  ['API token revoked', 'Token de API revogado', 'أُلغي رمز API', 'Токен API отозван', 'API-Token widerrufen'],
+  ['Nothing yet. Logins, wrong passwords and changes to how people get in show up here.', 'Nada ainda. Logins, senhas erradas e mudanças nas formas de entrar aparecem aqui.', 'لا شيء بعد. تظهر هنا عمليات الدخول وكلمات المرور الخاطئة والتغييرات في طرق الدخول.', 'Пока пусто. Здесь появятся входы, неверные пароли и изменения способов входа.', 'Noch nichts. Anmeldungen, falsche Passwörter und Änderungen daran, wie man hereinkommt, erscheinen hier.'],
+  ['In the phone app', 'No app do celular', 'في تطبيق الهاتف', 'В приложении на телефоне', 'In der App auf dem Handy'],
+  ['through the tunnel', 'pelo túnel', 'عبر النفق', 'через туннель', 'über den Tunnel'],
+  ['A login that wasn’t you? Change the dashboard password: it logs out every browser.', 'Um login que não foi seu? Mude a senha do painel: isso desconecta todos os navegadores.', 'دخول لم تقم به أنت؟ غيّر كلمة مرور لوحة التحكم: يُسجَّل خروج كل المتصفحات.', 'Вход выполнили не вы? Смените пароль панели: это завершит сеансы во всех браузерах.', 'Eine Anmeldung, die nicht von dir war? Ändere das Dashboard-Passwort: Das meldet jeden Browser ab.'],
+  ['See this on that phone’s own dashboard.', 'Veja isto no painel daquele celular.', 'اطّلع على هذا في لوحة تحكم ذلك الهاتف.', 'Смотрите это на панели самого того телефона.', 'Sieh dir das im Dashboard jenes Handys an.'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -3861,6 +3889,8 @@ document.addEventListener('pointerdown', e => { if (menuEl && !menuEl.contains(e
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuEl) { e.preventDefault(); closeMenu(true); } });
 addEventListener('resize', closeMenu);
 addEventListener('scroll', closeMenu, true);
+// A link's icon that doesn't load becomes its first letter. The page may not have on… attributes (PageSecurityCore).
+document.addEventListener('error', e => { const c = e.target.dataset?.initial; if (c) e.target.replaceWith(Object.assign(document.createElement('span'), {className: 'av', textContent: c})); }, true);
 
 // ---- Layout ----------------------------------------------------------------------------
 // Pure logic for the customizable dashboard: preference schema, validation and migration,
@@ -8723,7 +8753,7 @@ const PAINT = {
     settings: w => `<label class="check"><input type="checkbox" name="seconds" style="width:auto"${w.cfg.seconds ? ' checked' : ''}> Show seconds</label>`, read: f => ({seconds: f.seconds.checked})},
   notes: {shell: w => w.cfg.text ? `<div class="wnotes">${miniMd(w.cfg.text)}</div>` : '<div class="hint">Empty note. Use the settings button in edit mode to write one. Markdown-lite: **bold**, *italic*, `code`, - lists, # headings.</div>', paint() {},
     settings: w => `<label class="field">Note<textarea name="text" rows="8" maxlength="8000" spellcheck="true">${esc(w.cfg.text)}</textarea><span class="hint">Supports **bold**, *italic*, \`code\`, - lists, # headings and [links](https://…).</span></label>`, read: f => ({text: f.text.value})},
-  links: {shell: w => w.cfg.links.length ? `<div class="wlinks">${w.cfg.links.map(l => { let same = false; try { same = new URL(l.url).origin === location.origin; } catch (e) {} const label = l.label || new URL(l.url).hostname; return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${same ? `<img src="${esc(new URL('/favicon.ico', l.url).href)}" alt="" width="24" height="24" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'av',textContent:${JSON.stringify(label[0].toUpperCase()).replace(/</g, '\\u003c')}}))">` : `<span class="av">${esc(label[0].toUpperCase())}</span>`}<span class="ellipsis">${esc(label)}</span></a>`; }).join('')}</div>` : '<div class="hint">No links yet. Add some from the settings button in edit mode.</div>', paint() {},
+  links: {shell: w => w.cfg.links.length ? `<div class="wlinks">${w.cfg.links.map(l => { let same = false; try { same = new URL(l.url).origin === location.origin; } catch (e) {} const label = l.label || new URL(l.url).hostname; return `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${same ? `<img src="${esc(new URL('/favicon.ico', l.url).href)}" alt="" width="24" height="24" data-initial="${esc(label[0].toUpperCase())}">` : `<span class="av">${esc(label[0].toUpperCase())}</span>`}<span class="ellipsis">${esc(label)}</span></a>`; }).join('')}</div>` : '<div class="hint">No links yet. Add some from the settings button in edit mode.</div>', paint() {},
     settings: w => `<label class="field">Links, one per line: Name | https://address<textarea name="links" rows="7" spellcheck="false" placeholder="Router | http://192.168.1.1">${esc(w.cfg.links.map(l => `${l.label} | ${l.url}`).join('\n'))}</textarea></label>`,
     read: f => ({links: f.links.value.split('\n').map(l => { const i = l.indexOf('|'); return i < 0 ? {label: '', url: l.trim()} : {label: l.slice(0, i).trim(), url: l.slice(i + 1).trim()}; }).filter(l => l.url)})},
   embed: {shell: w => w.cfg.url ? `<iframe class="wembed" data-wembed src="${esc(w.cfg.url)}" title="${esc(wTitle(w))}" style="height:${w.cfg.height}px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"></iframe><div class="wnote" data-embednote><a href="${esc(w.cfg.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab ${icon('external')}</a></div>` : '<div class="hint">Enter the address of a local web app (for example a Home Assistant or AdGuard page) in the settings.</div>', paint() {},
@@ -13794,8 +13824,39 @@ function twoStepHtml(t) {
       <button class="btn" type="button" data-act="twoStepOff">Turn off</button></div>
     <div class="hint">Lost everything? Turn it off in the phone app, under Settings → Two-step login.</div>`;
 }
+const SIGN_INS = {
+  login: ['logout', 'Logged in'], viewer: ['logout', 'A viewer logged in'], 'wrong-password': ['alert', 'Wrong password'], 'wrong-code': ['alert', 'Wrong login code'],
+  blocked: ['alert', 'Blocked after too many tries'], password: ['lock', 'Dashboard password changed'], 'viewer-password': ['lock', 'Viewer password set'], 'viewer-off': ['lock', 'Viewer password removed'],
+  'two-step-on': ['shield', 'Two-step login turned on'], 'two-step-off': ['shield', 'Two-step login turned off'], recovery: ['shield', 'New recovery codes made'], 'https-on': ['lock', 'HTTPS only turned on'],
+  'https-off': ['lock', 'HTTPS only turned off'], token: ['lock', 'API token made'], 'token-gone': ['lock', 'API token revoked'], 'signed-out': ['logout', 'All other browsers logged out'],
+};
+/** What a browser calls itself, in two words; nothing for a program. */
+function browserOf(ua = '') {
+  const app = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : ua.split(/[\s/]/)[0].slice(0, 30);
+  const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'macOS' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : '';
+  return [app, os].filter(Boolean).join(', ');
+}
+let signInsAll = false;
+function signInsHtml(events) {
+  if (!events.length) return '<div class="pad hint">Nothing yet. Logins, wrong passwords and changes to how people get in show up here.</div>';
+  const rows = (signInsAll ? events : events.slice(0, 5)).map(e => {
+    const [sign, text] = SIGN_INS[e.what] || ['alert', e.what], bad = sign === 'alert';
+    const where = e.from === 'panel' ? '<span>In the phone app</span>' : `<span class="mono" dir="ltr" translate="no">${esc(e.from.replace(/^cf:/, ''))}</span>${e.from.startsWith('cf:') ? ' <span>through the tunnel</span>' : ''}`;
+    const browser = e.from === 'panel' ? '' : browserOf(e.agent);
+    return `<div class="item"><span${bad ? ' style="color:var(--bad)"' : ''}>${icon(sign)}</span><div class="grow" style="min-width:0"><b>${esc(text)}</b>${e.detail ? ` <span translate="no">${esc(e.detail)}</span>` : ''}${e.count > 1 ? ` <span class="badge bad" translate="no">${e.count}×</span>` : ''}
+      <div class="hint" style="overflow-wrap:anywhere">${where}${browser ? ` · <span translate="no">${esc(browser)}</span>` : ''}</div></div><span class="hint" style="white-space:nowrap" translate="no">${esc(new Date(e.time).toLocaleString([], {dateStyle: 'short', timeStyle: 'short'}))}</span></div>`;
+  }).join('');
+  return `${rows}${events.length > 5 && !signInsAll ? '<div class="pad"><button class="btn sm" type="button" data-act="signInsAll">Show all</button></div>' : ''}
+    <div class="pad hint">A login that wasn’t you? Change the dashboard password: it logs out every browser.</div>`;
+}
+async function renderSignIns() {
+  if (node) { setHTML($('#signInBox'), '<div class="pad hint">See this on that phone’s own dashboard.</div>'); return; }
+  try { setHTML($('#signInBox'), signInsHtml((await api('security/history', {local: true})).events)); }
+  catch (e) { setHTML($('#signInBox'), `<div class="pad hint">${esc(e.message)}</div>`); }
+}
 function paintSecurity(s) { setHTML($('#httpsBox'), httpsHtml(s.https, secureSelf(s.https?.address || location.hostname, s.https?.port))); setHTML($('#twoStepBox'), twoStepHtml(s.twoStep)); }
 async function renderSecurity() {
+  renderSignIns();
   if (node) {
     const text = '<div class="hint">Change this on that phone’s own dashboard.</div>';
     setHTML($('#httpsBox'), text); setHTML($('#twoStepBox'), text); return;
@@ -13854,6 +13915,12 @@ Object.assign(ACT, {
   async twoStepOff() {
     if (await securityDialog({title: 'Turn off two-step login', confirm: 'Turn off', danger: true, body: `<div>The password alone is enough then.</div>${passwordField}${codeField}`, send: f => twoStepPost('off', {password: f.password.value, code: f.code.value})})) toast('Two-step login is off');
     renderSecurity();
+  },
+  signInsAll() { signInsAll = true; renderSignIns(); },
+  async signOutOthers() {
+    if (node) { toast('Change this on that phone’s own dashboard.', true); return; }
+    if (!await ask({title: 'Log out all other browsers?', text: 'Everyone else, viewers too, needs the password again. You stay logged in.', confirm: 'Log out'})) return;
+    await run(api('security/sign-out', {method: 'POST', body: {}, local: true}), 'All other browsers logged out'); renderSignIns();
   },
   async twoStepForget() { await run(twoStepPost('forget', {}), 'Every browser is asked for a code again'); renderSecurity(); },
 });

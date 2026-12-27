@@ -1,7 +1,7 @@
 'use strict';
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {createMockServer, CSP} = require('./dashboard-mock/server.cjs');
+const {createMockServer, pageHeaders} = require('./dashboard-mock/server.cjs');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function fixture(t) {
   const logs = [], server = createMockServer({log: s => logs.push(s), delayMs: 15, jobStepMs: 1, stopMs: 80});
@@ -31,7 +31,7 @@ async function fixture(t) {
 }
 test('mock serves CSP dashboard/vendor assets, login cookies, and explicit unknown-route errors', async t => {
   const f = await fixture(t);
-  const page = await fetch(f.base); assert.equal(page.status, 200); assert.equal(page.headers.get('content-security-policy'), CSP); assert.match(await page.text(), /How to add a page/);
+  const page = await fetch(f.base); assert.equal(page.status, 200); const html = await page.text(); assert.equal(page.headers.get('content-security-policy'), pageHeaders(html)['Content-Security-Policy']); assert.match(html, /How to add a page/);
   const font = await fetch(f.base + '/vendor/JetBrainsMono-Regular.woff2'); assert.equal(font.status, 200); assert.equal(font.headers.get('content-type'), 'font/woff2');
   assert.equal((await f.request('status', 'GET', undefined, false)).status, 401);
   assert.equal((await f.request('login', 'POST', {password: 'wrong'}, false)).status, 401);

@@ -13,7 +13,13 @@ const X = require('./extras.cjs');
 const S = require('./direct-share.cjs');
 const V = require('./viewer.cjs');
 const B = require('./backups.cjs');
-const CSP = "default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+// As the phone does (PageSecurityCore.kt): only the scripts the page came with may run.
+const inlineScripts = html => [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x => `'sha256-${require('node:crypto').createHash('sha256').update(x[1].replaceAll('\r\n', '\n')).digest('base64')}'`).join(' ');
+const pageHeaders = html => ({
+  'Content-Security-Policy': `default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' ${inlineScripts(html)}; object-src 'none'; frame-src http: https:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`,
+  'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Cross-Origin-Opener-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), display-capture=()',
+});
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
@@ -84,7 +90,9 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     const newCodes = () => (two.recovery = Array.from({length: 10}, () => F.hex(5) + '-' + F.hex(5)));
     if (!cluster.self.sessions.has(session(req))) fail(403, 'Change this from the dashboard on this phone');
     if (method === 'GET' && !action) return send(res, securityJson());
+    if (method === 'GET' && action === 'history') return send(res, {events: cluster.self.signIns ??= F.signIns()});
     if (method !== 'POST') fail(404, 'No such security endpoint');
+    if (action === 'sign-out') { const token = F.hex(64); cluster.self.sessions.clear(); cluster.self.sessions.add(token); (cluster.self.signIns ??= F.signIns()).unshift({time: Date.now(), what: 'signed-out', from: '192.168.1.40', agent: req.headers['user-agent'] || ''}); return send(res, {ok: true, role: 'admin'}, 200, {'Set-Cookie': cookie(token)}); }
     if (action === 'https') { if (b.only && !s.secure) fail(409, 'Open the dashboard over https:// first, then turn this on there'); s.only = !!b.only; return send(res, securityJson()); }
     if (action === 'two-step/begin') { if (two.on) fail(409, 'Two-step login is already on'); confirmed(); two.pending = true; return send(res, {secret: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', uri: 'otpauth://totp/Super%20Homedroid:Pixel%208%20Pro?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Super%20Homedroid'}); }
     if (action === 'two-step/confirm') { if (!two.pending || String(b.code).replace(/\s/g, '') !== '123456') fail(400, "That code doesn't match. Check that the clock of this phone and of your authenticator are right."); two.pending = false; two.on = true; return send(res, {recovery: newCodes(), ok: true, role: 'admin'}); }
@@ -503,8 +511,8 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
       const filename = path.join(F.ASSETS, rel); if (!fs.existsSync(filename)) fail(404, 'Not found');
       const stat = fs.statSync(filename), key = stat.mtimeMs + ':' + stat.size;
       let entry = assets.get(filename);
-      if (!entry || entry.key !== key) { const raw = fs.readFileSync(filename); entry = {key, raw, gzip: zlib.gzipSync(raw)}; assets.set(filename, entry); }
-      const etag = '"' + key + '"', headers = {'Content-Type': MIME[path.extname(filename)] || 'application/octet-stream', 'Content-Security-Policy': CSP, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', ETag: etag, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding'};
+      if (!entry || entry.key !== key) { const raw = fs.readFileSync(filename); entry = {key, raw, gzip: zlib.gzipSync(raw), headers: rel === 'dashboard.html' ? pageHeaders(raw.toString()) : {}}; assets.set(filename, entry); }
+      const etag = '"' + key + '"', headers = {'Content-Type': MIME[path.extname(filename)] || 'application/octet-stream', ...entry.headers, ETag: etag, 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding'};
       if (req.headers['if-none-match'] === etag) return send(res, Buffer.alloc(0), 304, headers);
       const gzip = /gzip/.test(req.headers['accept-encoding'] || ''); if (gzip) headers['Content-Encoding'] = 'gzip';
       return send(res, gzip ? entry.gzip : entry.raw, 200, headers);
@@ -1169,7 +1177,7 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
   server.state = cluster;
   return server;
 }
-module.exports = {createMockServer, CSP};
+module.exports = {createMockServer, pageHeaders};
 if (require.main === module) {
   const port = Number(process.env.PORT || 8787), host = process.env.HOST || '127.0.0.1';
   const server = createMockServer();

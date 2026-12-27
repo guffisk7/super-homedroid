@@ -90,3 +90,36 @@ test('the codes the phone check makes are the standard ones', async () => {
   assert.equal(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 0, 59_000), '287082');
   assert.equal(totp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 0, 1111111109_000), '081804');
 });
+
+test('nothing in the page needs a script inside a tag, which its policy forbids', () => {
+  assert.doesNotMatch(html, /[ "'`]on[a-z]+=["'`]/);
+  assert.doesNotMatch(html, /href=["'`]?javascript:/i);
+  assert.equal(html.match(/<script/g).length, 2);
+  assert.equal(html.match(/<\/script>/g).length, 2);
+});
+
+test('the login history says who, from where and with what', () => {
+  const ctx = vm.createContext({icon: n => `[${n}]`, esc: s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), Date});
+  vm.runInContext(between('const SIGN_INS = {', 'async function renderSignIns()') + '\nthis.api = {signInsHtml, browserOf};', ctx);
+  const {signInsHtml, browserOf} = ctx.api;
+  assert.equal(browserOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0'), 'Edge, Windows');
+  assert.equal(browserOf('Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Mobile/15E148 Safari/604.1'), 'Safari, iOS');
+  assert.equal(browserOf('curl/8.19.0'), 'curl'); assert.equal(browserOf(''), '');
+  const row = signInsHtml([{time: 1, what: 'wrong-password', from: 'cf:203.0.113.7', agent: '<img src=x>', count: 3}]);
+  assert.match(row, /Wrong password.*3×/s); assert.match(row, />203\.0\.113\.7</); assert.match(row, /through the tunnel/); assert.doesNotMatch(row, /<img/);
+  assert.match(signInsHtml([{time: 1, what: 'password', from: 'panel'}]), /In the phone app/);
+  assert.equal(signInsHtml(Array.from({length: 9}, () => ({time: 1, what: 'login', from: '10.0.0.2'}))).match(/Logged in/g).length, 5);
+  assert.match(signInsHtml([]), /Nothing yet/);
+});
+
+test('logging out all other browsers leaves only the one that asked', async t => {
+  const server = createMockServer({log() {}}); await new Promise(r => server.listen(0, '127.0.0.1', r)); t.after(() => server.close());
+  const at = `http://127.0.0.1:${server.address().port}/api/`, own = {'Content-Type': 'application/json', 'X-Homedroid-Request': '1'};
+  const login = async () => (await fetch(at + 'login', {method: 'POST', headers: own, body: '{"password":"demo"}'})).headers.get('set-cookie').split(';')[0];
+  const one = await login(), two = await login();
+  const done = await fetch(at + 'security/sign-out', {method: 'POST', headers: {...own, cookie: one}, body: '{}'}); assert.equal(done.status, 200);
+  const next = done.headers.get('set-cookie').split(';')[0];
+  const status = async cookie => (await fetch(at + 'status', {headers: {cookie}})).status;
+  assert.deepEqual([await status(one), await status(two), await status(next)], [401, 401, 200]);
+  assert.equal((await (await fetch(at + 'security/history', {headers: {cookie: next}})).json()).events[0].what, 'signed-out');
+});
