@@ -18,7 +18,7 @@ updates:
     cooldown: {default-days: 7}
     groups: {crates: {patterns: ["*"]}}
     # Its versions break the code each time; the virtual camera moves to a newer one by hand.
-    ignore: [{dependency-name: "windows", update-types: ["version-update:semver-major", "version-update:semver-minor"]}]
+    ignore: [{dependency-name: "windows*", update-types: ["version-update:semver-major", "version-update:semver-minor"]}]
   - package-ecosystem: gomod
     directory: /native/sshd
     schedule: {interval: weekly}

@@ -1,7 +1,7 @@
 use crate::http::invalid;
 use serde::{Deserialize, Serialize};
 use std::io;
-use zune_core::{colorspace::ColorSpace, options::DecoderOptions};
+use zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions};
 use zune_jpeg::JpegDecoder;
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -61,7 +61,7 @@ pub fn decode(jpeg: &[u8], mirror: bool) -> io::Result<(Vec<u8>, usize, usize)> 
         .jpeg_set_out_colorspace(ColorSpace::RGB)
         .set_max_width(4096)
         .set_max_height(4096);
-    let mut decoder = JpegDecoder::new_with_options(jpeg, options);
+    let mut decoder = JpegDecoder::new_with_options(ZCursor::new(jpeg), options);
     let mut rgb = decoder
         .decode()
         .map_err(|e| invalid(format!("JPEG: {e}")))?;
