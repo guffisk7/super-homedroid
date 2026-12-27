@@ -227,6 +227,41 @@ class HttpsTest {
         }
     }
 
+    /** Over the machine's own network address, since loopback has no limit. */
+    @Test(timeout = 30_000) fun oneDeviceCantTakeEveryPlaceOfADoor() {
+        val lan = java.net.NetworkInterface.getNetworkInterfaces().asSequence().filter { it.isUp && !it.isLoopback }
+            .flatMap { it.inetAddresses.asSequence() }.firstOrNull { it is java.net.Inet4Address }
+        assumeTrue("needs a network address", lan != null)
+        val id = identity(); val door = door(id, app().localPort)
+        val slow = ArrayList<Socket>()
+        try {
+            repeat(140) { slow += Socket(lan, door.localPort) } // more than the door has places
+            connect(id, door.localPort).use { s ->
+                s.getOutputStream().write("GET /still-here HTTP/1.1\r\nHost: h\r\n\r\n".toByteArray()); s.getOutputStream().flush()
+                assertTrue(readAnswer(s).startsWith("GET /still-here"))
+            }
+        } finally { slow.forEach { it.close() } }
+    }
+
+    @Test(timeout = 20_000) fun aHandshakeThatDripsInRunsOutOfTime() {
+        ServerSocket(0, 5, loopback).use { server ->
+            val client = Socket(loopback, server.localPort)
+            val raw = server.accept().apply { soTimeout = 5_000 }
+            // The start of a large TLS record, and then one byte at a time.
+            val drip = Thread {
+                try {
+                    val out = client.getOutputStream()
+                    out.write(byteArrayOf(0x16, 3, 1, 0x40, 0)); out.flush()
+                    while (true) { out.write(1); out.flush(); Thread.sleep(50) }
+                } catch (_: Exception) {}
+            }.apply { isDaemon = true; start() }
+            val began = System.nanoTime()
+            try { TlsSocket(raw, raw.getInputStream(), identity().context).handshake(1_000); fail("it finished") } catch (_: java.io.IOException) {}
+            assertTrue("gave up in time", System.nanoTime() - began < 5_000_000_000L)
+            client.close(); raw.close(); drip.join(2_000)
+        }
+    }
+
     @Test fun anAppThatKnowsAboutHttpsIsToldTheTruth() {
         val id = identity(); val door = door(id, app().localPort, aware = true)
         val text = connect(id, door.localPort).use { s ->

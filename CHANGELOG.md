@@ -2,6 +2,15 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.1.3 (2026-12-27)
+
+- Security: a device on your network could keep the dashboard from answering by holding many slow connections open; each
+  address now gets a limited share. The fix comes from Homedroid 2.1.1. Here it also covers the HTTPS addresses of
+  apps, and connections that never finish their TLS handshake.
+- Fix apps losing access to their files when the experimental chroot was turned off, and keep a log of its steps (from
+  Homedroid 2.1.1).
+- 32-bit ARM: try another way to read the time when Alpine's clock is wrong (from Homedroid 2.1.1, unconfirmed on a phone).
+
 ## 0.1.2 (2026-12-27)
 
 - Settings, on the phone and in the dashboard, links to a page on how to support the project. Everything stays free, and

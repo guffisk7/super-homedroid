@@ -160,6 +160,8 @@ class SecureDoor(
     // Browsers open six connections each; idle ones cost nothing after 30 seconds.
     private val pool = ThreadPoolExecutor(0, MAX_CONNECTIONS, 30, TimeUnit.SECONDS, SynchronousQueue()) { Thread(it, "door-$port").apply { isDaemon = true } }
     private val open = ConcurrentHashMap.newKeySet<Socket>()
+    /** One device can't take every place by opening many connections and saying nothing. */
+    private val perAddress = ConnectionLimit(PER_ADDRESS)
     private var server: ServerSocket? = null
 
     val localPort get() = server?.localPort ?: port
@@ -170,13 +172,15 @@ class SecureDoor(
         Thread({
             while (!s.isClosed) {
                 val client = try { s.accept() } catch (_: IOException) { break }
+                val slot = perAddress.enter(client.inetAddress)
+                if (slot == null) { runCatching { client.close() }; continue }
                 open.add(client)
                 try {
                     pool.execute {
                         // Nothing thrown on this thread may take the app down with it.
-                        try { client.use(::serve) } catch (e: OutOfMemoryError) { throw e } catch (_: Throwable) {} finally { open.remove(client) }
+                        try { client.use(::serve) } catch (e: OutOfMemoryError) { throw e } catch (_: Throwable) {} finally { slot.leave(); open.remove(client) }
                     }
-                } catch (_: RejectedExecutionException) { open.remove(client); client.close() }
+                } catch (_: RejectedExecutionException) { slot.leave(); open.remove(client); client.close() }
             }
         }, "door-$port").apply { isDaemon = true; start() }
     }
@@ -283,5 +287,5 @@ class SecureDoor(
         out.flush()
     }
 
-    private companion object { const val MAX_CONNECTIONS = 128 }
+    private companion object { const val MAX_CONNECTIONS = 128; const val PER_ADDRESS = 32 }
 }

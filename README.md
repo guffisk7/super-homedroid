@@ -24,6 +24,25 @@ from any browser.
 > Android 13. Keep a copy of anything you can't lose, and [tell us how it runs on
 > yours](https://github.com/guffisk7/super-homedroid/issues/new?template=phone_report.yml).
 
+## Why not just Homedroid?
+
+Super Homedroid starts from [Homedroid](https://github.com/sudiptacmd/homedroid), which did the hard part: running real
+server apps on a phone without root. These are the reasons for a version of its own:
+
+| | Super Homedroid | Homedroid 2.1.1 |
+| --- | --- | --- |
+| Apps to install with a tap | **44** | 27 |
+| New apps without updating the whole app | **Yes,** from a signed list | No |
+| HTTPS on your home network | **Built in,** for the dashboard and every app | Through Tailscale or your own domain |
+| Two-step login | **Yes,** with any authenticator app | No |
+| Shows what is left to set up | **Yes,** on Home | No |
+| The phone's Apps screen in your language | **Fully,** in ten languages | In parts |
+
+Among the 17 added apps are Paperless-ngx, Actual Budget, Mealie, FreshRSS, Uptime Kuma, Gitea, Kavita and SearXNG.
+
+Homedroid is older, has many more users, and has been tried on far more phones. If that matters most to you, it is the
+better choice today. Its fixes are merged here too.
+
 ## Install
 
 You need Android 8 or newer. Some apps need a 64-bit phone.
@@ -165,7 +184,7 @@ It is free, without ads or locked features. [How to support the project](docs/su
 ## Credits and licence
 
 Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by **Sudipta Goswami** and
-its contributors. It starts from Homedroid 2.1.0 and goes its own way from there: a new dashboard, an app store, HTTPS
+its contributors. It starts from Homedroid 2.1.0, includes the fixes of 2.1.1, and goes its own way from there: a new dashboard, an app store, HTTPS
 and two-step login so far. It is unofficial and not affiliated with Homedroid. See [NOTICE.md](NOTICE.md) and
 [their changelog](docs/CHANGELOG-homedroid.md).
 

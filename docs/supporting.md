@@ -9,6 +9,8 @@ If it is useful to you, these help the most:
   takes two minutes, and tells the next person with that phone what to expect.
 - **Give the project a star** on GitHub, or show it to someone with an old phone in a drawer.
 - **Fix a translation** or add an app. [CONTRIBUTING.md](../CONTRIBUTING.md) shows how, also without a phone.
+- **Sponsor the work** through [GitHub Sponsors](https://github.com/sponsors/guffisk7), if you would like to. Sponsors
+  get our thanks, and no feature that others don't have.
 
 Super Homedroid builds on [Homedroid](https://github.com/sudiptacmd/homedroid) by Sudipta Goswami, and on the many apps
 it installs. They are worth supporting too.

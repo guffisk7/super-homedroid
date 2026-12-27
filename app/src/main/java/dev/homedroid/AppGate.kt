@@ -216,7 +216,7 @@ class AppGate(
     private val needsCode: () -> Boolean = { false },
 ) {
     // Its own pool: long polls and WebSockets each hold a thread, and never the dashboard's.
-    private val http = Http(port, threads = 128, bindAddress = bindAddress, https = https, handler = ::handle)
+    private val http = Http(port, threads = 128, bindAddress = bindAddress, perAddress = 32, https = https, handler = ::handle)
     private val leases = Executors.newSingleThreadScheduledExecutor { Thread(it, "gate-$port").apply { isDaemon = true } }
     val localPort get() = http.localPort
 

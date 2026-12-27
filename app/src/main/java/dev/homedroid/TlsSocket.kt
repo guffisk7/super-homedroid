@@ -36,10 +36,13 @@ class TlsSocket(private val raw: Socket, private val rawInput: InputStream, cont
     private var plain = empty(engine.session.applicationBufferSize)
     private var sending = ByteBuffer.allocate(engine.session.packetBufferSize)
     private var ended = false
+    /** When the handshake has to be done ([System.nanoTime]); null once it is. */
+    private var handshakeBy: Long? = null
 
     /** Throws if the client doesn't complete it within [millis]. */
     fun handshake(millis: Long = 8_000) {
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis)
+        handshakeBy = deadline
         engine.beginHandshake()
         var status = engine.handshakeStatus
         while (status != HandshakeStatus.FINISHED && status != HandshakeStatus.NOT_HANDSHAKING) {
@@ -50,6 +53,7 @@ class TlsSocket(private val raw: Socket, private val rawInput: InputStream, cont
                 else -> reading.withLock { unwrap() }.also { if (ended) throw IOException("the client left during the TLS handshake") }
             }
         }
+        handshakeBy = null
     }
 
     private fun runTasks() { while (true) (engine.delegatedTask ?: return).run() }
@@ -96,6 +100,8 @@ class TlsSocket(private val raw: Socket, private val rawInput: InputStream, cont
                     arrived.compact()
                     var n = 0
                     try {
+                        // Here too: a client that sends a byte now and then would otherwise never run out of time.
+                        handshakeBy?.let { if (System.nanoTime() - it > 0) throw IOException("the TLS handshake timed out") }
                         n = rawInput.read(arrived.array(), arrived.position(), arrived.remaining())
                         if (n > 0) advance(arrived, n)
                     } finally { flip(arrived) }

@@ -38,7 +38,7 @@ class Dashboard(private val ctx: Context) {
         null
     }
     // Room for live views and downloads forwarded to other phones, which hold a thread each.
-    private val http = Http(cfg.dashboardPort, threads = 32, https = https?.context, handler = ::handle)
+    private val http = Http(cfg.dashboardPort, threads = 64, perAddress = 16, https = https?.context, handler = ::handle)
     private val cluster = Cluster(ctx) { r, peer -> route(r, peer) }
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
@@ -951,6 +951,7 @@ class Dashboard(private val ctx: Context) {
                 DiagnosticsCore.Module(a.id, appState(JSONObject(), a).getString("state"), AppUpdates.statusFor(ctx, apps, alpine, a)?.status)
             },
             solverLog = solver.log.tail(DiagnosticsCore.MAX_SERVICE_LINES + 1),
+            rootLog = RootAudit.log(ctx).lines(),
             memoryOnlyLogs = LogStore.memoryOnly,
         )
         return Response(
