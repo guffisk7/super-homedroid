@@ -61,6 +61,7 @@ func main() {
 		go serveTerminal(*termAddr, os.Getenv("HOMEDROID_TERMINAL_TOKEN"))
 	}
 	connections := make(chan struct{}, 64)
+	peers := peerLimit{open: map[string]int{}}
 	for {
 		c, err := ln.Accept()
 		if err != nil {
@@ -68,10 +69,16 @@ func main() {
 			time.Sleep(100 * time.Millisecond)
 			continue
 		}
+		peer := peerOf(c.RemoteAddr())
+		if !peers.enter(peer) {
+			c.Close()
+			continue
+		}
 		select {
 		case connections <- struct{}{}:
-			go func() { defer func() { <-connections }(); serveConn(c, cfg) }()
+			go func() { defer func() { <-connections; peers.leave(peer) }(); serveConn(c, cfg) }()
 		default:
+			peers.leave(peer)
 			c.Close()
 		}
 	}
