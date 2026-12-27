@@ -7,7 +7,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 platform=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -1)
-id=$(sed -n 's/.*applicationId = "\(.*\)".*/\1/p' "$root/app/build.gradle.kts")
+id=$(sed -n 's/.*applicationId = .*"\([^"]*\)"$/\1/p' "$root/app/build.gradle.kts") # the last one on the line: not the camera test's
 [ -n "$id" ] || { echo "no applicationId in app/build.gradle.kts" >&2; exit 1; }
 
 # Exactly the snippet: no spaces or line ends around it.
