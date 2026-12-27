@@ -73,6 +73,11 @@ class LlamaBackendsCoreTest {
     @Test fun oldVulkanDriversAreRecognised() {
         assertTrue(LlamaBackendsCore.gpuUnsupported(134, ""))
         assertTrue(LlamaBackendsCore.gpuUnsupported(1, "ggml_vulkan: Error: Vulkan 1.2 required."))
+        // A Moto G82 (Adreno 619, Vulkan 1.1).
+        val adreno = "[\nggml_vulkan: device Vulkan0 does not support 16-bit storage.\nllama_model_load: error loading model: Unsupported device\n" +
+            "llama_model_load_from_file_impl: failed to load model\nllama_bench: error: failed to load model 'm.gguf'\n"
+        assertTrue(LlamaBackendsCore.gpuUnsupported(1, adreno))
+        assertEquals("ggml_vulkan: device Vulkan0 does not support 16-bit storage.", LlamaBackendsCore.failureReason(1, adreno))
         assertFalse(LlamaBackendsCore.gpuUnsupported(1, "out of memory"))
         assertFalse(LlamaBackendsCore.gpuUnsupported(0, ""))
     }

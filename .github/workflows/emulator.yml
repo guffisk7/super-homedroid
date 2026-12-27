@@ -16,9 +16,9 @@ on:
         type: boolean
         default: false
       mode:
-        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; gpu: only the AI on the graphics chip"
+        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; ai: only the AI's speed on the processor and the graphics chip"
         type: choice
-        options: [smoke, apps, gpu]
+        options: [smoke, apps, ai]
         default: smoke
 
 permissions:
@@ -154,7 +154,7 @@ jobs:
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}
         run: |
           # The virtual phone's chip is only pretended, so llama.cpp has to be told to take it.
-          if [ "$MODE" = gpu ]; then SEARCH=1 TRY_SECONDS=60 LLAMA_ENV=GGML_VK_VISIBLE_DEVICES=0 node tools/device-gpu.mjs "$RUNNER_TEMP/emulator" && rm -f "$RUNNER_TEMP"/emulator/*.gguf "$RUNNER_TEMP"/emulator/*.tar.gz; exit; fi
+          if [ "$MODE" = ai ]; then PARTS="cores chip" SEARCH=1 TRY_SECONDS=60 LLAMA_ENV=GGML_VK_VISIBLE_DEVICES=0 node tools/device-ai.mjs "$RUNNER_TEMP/emulator" && rm -f "$RUNNER_TEMP"/emulator/*.gguf "$RUNNER_TEMP"/emulator/*.tar.gz; exit; fi
           export APK="$(ls "$RUNNER_TEMP"/apk/*.apk)"
           node tools/device-smoke.mjs "$RUNNER_TEMP/emulator" "$APPS"
 

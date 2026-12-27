@@ -24,7 +24,7 @@ object LlamaBackendsCore {
 
     /** Whether a run that ended with [exitCode] and [output] died because the GPU driver is too old for llama.cpp. */
     fun gpuUnsupported(exitCode: Int, output: String): Boolean =
-        exitCode == 134 || output.contains("Vulkan 1.2 required", ignoreCase = true)
+        exitCode == 134 || output.contains("Vulkan 1.2 required", ignoreCase = true) || output.contains("does not support 16-bit storage")
 
     /**
      * llama-bench's JSON from [output], which also holds everything the backends log, also between its lines: from the

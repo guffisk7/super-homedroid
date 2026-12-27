@@ -53,6 +53,10 @@ fetch() {
 mkdir -p "$work" "$out"
 cd "$work"
 fetch ggml-org/llama.cpp "$LLAMA_TAG" llama.cpp "$LLAMA_COMMIT"
+# llama.cpp reads what the driver answers about Vulkan 1.1 and 1.2 features from memory it never cleared. A driver that only
+# knows Vulkan 1.1 leaves it as it was, so a chip that can't be used was listed as one that can (seen on an Adreno 619).
+patch="$here/patches/llama-vulkan-uninitialised-features.patch"
+if ! git -C llama.cpp apply --reverse --check "$patch" 2>/dev/null; then git -C llama.cpp apply "$patch"; fi
 fetch KhronosGroup/OpenCL-Headers "${OPENCL_HEADERS[0]}" opencl-headers "${OPENCL_HEADERS[1]}"
 fetch KhronosGroup/OpenCL-ICD-Loader "${OPENCL_LOADER[0]}" opencl-loader "${OPENCL_LOADER[1]}"
 fetch KhronosGroup/Vulkan-Headers "${VULKAN_HEADERS[0]}" vulkan-headers "${VULKAN_HEADERS[1]}"

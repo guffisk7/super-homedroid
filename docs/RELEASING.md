@@ -4,9 +4,10 @@ GitHub Actions builds the APKs on every push to `main` (Build, then the `apk-arm
 artifact, kept for five days). They are signed with a throwaway key, so they are for testing only.
 
 One more check is started by hand: Emulator installs the app in a virtual phone and uses it. The same script runs on
-a real phone plugged into your own computer: `node tools/device-smoke.mjs`. When the AI can't use a phone's graphics
-chip, `node tools/device-gpu.mjs` finds out why (Emulator's `gpu` mode rehearses it). Never connect that computer to GitHub as a
-runner: in a public repository, a stranger's pull request could then run programs on it.
+a real phone plugged into your own computer: `node tools/device-smoke.mjs`. `node tools/device-ai.mjs` finds out how
+the AI runs fastest on a phone, and why it can't use the graphics chip (Emulator's `ai` mode rehearses it). Never
+connect that computer to GitHub as a runner: in a public repository, a stranger's pull request could then run programs
+on it.
 
 ## Settings on GitHub
 

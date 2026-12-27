@@ -1,0 +1,103 @@
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index f0b5442..39ab246 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -5193,17 +5193,17 @@ vk_device ggml_vk_get_device(size_t idx) {
+         std::vector<const char *> device_extensions;
+         vk::PhysicalDeviceFeatures device_features = device->physical_device.getFeatures();
+ 
+-        VkPhysicalDeviceFeatures2 device_features2;
++        VkPhysicalDeviceFeatures2 device_features2 = {};
+         device_features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+         device_features2.pNext = nullptr;
+         device_features2.features = (VkPhysicalDeviceFeatures)device_features;
+ 
+-        VkPhysicalDeviceVulkan11Features vk11_features;
++        VkPhysicalDeviceVulkan11Features vk11_features = {};
+         vk11_features.pNext = nullptr;
+         vk11_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+         device_features2.pNext = &vk11_features;
+ 
+-        VkPhysicalDeviceVulkan12Features vk12_features;
++        VkPhysicalDeviceVulkan12Features vk12_features = {};
+         vk12_features.pNext = nullptr;
+         vk12_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+         vk11_features.pNext = &vk12_features;
+@@ -5221,7 +5221,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+             device_extensions.push_back(VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME);
+         }
+ 
+-        VkPhysicalDevicePipelineRobustnessFeaturesEXT pl_robustness_features;
++        VkPhysicalDevicePipelineRobustnessFeaturesEXT pl_robustness_features = {};
+         pl_robustness_features.pNext = nullptr;
+         pl_robustness_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_FEATURES_EXT;
+         pl_robustness_features.pipelineRobustness = VK_FALSE;
+@@ -5232,7 +5232,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+             device_extensions.push_back("VK_EXT_pipeline_robustness");
+         }
+ 
+-        VkPhysicalDeviceMemoryPriorityFeaturesEXT memory_priority_features;
++        VkPhysicalDeviceMemoryPriorityFeaturesEXT memory_priority_features = {};
+         memory_priority_features.pNext = nullptr;
+         memory_priority_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PRIORITY_FEATURES_EXT;
+         memory_priority_features.memoryPriority = VK_FALSE;
+@@ -5242,7 +5242,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+             device_extensions.push_back("VK_EXT_memory_priority");
+         }
+ 
+-        VkPhysicalDeviceSubgroupSizeControlFeaturesEXT subgroup_size_control_features;
++        VkPhysicalDeviceSubgroupSizeControlFeaturesEXT subgroup_size_control_features = {};
+         subgroup_size_control_features.pNext = nullptr;
+         subgroup_size_control_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES_EXT;
+         subgroup_size_control_features.computeFullSubgroups = false;
+@@ -5254,7 +5254,7 @@ vk_device ggml_vk_get_device(size_t idx) {
+         }
+ 
+ #if defined(VK_KHR_cooperative_matrix)
+-        VkPhysicalDeviceCooperativeMatrixFeaturesKHR coopmat_features;
++        VkPhysicalDeviceCooperativeMatrixFeaturesKHR coopmat_features = {};
+         coopmat_features.pNext = nullptr;
+         coopmat_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR;
+         coopmat_features.cooperativeMatrix = VK_FALSE;
+@@ -6035,16 +6035,16 @@ static void ggml_vk_print_gpu_info(size_t idx) {
+ 
+     physical_device.getProperties2(&props2);
+ 
+-    VkPhysicalDeviceFeatures2 device_features2;
++    VkPhysicalDeviceFeatures2 device_features2 = {};
+     device_features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+     device_features2.pNext = nullptr;
+ 
+-    VkPhysicalDeviceVulkan11Features vk11_features;
++    VkPhysicalDeviceVulkan11Features vk11_features = {};
+     vk11_features.pNext = nullptr;
+     vk11_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+     device_features2.pNext = &vk11_features;
+ 
+-    VkPhysicalDeviceVulkan12Features vk12_features;
++    VkPhysicalDeviceVulkan12Features vk12_features = {};
+     vk12_features.pNext = nullptr;
+     vk12_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+     vk11_features.pNext = &vk12_features;
+@@ -6053,7 +6053,7 @@ static void ggml_vk_print_gpu_info(size_t idx) {
+     last_struct = (VkBaseOutStructure *)&vk12_features;
+ 
+ #if defined(GGML_VULKAN_COOPMAT_GLSLC_SUPPORT)
+-    VkPhysicalDeviceCooperativeMatrixFeaturesKHR coopmat_features;
++    VkPhysicalDeviceCooperativeMatrixFeaturesKHR coopmat_features = {};
+     coopmat_features.pNext = nullptr;
+     coopmat_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR;
+     coopmat_features.cooperativeMatrix = VK_FALSE;
+@@ -18582,10 +18582,10 @@ bool ggml_vk_instance_debug_utils_ext_available(
+ }
+ 
+ bool ggml_vk_device_is_supported(const vk::PhysicalDevice & vkdev) {
+-    VkPhysicalDeviceFeatures2 device_features2;
++    VkPhysicalDeviceFeatures2 device_features2 = {};
+     device_features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+ 
+-    VkPhysicalDeviceVulkan11Features vk11_features;
++    VkPhysicalDeviceVulkan11Features vk11_features = {};
+     vk11_features.pNext = nullptr;
+     vk11_features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+     device_features2.pNext = &vk11_features;

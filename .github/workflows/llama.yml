@@ -5,7 +5,7 @@ name: llama.cpp runtime
 on:
   push:
     branches: ["**"] # not for tags: Release builds it itself
-    paths: [native/build-llama.sh, .github/workflows/llama.yml]
+    paths: [native/build-llama.sh, native/patches/llama-*.patch, .github/workflows/llama.yml]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: native/.work/llama/*/
-          key: llama-src-${{ hashFiles('native/build-llama.sh') }}
+          key: llama-src-${{ hashFiles('native/build-llama.sh', 'native/patches/llama-*.patch') }}
 
       - name: Build
         run: native/build-llama.sh arm64-v8a x86_64

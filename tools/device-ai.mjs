@@ -1,9 +1,11 @@
-// Finds out why the on-phone AI can't use a phone's graphics chip, and which of llama.cpp's switches would help.
+// Finds out how the on-phone AI runs fastest on a phone: with how many of the processor's cores, and why it can't use
+// the graphics chip, or with which of llama.cpp's switches it could.
 // It runs the release's AI runtime by itself over adb, outside the app: Super Homedroid isn't needed, opened or changed.
 // Everything goes into one folder in /data/local/tmp, which is removed at the end.
 //
-//   node tools/device-gpu.mjs <folder for the results>
+//   node tools/device-ai.mjs <folder for the results>
 //
+//   PARTS        what to try (default "cores chip")
 //   RELEASE      whose AI runtime to test (default v0.1.4)
 //   OLD_RELEASE  whose runtime to compare with when nothing helps (default v0.1.3, with llama.cpp v0.5.0)
 //   TRY_SECONDS  the longest one measurement may take (default 300)
@@ -21,9 +23,10 @@ import path from 'node:path';
 import {fetch} from './device-http.mjs';
 
 const out = process.argv[2];
-if (!out) { console.error('usage: node tools/device-gpu.mjs <out>'); process.exit(1); }
+if (!out) { console.error('usage: node tools/device-ai.mjs <out>'); process.exit(1); }
 fs.mkdirSync(out, {recursive: true});
 const REPO = 'guffisk7/super-homedroid', RELEASE = process.env.RELEASE || 'v0.1.4', OLD = process.env.OLD_RELEASE || 'v0.1.3';
+const PARTS = (process.env.PARTS || 'cores chip').split(' '), PKG = 'io.github.guffisk7.superhomedroid';
 const DIR = '/data/local/tmp/sh-gpu', PORT = 18099;
 const MODEL = {url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
   bytes: 491400032, sha256: '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'};
@@ -86,13 +89,18 @@ async function run(label, dir, program, args, env, seconds, cwd = dir) {
 const why = r => r.text.split('\n').filter(l => l.trim() && !/^(load_backend|EXIT=|warning: asserts)/.test(l)).filter((l, i, a) => /error|fail|abort|lost|terminat|what\(\)|assert|not support|exceed|out of|invalid|segmentation|killed/i.test(l) || i >= a.length - 2)
   .slice(-6).map(l => `       ${l.slice(0, 220)}`).join('\n');
 
+/** llama-bench's rows. Log lines can stand before, after and between them (LlamaBackendsCore.benchJson). */
+function rowsOf(text) {
+  const lines = text.split('\n');
+  return JSON.parse(lines.slice(lines.findIndex(l => l.trim() === '[')).filter(l => /^\s*[[\]{}",]/.test(l)).join('\n'));
+}
+
 /** llama-bench as the app runs it, only shorter; null when it failed. */
 async function bench(label, dir, args, env = {}, cwd = dir) {
   const r = await run(label, dir, 'llama-bench', ['-m', `${DIR}/model.gguf`, '-p', '128', '-n', '24', '-r', '1', '-o', 'json', ...args], env, SECONDS, cwd);
   let speed = null;
   if (r.code === 0) try {
-    // Log lines can stand before, after and between the rows (LlamaBackendsCore.benchJson).
-    const lines = r.text.split('\n'), rows = JSON.parse(lines.slice(lines.findIndex(l => l.trim() === '[')).filter(l => /^\s*[[\]{}",]/.test(l)).join('\n'));
+    const rows = rowsOf(r.text);
     speed = {read: rows.find(x => x.n_prompt > 0)?.avg_ts, write: rows.find(x => x.n_gen > 0)?.avg_ts};
   } catch { r.text += '\nits results could not be read'; }
   // Mostly the same words again; the files have them all.
@@ -130,6 +138,32 @@ async function answers(label, dir, args, env = {}, cwd = dir) {
   }
 }
 
+/** Reading and writing speed with different numbers of cores, all of them or only the fast ones, waiting asleep or awake. */
+async function cores(dir) {
+  const speed = shell('cd /sys/devices/system/cpu && for c in cpu[0-9]*; do echo "$c $(cat $c/cpufreq/cpuinfo_max_freq 2>/dev/null)"; done').split('\n')
+    .map(l => /^cpu(\d+) (\d*)/.exec(l)).filter(Boolean).map(m => ({core: Number(m[1]), mhz: Math.round(Number(m[2]) / 1000)})).sort((x, y) => x.core - y.core);
+  const top = Math.max(...speed.map(c => c.mhz)), fast = speed.filter(c => c.mhz === top).map(c => c.core), n = speed.length;
+  console.log(`info cores in MHz: ${speed.map(c => c.mhz || '?').join(' ')}`);
+  for (const g of ['top-app', 'foreground', 'background', 'system-background', 'restricted']) { const c = shell(`cat /dev/cpuset/${g}/cpus 2>/dev/null`).trim(); if (/^[\d,-]+$/.test(c)) console.log(`info Android lets ${g} programs use cores ${c}`); }
+  // Where Android keeps the app and what it started, if it runs.
+  const of = shell(`for p in $(pgrep -f ${PKG}); do echo "$(grep Cpus_allowed_list /proc/$p/status 2>/dev/null | cut -f2) $(grep cpuset /proc/$p/cgroup 2>/dev/null | cut -d: -f3) $(cat /proc/$p/comm 2>/dev/null)"; done`).split('\n').filter(l => /^[\d,-]+ /.test(l));
+  const count = {}; for (const l of of) count[l] = (count[l] || 0) + 1;
+  for (const [l, k] of Object.entries(count).slice(0, 12)) console.log(`info the app's programs: ${k} x cores ${l}`);
+  const threads = [...new Set([1, 2, Math.floor(n / 2), n - 2, n])].filter(x => x > 0).sort((x, y) => x - y);
+  const table = async (label, args) => {
+    const r = await run(label, dir, 'llama-bench', ['-m', `${DIR}/model.gguf`, '-p', '128', '-n', '32', '-r', '2', '-o', 'json', '-ngl', '0', '-dev', 'none', ...args], {}, SECONDS, `${dir}/.cpu`);
+    let rows; try { rows = rowsOf(r.text); } catch { console.log(`no   ${label}: exit ${r.code}\n${why(r)}`); return; }
+    const by = {};
+    for (const x of rows) (by[`${x.n_threads} threads, ${x.poll ? 'awake' : 'asleep'}`] ||= {})[x.n_prompt > 0 ? 'read' : 'write'] = x.avg_ts;
+    for (const [k, v] of Object.entries(by)) console.log(`ok   ${label}, ${k}: reads ${v.read?.toFixed(1)}, writes ${v.write?.toFixed(1)} tokens/s`);
+  };
+  // As the app's server runs (asleep) and as its benchmark does (awake).
+  await table('all cores', ['-t', threads.join(','), '--poll', '0']);
+  await table('all cores', ['-t', threads.join(','), '--poll', '50']);
+  if (fast.length < n) await table(`only the fast cores ${fast.join(' ')}`, ['-t', String(fast.length), '--poll', '0', '-C', '0x' + fast.reduce((m, c) => m + 2 ** c, 0).toString(16)]);
+  await table('once more, now that it is warm', ['-t', String(Math.floor(n / 2)), '--poll', '0']);
+}
+
 const VULKAN = {
   'one job at a time': {GGML_VK_SERIALIZE_SUBMISSIONS: 1}, 'smaller jobs': {GGML_VK_MAX_NODES_PER_SUBMIT: 4}, 'no half precision': {GGML_VK_DISABLE_F16: 1},
   'no integer dot product': {GGML_VK_DISABLE_INTEGER_DOT_PRODUCT: 1}, 'no joined steps': {GGML_VK_DISABLE_FUSION: 1}, 'no reordering': {GGML_VK_DISABLE_GRAPH_OPTIMIZE: 1},
@@ -150,6 +184,37 @@ async function search(dir, device) {
   let use = names;
   for (const n of names) { const fewer = use.filter(x => x !== n); if (Date.now() < end && fewer.length && await go(`without ${n}`, fewer)) use = fewer; }
   return {use, speed: await go('the switches that are needed', use)};
+}
+
+/** Tries every graphics chip that llama.cpp finds. */
+async function chip(dir, cpu) {
+  const listed = await run('the list of chips', dir, 'llama-server', ['--list-devices'], {}, 90);
+  const gpus = listed.text.split('\n').map(l => /^\s{2,}([A-Za-z]\w*):\s+(.+)$/.exec(l)).filter(Boolean);
+  console.log(gpus.length ? `info it finds ${gpus.map(g => `${g[1]}: ${g[2]}`).join('; ')}` : `no   it finds no graphics chip (exit ${listed.code})\n${why(listed)}`);
+  for (const l of listed.text.split('\n').filter(l => /ggml_opencl|ggml_vulkan/.test(l)).slice(0, 12)) console.log(`     ${l.slice(0, 200)}`);
+
+  // llama.cpp keeps quiet about a part it couldn't load. Asked to load it first, Android's linker says why.
+  if (!gpus.some(g => /OpenCL/.test(g[1]))) {
+    const said = shell(`cd ${dir} && LD_LIBRARY_PATH=${dir}:/vendor/lib64:/system/lib64 LD_PRELOAD=${dir}/libggml-opencl.so /system/bin/linker64 ${dir}/llama-bench --version 2>&1 | head -5`).trim();
+    console.log(`info OpenCL: ${/CANNOT LINK|cannot|not found/i.test(said) ? said.slice(0, 300) : 'it loads, but finds no chip it can use'}; the phone's own: ${shell('ls /vendor/lib64/libOpenCL.so /system/vendor/lib64/libOpenCL.so 2>/dev/null').trim().split('\n')[0] || 'none'}`);
+  }
+  for (const [, id] of gpus) {
+    const plain = ['-ngl', '999', '-dev', id];
+    let found = null, speed = await bench(`${id}, as the app does it`, dir, plain);
+    // A chip that llama.cpp refuses outright needs a newer driver, not other switches.
+    if (!speed && /Unsupported device|does not support 16-bit/.test(lastReason) && !process.env.SEARCH) { console.log(`info ${id}: its driver is too old for llama.cpp`); continue; }
+    if (/^Vulkan/.test(id) && (!speed || process.env.SEARCH)) found = await search(dir, id);
+    if (speed) found = {use: [], speed};
+    if (!found) {
+      await bench(`${id}, only two layers`, dir, ['-ngl', '2', '-dev', id]);
+      const old = await runtime(OLD, abi).catch(e => { console.log(`info no older runtime: ${e.message}`); });
+      if (old) { await bench(`${id}, the engine of ${OLD}`, old, plain); shell(`rm -rf ${old}`); }
+      console.log(`info ${id}: nothing helped`); continue;
+    }
+    const {env, args} = together(found.use);
+    const right = await answers(`${id}${found.use.length ? `, ${found.use.join(' + ')}` : ''}`, dir, ['-ngl', '999', '--device', id, ...args.map(a => a === '0' ? 'off' : a)], env);
+    console.log(`info ${id}: works${found.use.length ? ` with ${found.use.join(' + ')}` : ''}, ${right ? 'right' : 'WRONG'} answers, writes ${found.speed.write.toFixed(1)} tokens/s against ${cpu ? cpu.write.toFixed(1) : '?'} on the processor`);
+  }
 }
 
 const devices = adb('devices').split('\n').slice(1).map(l => l.trim().split('\t')).filter(d => d.length === 2);
@@ -176,24 +241,6 @@ try {
   const cpu = await bench('the processor', dir, cpuArgs, {}, `${dir}/.cpu`);
   await answers('the processor', dir, ['-ngl', '0', '--device', 'none'], {}, `${dir}/.cpu`);
 
-  const listed = await run('the list of chips', dir, 'llama-server', ['--list-devices'], {}, 90);
-  const gpus = listed.text.split('\n').map(l => /^\s{2,}([A-Za-z]\w*):\s+(.+)$/.exec(l)).filter(Boolean);
-  console.log(gpus.length ? `info it finds ${gpus.map(g => `${g[1]}: ${g[2]}`).join('; ')}` : `no   it finds no graphics chip (exit ${listed.code})\n${why(listed)}`);
-  for (const l of listed.text.split('\n').filter(l => /ggml_opencl|ggml_vulkan/.test(l)).slice(0, 12)) console.log(`     ${l.slice(0, 200)}`);
-
-  for (const [, id] of gpus) {
-    const plain = ['-ngl', '999', '-dev', id];
-    let found = null, speed = await bench(`${id}, as the app does it`, dir, plain);
-    if (/^Vulkan/.test(id) && (!speed || process.env.SEARCH)) found = await search(dir, id);
-    if (speed) found = {use: [], speed};
-    if (!found) {
-      await bench(`${id}, only two layers`, dir, ['-ngl', '2', '-dev', id]);
-      const old = await runtime(OLD, abi).catch(e => { console.log(`info no older runtime: ${e.message}`); });
-      if (old) { await bench(`${id}, the engine of ${OLD}`, old, plain); shell(`rm -rf ${old}`); }
-      console.log(`info ${id}: nothing helped`); continue;
-    }
-    const {env, args} = together(found.use);
-    const right = await answers(`${id}${found.use.length ? `, ${found.use.join(' + ')}` : ''}`, dir, ['-ngl', '999', '--device', id, ...args.map(a => a === '0' ? 'off' : a)], env);
-    console.log(`info ${id}: works${found.use.length ? ` with ${found.use.join(' + ')}` : ''}, ${right ? 'right' : 'WRONG'} answers, writes ${found.speed.write.toFixed(1)} tokens/s against ${cpu ? cpu.write.toFixed(1) : '?'} on the processor`);
-  }
+  if (PARTS.includes('cores')) await cores(dir);
+  if (PARTS.includes('chip')) await chip(dir, cpu);
 } finally { shell(`rm -rf ${DIR}`); }
