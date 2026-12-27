@@ -104,8 +104,8 @@ async function wake() {
     while (needsPin() && Date.now() < end) await sleep(10_000);
   }
   shell('input keyevent KEYCODE_WAKEUP');
-  for (let i = 0; i < 8; i++) {
-    shell('wm dismiss-keyguard; true'); await sleep(1500);
+  for (let i = 0; i < 20; i++) {
+    shell('wm dismiss-keyguard; input keyevent KEYCODE_MENU; true'); await sleep(1500);
     if (!locked()) return;
   }
   // Why, without anything personal: only Android's own flags.
