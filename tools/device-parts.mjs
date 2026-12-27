@@ -7,6 +7,7 @@ import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import {fetch} from './device-http.mjs';
 
 /** What the programs say of themselves, and FFmpeg at work, with the phone's own video chip. */
 async function programs(k) {
@@ -47,7 +48,7 @@ async function shells(k) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sh-key-')), key = path.join(dir, 'k');
   try { execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'phone-test', '-f', key]); } catch { console.log('info skipped SSH: this computer has no ssh-keygen'); return; }
   const port = k.forward((await k.api('settings')).sshPort || 8022);
-  const ssh = () => execFileSync('ssh', ['-i', key, '-p', String(port), '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=no', '-o', `UserKnownHostsFile=${path.join(dir, 'hosts')}`, '-o', 'ConnectTimeout=15', 'phone@127.0.0.1', 'echo =$((6*7))='], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000});
+  const ssh = () => execFileSync('ssh', ['-i', key, '-p', String(port), '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=no', '-o', `UserKnownHostsFile=${path.join(dir, 'hosts').replaceAll('\\', '/')}`, '-o', 'ConnectTimeout=15', 'phone@127.0.0.1', 'echo =$((6*7))='], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000});
   const refused = () => { try { ssh(); return false; } catch (e) { return /Permission denied/.test(String(e.stderr)); } };
   if (!refused()) throw new Error('SSH lets a key in that nobody allowed');
   const {fingerprint} = await k.api('ssh/keys', {key: fs.readFileSync(key + '.pub', 'utf8').trim(), name: 'phone-test'});

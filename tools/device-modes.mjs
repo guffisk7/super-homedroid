@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import {authority, totp} from './device-security.mjs';
 import crypto from 'node:crypto';
+import {fetch} from './device-http.mjs';
 
 /** A text of the phone app, as its own resources have it. */
 const str = (name, locale = '') => new RegExp(`<string name="${name}">([^<]*)</string>`)

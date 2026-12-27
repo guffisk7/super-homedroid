@@ -24,6 +24,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {load} from './store.mjs';
+import {fetch} from './device-http.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkClosed, checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
 import {checkParts} from './device-parts.mjs';

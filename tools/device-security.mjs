@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import https from 'node:https';
 import tls from 'node:tls';
+import {fetch} from './device-http.mjs';
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 /** The code an authenticator app would show, [steps] times 30 seconds from now. */
