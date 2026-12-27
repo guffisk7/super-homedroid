@@ -116,7 +116,7 @@ async function wake() {
 
 /** The generated password, read from the app's own "Dashboard login" sheet. */
 async function readPassword() {
-  await tap('Password');
+  await tap('Password', 'text', 60);
   await until('the password dialog', 30, () => screen().includes('text="Dashboard login"'));
   await tap('Show password', 'content-desc', 30);
   const field = await until('the password', 30, () => {
@@ -154,9 +154,11 @@ async function answers(m) {
 }
 async function startServer() {
   await wake();
-  shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`);
-  // The screen can be redrawn under an open dialog, which closes it: then once more.
-  for (let i = 0; !password; i++) try { await readPassword(); } catch (e) { if (i === 2) throw e; shell('input keyevent KEYCODE_WAKEUP'); }
+  const open = () => shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`);
+  open();
+  // The screen can be redrawn under an open dialog, which closes it; and a phone that has only just booted may put its
+  // home screen over the app. Then once more.
+  for (let i = 0; !password; i++) try { await readPassword(); } catch (e) { if (i === 3) throw e; shell('input keyevent KEYCODE_WAKEUP'); open(); }
   // It starts by itself when the phone has only just booted.
   const button = await until('the start button', 60, () => /text="(Start|Stop) server"/.exec(screen()));
   if (button[1] === 'Start') await tap('Start server');
