@@ -17,7 +17,7 @@ async function programs(k) {
   const said = {Caddy: /^(v[\d.]+|unknown|\(devel\))/m.exec(run('libcaddy.so version'))?.[0], cloudflared: /version ([\d.]+)/.exec(run('libcloudflared.so --version'))?.[1], FFmpeg: /ffmpeg version (\S+)/.exec(run('libffmpeg.so -hide_banner -version'))?.[1]};
   for (const [name, version] of Object.entries(said)) if (!version) throw new Error(`${name} doesn't start: ${run(`lib${name.toLowerCase()}.so ${name === 'Caddy' ? 'version' : '-version'}`).trim().slice(0, 300)}`);
   console.log(`ok   ${Object.entries(said).map(x => x.join(' ')).join(', ')} start`);
-  const out = run('libffmpeg.so -hide_banner -f lavfi -i testsrc=duration=4:size=1280x720:rate=30 -pix_fmt nv12 -c:v h264_mediacodec -b:v 2M -f null -');
+  const out = run('libffmpeg.so -hide_banner -f rawvideo -pix_fmt nv12 -s 1280x720 -r 30 -i /dev/zero -frames:v 120 -c:v h264_mediacodec -b:v 2M -f null -');
   const frames = [...out.matchAll(/frame=\s*(\d+)/g)].at(-1)?.[1];
   if (Number(frames) >= 110) console.log(`ok   FFmpeg made ${frames} pictures of H.264 with the phone's video chip (${/speed=\s*([\d.]+x)/.exec(out.split('frame=').at(-1))?.[1]})`);
   else throw new Error(`FFmpeg with the video chip: ${out.trim().split('\n').slice(-6).join(' | ').slice(0, 500)}`);
