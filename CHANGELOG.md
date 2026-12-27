@@ -2,6 +2,12 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.1.2 (2026-12-27)
+
+- Settings, on the phone and in the dashboard, links to a page on how to support the project. Everything stays free, and
+  nothing asks for money while you use it.
+- A new guide to the warnings Android may show when you install the app.
+
 ## 0.1.1 (2026-12-27)
 
 - Home lists what is left to set up: background running, HTTPS, two-step login and backups. Each line goes away once

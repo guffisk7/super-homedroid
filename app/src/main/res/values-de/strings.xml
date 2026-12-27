@@ -347,6 +347,9 @@
     <string name="settings_days_weekends">Wochenenden</string>
     <string name="settings_hours_short">%1$d Std.</string>
     <string name="settings_version">Super Homedroid %1$s\nDein altes Handy, jetzt ein Home-Server.</string>
+    <string name="settings_support">Projekt unterstützen</string>
+    <string name="settings_support_body">Kostenlos und ohne Werbung. So kannst du helfen.</string>
+    <string name="settings_support_no_browser">Installiere einen Browser, um diese Seite zu öffnen</string>
     <string name="settings_credit">Basiert auf Homedroid von Sudipta Goswami und Mitwirkenden.\nFreie Software unter der GPL-3.0. Nicht mit Homedroid verbunden.</string>
     <string name="settings_burn_in_on_body">Eine unberührte Übersicht wird zu einer gedimmten Uhr, die sich jede Minute bewegt</string>
     <string name="settings_burn_in_off_body">Aus: Die Übersicht bleibt unverändert, solange der Bildschirm an ist</string>

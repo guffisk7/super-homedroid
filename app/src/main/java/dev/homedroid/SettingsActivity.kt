@@ -244,6 +244,10 @@ class SettingsActivity : MobileActivity() {
         about.item(modulesWindow.view)
         modulesDays = design.listRow(Icon.Calendar, getString(R.string.settings_modules_days), null) { editUpdateDays() }
         about.item(modulesDays.view)
+        about.item(design.listRow(Icon.Heart, getString(R.string.settings_support), getString(R.string.settings_support_body), Trailing.External) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_PAGE))) }
+                .onFailure { design.snackbar(getString(R.string.settings_support_no_browser)) }
+        }.view)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         page.addView(design.text(getString(R.string.settings_version, version), TypeStyle.BodySmall, p.onSurfaceVariant).apply {
             gravity = android.view.Gravity.CENTER
@@ -709,6 +713,7 @@ class SettingsActivity : MobileActivity() {
     }
 
     private companion object {
+        private const val SUPPORT_PAGE = "https://github.com/guffisk7/super-homedroid/blob/main/docs/supporting.md"
         const val DEFAULT_SSH = Config.DEFAULT_SSH_PORT
         const val REQUEST_REPEATER = 77
     }

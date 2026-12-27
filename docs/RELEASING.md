@@ -16,4 +16,6 @@ a real test phone (`tools/connect-phone.cmd`, `tools/device-smoke.mjs`).
 4. Push the tag `v<version>`, or publish an empty release with that new tag on GitHub: the workflow adds the files
    and the notes. GitHub Actions builds, signs and publishes the release.
 
+Android asks for the app to be registered with Google once: see [google-registration.md](google-registration.md).
+
 [UPSTREAM.md](UPSTREAM.md) explains how new Homedroid releases are merged.

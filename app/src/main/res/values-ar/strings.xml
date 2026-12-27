@@ -362,6 +362,9 @@
     <string name="settings_days_weekends">عطلة نهاية الأسبوع</string>
     <string name="settings_hours_short">%1$d س</string>
     <string name="settings_version">Super Homedroid %1$s\nهاتفك القديم صار خادمًا منزليًا.</string>
+    <string name="settings_support">ادعم المشروع</string>
+    <string name="settings_support_body">مجاني وبلا إعلانات. اعرف كيف يمكنك المساعدة.</string>
+    <string name="settings_support_no_browser">ثبّت متصفحًا لفتح هذه الصفحة</string>
     <string name="settings_credit">مبني على Homedroid من تطوير Sudipta Goswami والمساهمين.\nبرنامج حر برخصة GPL-3.0. لا يتبع مشروع Homedroid.</string>
     <string name="settings_burn_in_on_body">صفحة «نظرة عامة» غير الملموسة تتحول إلى ساعة خافتة تتحرك كل دقيقة</string>
     <string name="settings_burn_in_off_body">متوقفة: تبقى صفحة «نظرة عامة» كما هي ما دامت الشاشة مضاءة</string>
