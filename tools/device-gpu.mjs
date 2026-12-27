@@ -6,6 +6,8 @@
 //
 //   RELEASE      whose AI runtime to test (default v0.1.4)
 //   OLD_RELEASE  whose runtime to compare with when nothing helps (default v0.1.3, with llama.cpp v0.5.0)
+//   TRY_SECONDS  the longest one measurement may take (default 300)
+//   LLAMA_ENV    more switches for llama.cpp on every run, as A=1,B=2
 //   SEARCH       1: try every switch also when the chip works without any
 //   ANDROID_SERIAL   which device, when several are connected
 //
@@ -25,6 +27,7 @@ const REPO = 'guffisk7/super-homedroid', RELEASE = process.env.RELEASE || 'v0.1.
 const DIR = '/data/local/tmp/sh-gpu', PORT = 18099;
 const MODEL = {url: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
   bytes: 491400032, sha256: '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db'};
+const SECONDS = Number(process.env.TRY_SECONDS || 300), ALWAYS = Object.fromEntries((process.env.LLAMA_ENV || '').split(',').filter(Boolean).map(x => x.split('=')));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const adb = (...a) => execFileSync('adb', a, {encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe']}).replaceAll('\r', '');
 const shell = command => { try { return adb('shell', command); } catch (e) { return String(e.stdout || ''); } };
@@ -60,7 +63,7 @@ async function runtime(release, abi) {
 
 /** The app's own way to start a runtime program (LlamaRuntime.argv), with llama.cpp's switches [env] in front. */
 const command = (dir, program, args, env = {}) => [`/system/bin/env LD_LIBRARY_PATH=${dir}:/vendor/lib64:/system/lib64`,
-  ...Object.entries(env).map(([k, v]) => `${k}=${v}`), process64 ? '/system/bin/linker64' : '/system/bin/linker', `${dir}/${program}`, ...args].join(' ');
+  ...Object.entries({...ALWAYS, ...env}).map(([k, v]) => `${k}=${v}`), process64 ? '/system/bin/linker64' : '/system/bin/linker', `${dir}/${program}`, ...args].join(' ');
 let process64 = true, tries = 0;
 
 /** Runs a program to its end; its whole output goes to a file of its own. */
@@ -84,8 +87,8 @@ const why = r => r.text.split('\n').filter(l => l.trim() && !/^(load_backend|EXI
   .slice(-6).map(l => `       ${l.slice(0, 220)}`).join('\n');
 
 /** llama-bench as the app runs it, only shorter; null when it failed. */
-async function bench(label, dir, args, env = {}, seconds = 300, cwd = dir) {
-  const r = await run(label, dir, 'llama-bench', ['-m', `${DIR}/model.gguf`, '-p', '128', '-n', '24', '-r', '1', '-o', 'json', ...args], env, seconds, cwd);
+async function bench(label, dir, args, env = {}, cwd = dir) {
+  const r = await run(label, dir, 'llama-bench', ['-m', `${DIR}/model.gguf`, '-p', '128', '-n', '24', '-r', '1', '-o', 'json', ...args], env, SECONDS, cwd);
   let speed = null;
   if (r.code === 0) try {
     // The rows are the last thing it prints that starts a line with [.
@@ -113,10 +116,9 @@ async function answers(label, dir, args, env = {}, cwd = dir) {
         body: JSON.stringify({temperature: 0, max_tokens: 40, messages: [{role: 'user', content}]})});
       const j = await r.json(); return (j.choices?.[0]?.message?.content || JSON.stringify(j).slice(0, 200)).trim();
     };
-    const shop = ['12 apples', '3 lemons', '40 nails', '7 candles', '2 brushes', '9 plates', '5 ropes', '1 ladder', '30 screws', '4 buckets', '8 spoons', '6 lamps'];
     const one = await ask('What is the capital of France? Answer in one sentence.');
-    const two = await ask(`This is what is in the shed. ${shop.map((s, i) => `Shelf ${i + 1} holds ${s}.`).join(' ')} ${'The shed is dry, the door is locked and the key hangs by the stairs. '.repeat(6)}How many candles are in the shed? Answer with the number only.`);
-    const right = /Paris/.test(one) && /\b7\b|seven/i.test(two);
+    const two = await ask(`Read this. ${'The house stands by the river, and the shed behind it is dry and full of tools. '.repeat(4)}The cat in the house is called Milo. ${'The door of the shed is locked, and the key hangs by the stairs. '.repeat(8)}What is the name of the cat?`);
+    const right = /Paris/.test(one) && /Milo/i.test(two);
     console.log(`${right ? 'ok  ' : 'no  '} ${label}, its answers: "${one.replace(/\s+/g, ' ').slice(0, 120)}" / "${two.replace(/\s+/g, ' ').slice(0, 80)}"`);
     return right;
   } catch (e) { console.log(`no   ${label}, its answers: ${e.message}`); return false; }
@@ -169,7 +171,7 @@ try {
   // As the app does it: a run on the processor starts where only the processor's own parts are found.
   shell(`mkdir -p ${dir}/.cpu && cd ${dir}/.cpu && ln -s ../libggml-cpu*.so .`);
   const cpuArgs = ['-ngl', '0', '-dev', 'none'];
-  const cpu = await bench('the processor', dir, cpuArgs, {}, 300, `${dir}/.cpu`);
+  const cpu = await bench('the processor', dir, cpuArgs, {}, `${dir}/.cpu`);
   await answers('the processor', dir, ['-ngl', '0', '--device', 'none'], {}, `${dir}/.cpu`);
 
   const listed = await run('the list of chips', dir, 'llama-server', ['--list-devices'], {}, 90);

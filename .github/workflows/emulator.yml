@@ -153,7 +153,8 @@ jobs:
           PARTS: ${{ inputs.parts && '1' || '' }}
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}
         run: |
-          if [ "$MODE" = gpu ]; then SEARCH=1 node tools/device-gpu.mjs "$RUNNER_TEMP/emulator" && rm -f "$RUNNER_TEMP"/emulator/*.gguf "$RUNNER_TEMP"/emulator/*.tar.gz; exit; fi
+          # The virtual phone's chip is only pretended, so llama.cpp has to be told to take it.
+          if [ "$MODE" = gpu ]; then SEARCH=1 TRY_SECONDS=60 LLAMA_ENV=GGML_VK_VISIBLE_DEVICES=0 node tools/device-gpu.mjs "$RUNNER_TEMP/emulator" && rm -f "$RUNNER_TEMP"/emulator/*.gguf "$RUNNER_TEMP"/emulator/*.tar.gz; exit; fi
           export APK="$(ls "$RUNNER_TEMP"/apk/*.apk)"
           node tools/device-smoke.mjs "$RUNNER_TEMP/emulator" "$APPS"
 
