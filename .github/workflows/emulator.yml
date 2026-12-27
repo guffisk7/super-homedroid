@@ -9,7 +9,7 @@ on:
         description: Store apps to install (ids separated by spaces; empty for all)
         default: ""
       apk_run:
-        description: Reuse the APK of this earlier Emulator run (its number in the address) instead of building one
+        description: Reuse the APK of this earlier Emulator run (its number in the address), or of a release (v0.1.4), instead of building one
         default: ""
       parts:
         description: Also try Tailscale, SSH, FFmpeg and a small AI model
@@ -104,7 +104,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           APK_RUN: ${{ inputs.apk_run || github.run_id }}
-        run: gh run download "$APK_RUN" --name emulator-apk --dir "$RUNNER_TEMP/apk"
+        run: |
+          case "$APK_RUN" in
+            v*) cd "$(mktemp -d)" && gh release download "$APK_RUN" --repo "$GITHUB_REPOSITORY" --pattern '*-x86_64.apk' --pattern SHA256SUMS
+                sha256sum -c --ignore-missing SHA256SUMS && mkdir -p "$RUNNER_TEMP/apk" && mv -- *.apk "$RUNNER_TEMP/apk/" ;;
+            *) gh run download "$APK_RUN" --name emulator-apk --dir "$RUNNER_TEMP/apk" ;;
+          esac
 
       # The runner's disk is nearly full of toolchains this job doesn't use.
       - name: Make room for the virtual phone
