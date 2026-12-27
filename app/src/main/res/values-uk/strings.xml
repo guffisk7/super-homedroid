@@ -332,6 +332,9 @@
     <string name="settings_days_weekends">Вихідні</string>
     <string name="settings_hours_short">%1$d год</string>
     <string name="settings_version">Super Homedroid %1$s\nВаш старий телефон, тепер домашній сервер.</string>
+    <string name="settings_support">Підтримати проєкт</string>
+    <string name="settings_support_body">Безкоштовно й без реклами. Дізнайтеся, як допомогти.</string>
+    <string name="settings_support_no_browser">Встановіть браузер, щоб відкрити цю сторінку</string>
     <string name="settings_credit">Засновано на Homedroid, автори: Sudipta Goswami та учасники проєкту.\nВільне ПЗ за ліцензією GPL-3.0. Не повʼязано з Homedroid.</string>
     <string name="settings_burn_in_on_body">Незайманий «Огляд» перетворюється на тьмяний годинник, що рухається щохвилини</string>
     <string name="settings_burn_in_off_body">Вимкнено: «Огляд» залишається без змін, поки екран увімкнено</string>

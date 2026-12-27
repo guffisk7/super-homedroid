@@ -160,6 +160,8 @@ project counts. [How that works, and how to add an app](store/README.md).
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build it, work on the dashboard without a phone, add an app or
 translate it. Security problems go [here](SECURITY.md) instead.
 
+It is free, without ads or locked features. [How to support the project](docs/supporting.md).
+
 ## Credits and licence
 
 Super Homedroid is an independent fork of [Homedroid](https://github.com/sudiptacmd/homedroid) by **Sudipta Goswami** and

@@ -349,6 +349,9 @@
     <string name="settings_days_weekends">Fines de semana</string>
     <string name="settings_hours_short">%1$d h</string>
     <string name="settings_version">Super Homedroid %1$s\nTu antiguo teléfono, ahora un servidor doméstico.</string>
+    <string name="settings_support">Apoya el proyecto</string>
+    <string name="settings_support_body">Gratis y sin anuncios. Mira cómo puedes ayudar.</string>
+    <string name="settings_support_no_browser">Instala un navegador para abrir esta página</string>
     <string name="settings_credit">Basado en Homedroid, de Sudipta Goswami y colaboradores.\nSoftware libre bajo la GPL-3.0. Sin vinculación con Homedroid.</string>
     <string name="settings_burn_in_on_body">Si no tocas Resumen, se convierte en un reloj tenue que se mueve cada minuto</string>
     <string name="settings_burn_in_off_body">Desactivado: Resumen no cambia mientras la pantalla esté encendida</string>

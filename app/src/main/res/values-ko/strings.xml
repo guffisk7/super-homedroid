@@ -322,6 +322,9 @@
     <string name="settings_days_weekends">주말</string>
     <string name="settings_hours_short">%1$d시간</string>
     <string name="settings_version">Super Homedroid %1$s\n쓰지 않던 휴대폰이 홈 서버가 됩니다.</string>
+    <string name="settings_support">프로젝트 후원하기</string>
+    <string name="settings_support_body">무료이며 광고가 없습니다. 도울 방법을 확인하세요.</string>
+    <string name="settings_support_no_browser">이 페이지를 열려면 브라우저를 설치하세요</string>
     <string name="settings_credit">Sudipta Goswami와 기여자들이 만든 Homedroid를 기반으로 합니다.\nGPL-3.0 자유 소프트웨어이며 Homedroid와 제휴 관계가 없습니다.</string>
     <string name="settings_burn_in_on_body">개요 화면을 건드리지 않으면 1분마다 움직이는 어두운 시계로 바뀝니다</string>
     <string name="settings_burn_in_off_body">꺼짐: 화면이 켜져 있는 동안 개요 화면이 그대로 유지됩니다</string>

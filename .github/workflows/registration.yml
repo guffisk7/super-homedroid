@@ -1,0 +1,40 @@
+name: Google registration
+
+# An empty APK with the release key and the snippet from Google's Android Developer Console, to prove that the same
+# person holds both (docs/google-registration.md). Started by hand; nothing is published.
+on:
+  workflow_dispatch:
+    inputs:
+      snippet:
+        description: The snippet the Android Developer Console shows
+        required: true
+      rehearse:
+        description: Try it with a throwaway key
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Make the APK
+        env:
+          SNIPPET: ${{ inputs.snippet }}
+          REHEARSE: ${{ inputs.rehearse && '1' || '' }}
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+        run: sh tools/registration-apk.sh "$RUNNER_TEMP/out"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: registration-apk
+          path: ${{ runner.temp }}/out/super-homedroid-registration.apk
+          retention-days: 3
+          if-no-files-found: error

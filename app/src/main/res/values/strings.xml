@@ -349,6 +349,9 @@
     <string name="settings_days_weekends">Weekends</string>
     <string name="settings_hours_short">%1$d h</string>
     <string name="settings_version">Super Homedroid %1$s\nYour old phone, now a home server.</string>
+    <string name="settings_support">Support the project</string>
+    <string name="settings_support_body">Free, without ads. See how you can help.</string>
+    <string name="settings_support_no_browser">Install a browser to open this page</string>
     <string name="settings_credit">Based on Homedroid by Sudipta Goswami and contributors.\nFree software under GPL-3.0. Not affiliated with Homedroid.</string>
     <string name="settings_burn_in_on_body">An untouched Overview turns into a dim clock that moves every minute</string>
     <string name="settings_burn_in_off_body">Off: the Overview stays as it is while the screen is on</string>

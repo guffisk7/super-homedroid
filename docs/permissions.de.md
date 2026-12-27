@@ -64,7 +64,7 @@ Ausnahme, Pakete installieren, Zugriff auf alle Dateien), sind unverändert. Was
 Super Homedroid fragt nicht nach Kontakten, SMS, Anrufliste, Bedienungshilfen, Geräteadministrator, Nutzungszugriff,
 Überlagerung („über anderen Apps einblenden“), VPN oder `QUERY_ALL_PACKAGES`. Die geplanten optionalen Root-Funktionen rufen nur
 ein `su` auf, das du bereits installiert hast; Super Homedroid liefert nie `su` oder einen Exploit mit
-(siehe [Google Play Protect](guides/play-protect.de.md)).
+(siehe [Google Play Protect](guides/play-protect.md)).
 
 ## Eine Berechtigung später widerrufen
 

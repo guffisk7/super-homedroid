@@ -340,6 +340,9 @@
     <string name="settings_days_weekends">Fins de semana</string>
     <string name="settings_hours_short">%1$d h</string>
     <string name="settings_version">Super Homedroid %1$s\nSeu celular antigo, agora um servidor doméstico.</string>
+    <string name="settings_support">Apoie o projeto</string>
+    <string name="settings_support_body">Gratuito e sem anúncios. Veja como ajudar.</string>
+    <string name="settings_support_no_browser">Instale um navegador para abrir esta página</string>
     <string name="settings_credit">Baseado no Homedroid, de Sudipta Goswami e colaboradores.\nSoftware livre sob a GPL-3.0. Sem vínculo com o Homedroid.</string>
     <string name="settings_burn_in_on_body">Uma Visão geral sem toques vira um relógio apagado que se move a cada minuto</string>
     <string name="settings_burn_in_off_body">Desligado: a Visão geral fica como está enquanto a tela está ligada</string>
