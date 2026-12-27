@@ -1,5 +1,5 @@
 // Gets the APK for a phone from the newest build of main (.github/workflows/build.yml), for tools/device-smoke.mjs.
-// Downloads are kept, so trying the same build again costs nothing. Needs GH_TOKEN with read access to Actions.
+// Downloads are kept, so trying the same build again costs nothing. Needs GH_TOKEN with read access to Actions, but not for a release.
 import {execFileSync} from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 
 /** The path of the APK for [abi]. BUILD_RUN picks another build than the newest good one, or a release: v0.1.0. */
 export async function fetchApk(abi) {
-  const repo = process.env.GITHUB_REPOSITORY || 'guffisk7/super-homedroid', headers = {Authorization: `Bearer ${process.env.GH_TOKEN}`, 'X-GitHub-Api-Version': '2022-11-28'};
+  const repo = process.env.GITHUB_REPOSITORY || 'guffisk7/super-homedroid', headers = {'X-GitHub-Api-Version': '2022-11-28', ...(process.env.GH_TOKEN ? {Authorization: `Bearer ${process.env.GH_TOKEN}`} : {})};
   const get = async route => {
     const r = await fetch(`https://api.github.com/repos/${repo}/actions/${route}`, {headers});
     if (!r.ok) throw new Error(`GitHub: ${route}: HTTP ${r.status}`);

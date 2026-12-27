@@ -11,6 +11,10 @@ on:
       apk_run:
         description: Reuse the APK of this earlier Emulator run (its number in the address) instead of building one
         default: ""
+      parts:
+        description: Also try Tailscale, SSH, FFmpeg and a small AI model
+        type: boolean
+        default: false
       mode:
         description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log"
         type: choice
@@ -135,6 +139,7 @@ jobs:
           APPS: ${{ inputs.apps }}
           IDLE_MIN: 2
           MODE: ${{ inputs.mode }}
+          PARTS: ${{ inputs.parts && '1' || '' }}
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}
         run: |
           export APK="$(ls "$RUNNER_TEMP"/apk/*.apk)"

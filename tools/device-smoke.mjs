@@ -13,6 +13,8 @@
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
 //   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
+//   PARTS        1: also try the programs inside the app on this phone's processor: Tailscale, SSH, FFmpeg and a small
+//                AI model, which the phone downloads (470 MB, over Wi-Fi only) and deletes again
 //   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; apps: the Apps screen in every language,
 //                with the first of the apps installed; unplug: install the apps, start
 //                writing down the battery and stop there, for pulling the cable; replug: read what was written;
@@ -24,6 +26,7 @@ import path from 'node:path';
 import {load} from './store.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkClosed, checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
+import {checkParts} from './device-parts.mjs';
 import {androidsNotes, appsScreens, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
 const MODE = process.env.MODE || 'smoke';
@@ -114,6 +117,12 @@ async function wake() {
   throw new Error(`the phone is locked: turn its screen lock off for the tests, or unlock it and run this again (${flags.join(', ')})`);
 }
 
+/** Whether the app's window in front stays out of screenshots and the app switcher (FLAG_SECURE). */
+function onlyHere() {
+  let ours = false;
+  return tryShell('dumpsys window windows').split('\n').some(l => { if (/Window #\d+ /.test(l)) ours = l.includes(PKG); return ours && /\bfl=.*\bSECURE\b|\bSECURE\b.*\bpfl=/.test(l); });
+}
+
 /** The generated password, read from the app's own "Dashboard login" sheet. */
 async function readPassword() {
   await tap('Password', 'text', 60);
@@ -126,6 +135,7 @@ async function readPassword() {
     // Never the text itself: this is printed.
     throw new Error(`field: ${edit.replace(/text="([^"]*)"/, (_, t) => `text=(${t.length} characters)`)}; buttons: ${nodes.map(n => /content-desc="([^"]+)"/.exec(n)?.[1]).filter(Boolean).join(' | ')}`);
   });
+  if (!onlyHere()) { failed.push('screenshots'); console.log('FAIL a password in plain sight can be photographed by other apps'); }
   password = field[1].replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&');
   if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${password}`);
   shell('input keyevent KEYCODE_BACK'); await sleep(1000);
@@ -134,8 +144,8 @@ async function readPassword() {
 /** A free port on this computer that leads to [port] on the phone: the computer may use that number itself. */
 const forward = port => Number(adb('forward', 'tcp:0', `tcp:${port}`).trim());
 
-async function api(route, body) {
-  const r = await fetch(`http://127.0.0.1:${dashboard}/api/${route}`, {method: body ? 'POST' : 'GET', headers: {cookie, 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: body && JSON.stringify(body)});
+async function api(route, body, method = body ? 'POST' : 'GET') {
+  const r = await fetch(`http://127.0.0.1:${dashboard}/api/${route}`, {method, headers: {cookie, 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: body && JSON.stringify(body)});
   const text = await r.text();
   if (!r.ok) throw new Error(`${route}: HTTP ${r.status} ${text.slice(0, 200)}`);
   // A new session after logging in, and after turning two-step login on.
@@ -178,7 +188,7 @@ const wanted = load().filter(m => !ids.length || ids.includes(m.id)), failed = [
 fs.mkdirSync(out, {recursive: true});
 /** Undoes a forced sleep: safe to call at any time. */
 const awake = () => { tryShell('dumpsys deviceidle unforce; dumpsys battery reset'); };
-const kit = {pkg: PKG, shell, tryShell, screen, tap, shot, until, sleep, api, awake, password: () => password, dashboard: () => dashboard, clock: () => Date.now()};
+const kit = {pkg: PKG, shell, tryShell, screen, tap, shot, until, sleep, api, awake, password: () => password, cookie: () => cookie, dashboard: () => dashboard, forward, job, clock: () => Date.now()};
 /** Installs [m] and waits for it, without the closer look the smoke test takes. */
 async function add(m) { await api(`modules/${m.id}/install`, {}); await job(`installing ${m.name}`, 45); await answers(m); console.log(`ok   ${m.id}: installed and answers`); }
 
@@ -317,6 +327,7 @@ try {
     if ((await find(m.id)).installed) throw new Error(`${m.id} is still installed`);
     console.log(`ok   ${m.id}: removed`);
   }
+  if (process.env.PARTS === '1') failed.push(...await checkParts(kit));
   shell(`am start -W -n ${PKG}/dev.homedroid.MainActivity`); await sleep(4000); shot('home-with-apps');
 
   // In a drawer with the screen off is how an old phone spends its life, and when Android likes to stop things.
