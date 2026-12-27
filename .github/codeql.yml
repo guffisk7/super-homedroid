@@ -1,0 +1,10 @@
+# What the code scan (workflows/security.yml) looks at. It should list real problems only, so that a new one stands out.
+queries:
+  - uses: security-extended
+# Never shipped, and full of texts that only look like filters and addresses.
+paths-ignore:
+  - tests
+query-filters:
+  # "A file's content is sent somewhere" and "a download is saved": what the tools for tests and releases are for.
+  - exclude:
+      id: [js/file-access-to-http, js/http-to-file-access]

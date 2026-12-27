@@ -721,7 +721,7 @@ function repeaterState() {
   return {enabled: false, state: 'off', message: '', name: 'DIRECT-hd-SuperHomedroid', passphrase: 'k3Fm-9tQw-Zx7R', band: 'auto', allowLan: false, permission: true, supported: true, stationKept: true,
     clients: [], traffic: {bytesUp: 0, bytesDown: 0, connections: 0, totalConnections: 0}, timer: null};
 }
-const escapeWifi = s => s.replace(/([\;,:"])/g, '\\$1');
+const escapeWifi = s => s.replace(/([\\;,:"])/g, '\\$1');
 function repeaterJson(x) {
   const r = x.repeater, running = r.state === 'running', addr = running ? '192.168.49.1' : '';
   if (running) { const t = r.traffic, n = r.clients.length; t.bytesUp += n * (30000 + crypto.randomInt(90000)); t.bytesDown += n * (200000 + crypto.randomInt(900000)); t.connections = n ? 3 + crypto.randomInt(9) : 0; t.totalConnections += n ? crypto.randomInt(6) : 0; }

@@ -21,7 +21,7 @@ export async function fetchApk(abi) {
   const all = (await (await get(`runs/${run}/artifacts`)).json()).artifacts.filter(a => !a.expired);
   const artifact = all.find(a => a.name === `apk-${abi}`) || all.find(a => a.name === 'super-homedroid-apks');
   if (!artifact) throw new Error(`build ${run} has no APK for ${abi} any more: run Build again`);
-  const root = path.join(process.env.RUNNER_TOOL_CACHE || os.tmpdir(), 'super-homedroid-apk'), dir = path.join(root, String(artifact.id));
+  const root = path.join(process.env.RUNNER_TOOL_CACHE || path.join(os.homedir(), '.cache'), 'super-homedroid-apk'), dir = path.join(root, String(artifact.id));
   if (!fs.existsSync(dir)) {
     fs.rmSync(root, {recursive: true, force: true}); // one build is enough to keep
     const tmp = dir + '.part', zip = path.join(tmp, 'a.zip');
@@ -55,7 +55,7 @@ async function fromRelease(repo, tag, abi, headers) {
   const apk = await read(new RegExp(`${abi}.*\\.apk$`)), sums = (await read(/^SHA256SUMS$/)).bytes.toString();
   const sum = crypto.createHash('sha256').update(apk.bytes).digest('hex');
   if (!sums.split('\n').some(l => l.startsWith(sum) && l.trim().endsWith(apk.name))) throw new Error(`${apk.name} is not the file in SHA256SUMS`);
-  const file = path.join(process.env.RUNNER_TEMP || os.tmpdir(), apk.name);
+  const file = path.join(fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'apk-')), apk.name); // a folder nobody else can have prepared
   fs.writeFileSync(file, apk.bytes);
   console.log(`info ${apk.name} from release ${tag}, SHA-256 ${sum}`);
   return file;

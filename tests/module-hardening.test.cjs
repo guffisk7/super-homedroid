@@ -111,7 +111,7 @@ test('Immich Postgres refuses password-less loopback, for new and existing data 
   // The sed rule rewrites loopback trust lines only, and is idempotent.
   const rule = /sed -E '([^']+)'/.exec(sh)[1];
   const [, from, to] = /^s,(.*),(.*),$/.exec(rule);
-  const re = new RegExp(from.replace(/\[\[:space:\]\]/g, '\\s').replace(/^\^/, '^'));
+  const re = new RegExp(from.replace(/\[\[:space:\]\]/g, '\\s'));
   const fix = l => l.replace(re, to.replace('\\1', '$1'));
   assert.equal(fix('host    all             all             127.0.0.1/32            trust'), 'host    all             all             127.0.0.1/32            md5');
   assert.equal(fix('host    all             all             ::1/128                 trust'), 'host    all             all             ::1/128                 md5');

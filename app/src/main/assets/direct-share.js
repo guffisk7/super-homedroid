@@ -312,7 +312,8 @@ async function diskSink(entries) {
 function storageWorker() {
   let handle;
   let offset = 0;
-  self.onmessage = async ({data: {type, directory, name, data}}) => {
+  self.onmessage = async ({origin, data: {type, directory, name, data}}) => {
+    if (origin) return; // only the page that made this worker writes to it, and its messages carry no origin
     try {
       if (type === 'open') {
         const root = await navigator.storage.getDirectory();
