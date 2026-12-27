@@ -64,7 +64,7 @@ async function runtime(release, abi) {
 /** The app's own way to start a runtime program (LlamaRuntime.argv), with llama.cpp's switches [env] in front. */
 const command = (dir, program, args, env = {}) => [`/system/bin/env LD_LIBRARY_PATH=${dir}:/vendor/lib64:/system/lib64`,
   ...Object.entries({...ALWAYS, ...env}).map(([k, v]) => `${k}=${v}`), process64 ? '/system/bin/linker64' : '/system/bin/linker', `${dir}/${program}`, ...args].join(' ');
-let process64 = true, tries = 0;
+let process64 = true, tries = 0, lastReason = '';
 
 /** Runs a program to its end; its whole output goes to a file of its own. */
 async function run(label, dir, program, args, env, seconds, cwd = dir) {
@@ -91,12 +91,14 @@ async function bench(label, dir, args, env = {}, cwd = dir) {
   const r = await run(label, dir, 'llama-bench', ['-m', `${DIR}/model.gguf`, '-p', '128', '-n', '24', '-r', '1', '-o', 'json', ...args], env, SECONDS, cwd);
   let speed = null;
   if (r.code === 0) try {
-    // The rows are the last thing it prints that starts a line with [.
-    const rows = JSON.parse(r.text.slice(r.text.search(/^\[/m), r.text.lastIndexOf(']') + 1));
+    // Log lines can stand before, after and between the rows (LlamaBackendsCore.benchJson).
+    const lines = r.text.split('\n'), rows = JSON.parse(lines.slice(lines.findIndex(l => l.trim() === '[')).filter(l => /^\s*[[\]{}",]/.test(l)).join('\n'));
     speed = {read: rows.find(x => x.n_prompt > 0)?.avg_ts, write: rows.find(x => x.n_gen > 0)?.avg_ts};
   } catch { r.text += '\nits results could not be read'; }
+  // Mostly the same words again; the files have them all.
+  const reason = speed ? '' : why(r), again = reason === lastReason; if (reason) lastReason = reason;
   console.log(speed ? `ok   ${label}: reads ${speed.read.toFixed(1)}, writes ${speed.write.toFixed(1)} tokens/s (${r.seconds} s)`
-    : `no   ${label}: ${r.code === 137 ? `stopped after ${r.seconds} s` : `exit ${r.code} after ${r.seconds} s`}\n${why(r)}`);
+    : `no   ${label}: ${r.code === 137 ? `stopped after ${r.seconds} s` : `exit ${r.code} after ${r.seconds} s`}${again ? ', for the same reason' : `\n${reason}`}`);
   return speed;
 }
 

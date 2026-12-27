@@ -237,17 +237,19 @@ class LlamaRuntime(context: Context) {
      */
     fun bench(model: File, log: (String) -> Unit): JSONObject {
         val result = JSONObject().put("model", model.name).put("bytes", model.length()).put("at", System.currentTimeMillis())
+        var why = ""
         fun one(label: String, args: List<String>, cpuOnly: Boolean = false): JSONObject? {
             log("Benchmarking on $label…")
             val (rc, out) = run("llama-bench", listOf("-m", model.absolutePath, "-p", "128", "-n", "48", "-r", "2", "-o", "json") + args, 900, cpuOnly)
             if (rc != 0) {
+                why = LlamaBackendsCore.failureReason(rc, out)
                 // The cause is rarely on the last line (backend loading is logged after it).
                 log("  $label failed (exit $rc):")
                 out.lines().filter { it.isNotBlank() && !it.startsWith("load_backend:") }.takeLast(8).forEach { log("    $it") }
                 if (!cpuOnly && LlamaBackendsCore.gpuUnsupported(rc, out)) log("  This phone's GPU driver is too old for llama.cpp; the model will run on the CPU.")
                 return null
             }
-            val rows = try { JSONArray(out.substring(out.indexOf('['))) } catch (_: Exception) { log("  couldn't read the results"); return null }
+            val rows = try { JSONArray(LlamaBackendsCore.benchJson(out)!!) } catch (_: Exception) { why = "unreadable results"; log("  couldn't read the results"); return null }
             var pp = 0.0; var tg = 0.0
             for (i in 0 until rows.length()) {
                 val row = rows.getJSONObject(i)
@@ -263,7 +265,7 @@ class LlamaRuntime(context: Context) {
             val r = one("$name ($id)", listOf("-ngl", "999", "-dev", id))
             if (r == null) {
                 // Old GPU drivers can crash llama.cpp (a Mali-G72 does): never run the model there.
-                result.put("failed", (result.optJSONArray("failed") ?: JSONArray()).put(JSONObject().put("device", id).put("name", name)))
+                result.put("failed", (result.optJSONArray("failed") ?: JSONArray()).put(JSONObject().put("device", id).put("name", name).put("why", why)))
                 continue
             }
             r.put("device", id).put("name", name)

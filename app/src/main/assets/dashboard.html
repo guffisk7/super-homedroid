@@ -7663,7 +7663,7 @@ async function renderAi() {
         <button class="btn ghost sm" data-act="aiBenchmark" ${s.localModel ? '' : 'disabled'}>${icon('pulse')}Benchmark</button>
         <button class="btn ghost sm" data-act="logs" data-svc="ai-llama" data-name="AI model">${icon('logs')}Logs</button></div>
         ${s.localState === 'loading' && s.localError ? `<div class="hint">Waiting for the model: ${esc(s.localError)}</div>` : ''}
-        <div class="hint">GPU: ${s.devices.length ?s.devices.map(d => esc(d.name)).join(', ') : t('none that llama.cpp can use')}${bm?.failed?.length ? ` · <span style="color:var(--bad)">${t('%1 crashed llama.cpp in the benchmark, so models run on the CPU', bm.failed.map(x => esc(x.name)).join(', '))}</span>` : ''}${bm ? ` · ${t('Benchmark of %1:', esc(bm.model))} CPU ${speed(bm.cpu)}${bm.gpu ? `, ${esc(bm.gpu.name)} ${speed(bm.gpu)}` : ''}` : ''}</div>`);
+        <div class="hint">GPU: ${s.devices.length ?s.devices.map(d => esc(d.name)).join(', ') : t('none that llama.cpp can use')}${bm?.failed?.length ? ` · <span style="color:var(--bad)">${t('%1 crashed llama.cpp in the benchmark, so models run on the CPU', bm.failed.map(x => esc(x.name)).join(', '))}</span>${bm.failed.filter(x => x.why).map(x => ` <code dir="ltr">${esc(x.why)}</code>`).join('')}` : ''}${bm ? ` · ${t('Benchmark of %1:', esc(bm.model))} CPU ${speed(bm.cpu)}${bm.gpu ? `, ${esc(bm.gpu.name)} ${speed(bm.gpu)}` : ''}` : ''}</div>`);
   const f = $('#aiRunForm').elements;
   $('#aiRunForm').classList.toggle('hidden', !s.localSupported || !s.runtimeInstalled);
   setHTML(f.localModel, `<option value="">None</option>` + s.files.map(x => `<option value="${esc(x.file)}">${esc(x.file)} (${bytes(x.bytes)})</option>`).join(''));

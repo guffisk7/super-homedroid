@@ -53,6 +53,23 @@ class LlamaBackendsCoreTest {
         assertEquals(emptyList<String>(), LlamaBackendsCore.cpuBackendFiles(listOf("libggml-vulkan.so", "libggml-opencl.so")))
     }
 
+    @Test fun aFailedRunSaysWhy() {
+        val out = "load_backend: loaded Vulkan backend from libggml-vulkan.so\nggml_vulkan: Found 1 device\n" +
+            "ggml_vulkan: compute pipeline creation failed for mul_mat: ErrorUnknown\nlibc++abi: terminating due to uncaught exception\nAborted\n\n"
+        assertEquals("ggml_vulkan: compute pipeline creation failed for mul_mat: ErrorUnknown", LlamaBackendsCore.failureReason(134, out))
+        assertEquals("exit 139", LlamaBackendsCore.failureReason(139, "load_backend: failed to find a library\nloading the model\n"))
+        assertEquals(200, LlamaBackendsCore.failureReason(1, "error ".repeat(100)).length)
+    }
+
+    @Test fun theBenchmarkIsReadFromBetweenLogLines() {
+        val out = "driver [Adreno] 512\nload_backend: loaded CPU backend\n[\n  {\n    \"n_prompt\": 128,\nggml_vulkan: a warning [x]\n" +
+            "    \"avg_ts\": 45.5,\n    \"samples_ns\": [ 1, 2 ]\n  }\n]\nbye [now]\n"
+        val rows = org.json.JSONArray(LlamaBackendsCore.benchJson(out))
+        assertEquals(1, rows.length())
+        assertEquals(45.5, rows.getJSONObject(0).getDouble("avg_ts"), 0.0)
+        assertEquals(null, LlamaBackendsCore.benchJson("nothing [here]"))
+    }
+
     @Test fun oldVulkanDriversAreRecognised() {
         assertTrue(LlamaBackendsCore.gpuUnsupported(134, ""))
         assertTrue(LlamaBackendsCore.gpuUnsupported(1, "ggml_vulkan: Error: Vulkan 1.2 required."))

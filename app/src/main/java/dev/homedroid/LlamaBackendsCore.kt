@@ -27,6 +27,28 @@ object LlamaBackendsCore {
         exitCode == 134 || output.contains("Vulkan 1.2 required", ignoreCase = true)
 
     /**
+     * llama-bench's JSON from [output], which also holds everything the backends log, also between its lines: from the
+     * line that opens the list, only lines that can be part of it. Null when there is none.
+     */
+    fun benchJson(output: String): String? {
+        val lines = output.lines()
+        val start = lines.indexOfFirst { it.trim() == "[" }
+        if (start < 0) return null
+        return lines.drop(start).filter { it.trim().firstOrNull()?.let { c -> c in "[]{}\"," } ?: false }.joinToString("\n")
+    }
+
+    private val REASON = Regex("error|failed|abort|lost|terminat|assert|not support|out of|exceed|required", RegexOption.IGNORE_CASE)
+
+    /**
+     * The one line of a failed run's [output] that says most: the first of the last few that names an error (what
+     * follows it is usually its consequence), else the exit code. For the dashboard and for bug reports.
+     */
+    fun failureReason(exitCode: Int, output: String): String {
+        val lines = output.lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("load_backend:") && !it.startsWith("warning:") }
+        return (lines.takeLast(8).firstOrNull { REASON.containsMatchIn(it) } ?: "exit $exitCode").take(200)
+    }
+
+    /**
      * Makes [cpuDir] hold exactly the CPU backends of [runtimeDir]: a symlink to each, or, where
      * the filesystem refuses symlinks, a copy. Cheap enough to run on every reconcile: it only
      * touches what is wrong. A link that points anywhere but the current file, and a copy whose

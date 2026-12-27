@@ -106,7 +106,7 @@ async function ai(k) {
     await k.api('ai/benchmark', {}); await k.job('the AI benchmark', 25);
     const b = (await k.api('ai')).benchmark, speed = x => x ? `${x.pp?.toFixed(0)} read, ${x.tg?.toFixed(1)} written` : 'did not run';
     if (!b?.cpu) throw new Error('the AI benchmark has no result for the processor');
-    console.log(`ok   AI speed in tokens per second: processor ${speed(b.cpu)}; GPU ${speed(b.gpu)}`);
+    console.log(`ok   AI speed in tokens per second: processor ${speed(b.cpu)}; GPU ${speed(b.gpu)}${b.failed ? ` (${b.failed.map(x => `${x.name}: ${x.why || 'no reason given'}`).join('; ')})` : ''}`);
     await k.until('the model to load again', 180, async () => (await k.api('ai')).localState === 'ready');
     console.log(`ok   and it still answers after that (${(await chat())[1]} s)`);
   } finally {
