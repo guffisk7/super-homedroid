@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..b666986
 --- /dev/null
 +++ b/net/netmon/interfaces_android_fallback.go
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,278 @@
 +// Copyright (c) Tailscale Inc & contributors
 +// SPDX-License-Identifier: BSD-3-Clause
 +
@@ -37,7 +37,8 @@ index 0000000..b666986
 +// interface names, flags, and MTUs using permitted SOCK_DGRAM ioctls.
 +func init() {
 +	if runtime.GOOS == "android" {
-+		fallbackNetInterfaces = interfacesFromAddrDump
++		// Tailscale's own fallback (feature/androidbin) finds one address; this one finds them all.
++		HookInterfacesFallback.Set(interfacesFromAddrDump)
 +	}
 +}
 +
@@ -464,32 +465,3 @@ index 0000000..3c75f56
 +		t.Fatalf("interfacesFromAddrDump did not return any loopback address: %+v", ifaces)
 +	}
 +}
-diff --git a/net/netmon/state.go b/net/netmon/state.go
-index 94554dc..6b97ea3 100644
---- a/net/netmon/state.go
-+++ b/net/netmon/state.go
-@@ -820,6 +820,9 @@ func (s *State) keepInterfaceInStringSummary(ifName string) bool {
- 
- var altNetInterfaces func() ([]Interface, error)
- 
-+// fallbackNetInterfaces, if set, lists interfaces when net.Interfaces fails (see interfaces_android_fallback.go).
-+var fallbackNetInterfaces func() ([]Interface, error)
-+
- // RegisterInterfaceGetter sets the function that's used to query
- // the system network interfaces.
- func RegisterInterfaceGetter(getInterfaces func() ([]Interface, error)) {
-@@ -845,6 +848,14 @@ func netInterfaces() ([]Interface, error) {
- 	}
- 	ifs, err := net.Interfaces()
- 	if err != nil {
-+		if fallbackNetInterfaces != nil {
-+			// Android 11+ may refuse the netlink link dump net.Interfaces needs.
-+			ret, ferr := fallbackNetInterfaces()
-+			if ferr == nil {
-+				return ret, nil
-+			}
-+			return nil, fmt.Errorf("%w (android fallback: %v)", err, ferr)
-+		}
- 		return nil, err
- 	}
- 	ret := make([]Interface, len(ifs))

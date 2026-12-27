@@ -35,10 +35,6 @@ patchdeps() {
 patchdeps caddy "$work/caddy-$CADDY_VERSION"
 patchdeps cloudflared "$work/cloudflared-$CLOUDFLARED_VERSION"
 patchdeps tailscaled "$work/tailscale-$TAILSCALE_VERSION"
-(cd "$work/caddy-$CADDY_VERSION" && {
-  patch="$here/patches/caddy-cel-v2.patch"
-  if ! git apply --reverse --check "$patch" 2>/dev/null; then git apply "$patch"; fi
-})
 (cd "$work/tailscale-$TAILSCALE_VERSION" && {
   for name in tailscale-local-port-map tailscale-android-interfaces; do
     patch="$here/patches/$name.patch"
