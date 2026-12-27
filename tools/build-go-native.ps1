@@ -21,9 +21,9 @@ function Apply-Patch([string]$file, [string]$what) {
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $sources = @(
     @{ Name='sshd'; Dir="$projectRoot/native/sshd"; Package='.'; Tags=''; Flags='' },
-    @{ Name='caddy'; Repo='https://github.com/caddyserver/caddy.git'; Tag='v2.11.9'; Package='./cmd/caddy'; Tags=''; Flags='' },
-    @{ Name='cloudflared'; Repo='https://github.com/cloudflare/cloudflared.git'; Tag='2026.12.2'; Package='./cmd/cloudflared'; Tags=''; Flags='-X main.Version=2026.12.2' },
-    @{ Name='tailscaled'; Repo='https://github.com/tailscale/tailscale.git'; Tag='v1.106.8'; Package='./cmd/tailscaled';
+    @{ Name='caddy'; Repo='https://github.com/caddyserver/caddy.git'; Tag='v2.11.9'; Commit='0d98caea58f794f88e709b1bef2880996a471bca'; Package='./cmd/caddy'; Tags=''; Flags='' },
+    @{ Name='cloudflared'; Repo='https://github.com/cloudflare/cloudflared.git'; Tag='2026.12.2'; Commit='73fc76dfd2d2af8e9714d0b31fbb81b95e4f40df'; Package='./cmd/cloudflared'; Tags=''; Flags='-X main.Version=2026.12.2' },
+    @{ Name='tailscaled'; Repo='https://github.com/tailscale/tailscale.git'; Tag='v1.106.8'; Commit='0b1472be1ee128b85c6214f3076941d7ac5f877e'; Package='./cmd/tailscaled';
        Tags='ts_include_cli,ts_omit_aws,ts_omit_bird,ts_omit_tap,ts_omit_kube,ts_omit_completion,ts_omit_ssh,ts_omit_wakeonlan,ts_omit_capture,ts_omit_relayserver,ts_omit_systray,ts_omit_taildrop,ts_omit_tpm,ts_omit_desktop_sessions,ts_omit_androidbin,ts_omit_androiddns';
        Flags='-X tailscale.com/version.longStamp=1.106.8 -X tailscale.com/version.shortStamp=1.106.8' }
 )
@@ -39,6 +39,9 @@ foreach ($src in $sources) {
             git -C $src.Dir clean -fd | Out-Null
             if ($LASTEXITCODE -ne 0) { throw "Could not clean $($src.Name)" }
         }
+        # A tag can be moved, a commit cannot.
+        $got = (git -C $src.Dir rev-parse HEAD).Trim()
+        if ($got -ne $src.Commit) { throw "$($src.Name) $($src.Tag) is $got, expected $($src.Commit)" }
     }
     Push-Location $src.Dir
     try {

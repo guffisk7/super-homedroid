@@ -3,8 +3,9 @@
 GitHub Actions builds the APKs on every push to `main` (Build, then the `apk-arm64-v8a` or `apk-armeabi-v7a`
 artifact, kept for five days). They are signed with a throwaway key, so they are for testing only.
 
-Two more checks are started by hand: Emulator installs the app in a virtual phone, and Phone does the same on
-a real test phone (`tools/connect-phone.cmd`, `tools/device-smoke.mjs`).
+One more check is started by hand: Emulator installs the app in a virtual phone and uses it. The same script runs on
+a real phone plugged into your own computer: `node tools/device-smoke.mjs`. Never connect that computer to GitHub as a
+runner: in a public repository, a stranger's pull request could then run programs on it.
 
 ## Release
 

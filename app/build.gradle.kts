@@ -42,8 +42,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Reserve ten Android version codes per release (0.1.0 = 1000, 1.2.3 = 12030).
-        versionCode = 1030
-        versionName = "0.1.3"
+        versionCode = 1040
+        versionName = "0.1.4"
         testInstrumentationRunner = "dev.homedroid.CameraHardwareTest"
     }
 
@@ -65,6 +65,12 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+    }
+
+    // Gradle would add a list of the libraries, encrypted so that only Google can read it. Nobody else could check it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     // One APK per ABI keeps downloads small; the universal APK is for convenience.

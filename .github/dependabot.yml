@@ -1,0 +1,24 @@
+# Pull requests for newer versions, once a week. A new version waits a week first: a poisoned one is usually found
+# and pulled within days. Security fixes don't wait.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    groups: {actions: {patterns: ["*"]}}
+  - package-ecosystem: gradle
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    groups: {gradle: {patterns: ["*"]}}
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    groups: {crates: {patterns: ["*"]}}
+  - package-ecosystem: gomod
+    directory: /native/sshd
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+    groups: {go: {patterns: ["*"]}}

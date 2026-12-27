@@ -13,7 +13,7 @@ package dev.homedroid
  */
 object AlpineBranchCore {
     const val TARGET = "3.25"
-    const val TARGET_VERSION = "3.25.0"
+    const val TARGET_VERSION = "3.25.1"
 
     // dl-cdn.alpinelinux.org/alpine/v3.24/main (Alpine up to 3.24) or cdn.alpinelinux.org/v3.25/main (3.25 on).
     private val BRANCH_PATH = Regex("""/(alpine/)?v(\d+)\.(\d+)(?=/|$)""")
@@ -50,9 +50,9 @@ object AlpineBranchCore {
      * Bump together with [TARGET_VERSION].
      */
     val MINIROOTFS_SHA256: Map<String, String> = mapOf(
-        "aarch64" to "d5b86450b26f7c28fd3a9384615e5b7054d1fb16addcabd8444478598dfb7672",
-        "armv7" to "0bfc1d72e51e9549422457c6af82d9372bf9eb843da3750a81b74af71b05cc8f",
-        "x86_64" to "2ca566adec81d9e0002c2a50366c3a139236bfc9b5763165fd02809613bab568",
+        "aarch64" to "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964",
+        "armv7" to "8613f913a130001b88e2477f6c032da5c170eb7854aff9a5f3e25c6225235469",
+        "x86_64" to "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53",
     )
 
     /** What [Alpine.upgradePackages] has to do before a plain package upgrade. */

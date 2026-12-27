@@ -8,18 +8,20 @@ source "$(dirname "${BASH_SOURCE[0]}")/versions.env"
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/.work"
 
-fetch() { # url tag dir
+fetch() { # url tag dir commit
   if [[ -d "$work/$3" ]]; then
     (cd "$work/$3" && git checkout -- . && git clean -fd >/dev/null)
   else
     git clone --quiet --depth 1 --branch "$2" "$1" "$work/$3"
   fi
+  local got; got="$(git -C "$work/$3" rev-parse HEAD)"
+  [[ "$got" == "$4" ]] || { echo "$1 $2 is $got, expected $4" >&2; exit 1; }
 }
 
 mkdir -p "$work"
-fetch https://github.com/caddyserver/caddy.git "$CADDY_VERSION" "caddy-$CADDY_VERSION"
-fetch https://github.com/cloudflare/cloudflared.git "$CLOUDFLARED_VERSION" "cloudflared-$CLOUDFLARED_VERSION"
-fetch https://github.com/tailscale/tailscale.git "$TAILSCALE_VERSION" "tailscale-$TAILSCALE_VERSION"
+fetch https://github.com/caddyserver/caddy.git "$CADDY_VERSION" "caddy-$CADDY_VERSION" "$CADDY_COMMIT"
+fetch https://github.com/cloudflare/cloudflared.git "$CLOUDFLARED_VERSION" "cloudflared-$CLOUDFLARED_VERSION" "$CLOUDFLARED_COMMIT"
+fetch https://github.com/tailscale/tailscale.git "$TAILSCALE_VERSION" "tailscale-$TAILSCALE_VERSION" "$TAILSCALE_COMMIT"
 (cd "$here/sshd" && go mod tidy)
 
 # Upstream release tags can lag dependency security fixes. Use the same explicit pins

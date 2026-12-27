@@ -1,6 +1,13 @@
 name: Release
 
 # Push a tag like v0.4.1-beta to build signed APKs and publish them as a GitHub release.
+#
+# Four jobs, each on a machine of its own, so that no single one has everything an attacker would want:
+#   check    looks at the version and the keys before the long builds
+#   build    runs all the code from elsewhere (Go modules, Gradle plugins, C sources); it never sees a key and can write nothing
+#   sign     holds the key, and runs nothing but Google's apksigner on the files from "build"
+#   publish  may write to the release, but has no key, so it cannot change a file unnoticed
+# Nothing here reads or writes a cache: what another workflow left there never ends up in a release.
 on:
   push:
     tags: ["v*"]
@@ -14,33 +21,42 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  REHEARSE: ${{ github.event.inputs.rehearse == 'true' && '1' || '' }}
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
-      REHEARSE: ${{ github.event.inputs.rehearse == 'true' && '1' || '' }}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           ref: ${{ env.TAG }}
 
-      # Before the long builds: is everything here that a release needs?
       - name: Check the version and the keys
         env:
           SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           [ -f "docs/releases/v$version.md" ] || { echo "docs/releases/v$version.md is missing" >&2; exit 1; }
-          if [ -n "$REHEARSE" ]; then
-            sh tools/make-keys.sh --quiet "$RUNNER_TEMP/keys"
-            echo "TAG=v$version" >> "$GITHUB_ENV"
-          else
-            [ "$TAG" = "v$version" ] || { echo "the tag is $TAG, but the app says v$version" >&2; exit 1; }
-            sh tools/unpack-keys.sh "$RUNNER_TEMP/keys"
-          fi
+          [ -z "$REHEARSE" ] || exit 0
+          [ "$TAG" = "v$version" ] || { echo "the tag is $TAG, but the app says v$version" >&2; exit 1; }
+          sh tools/unpack-keys.sh "$RUNNER_TEMP/keys"
+          rm -rf "$RUNNER_TEMP/keys"
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ env.TAG }}
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -50,6 +66,7 @@ jobs:
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: stable
+          cache: false
 
       - name: Install NDK
         run: |
@@ -73,25 +90,17 @@ jobs:
           sudo apt-get install -y ninja-build glslc > /dev/null
           native/build-llama.sh arm64-v8a x86_64
 
-      # Reads the Gradle cache that main's builds write; native binaries above are always built fresh.
+      # Also checks that the Gradle wrapper in the repository is a real one.
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          cache-disabled: true
 
-      - name: Build signed APKs
-        run: |
-          export HOMEDROID_KEYSTORE="$RUNNER_TEMP/keys/release.p12" HOMEDROID_KEY_ALIAS=super-homedroid
-          HOMEDROID_KEYSTORE_PASSWORD=$(cat "$RUNNER_TEMP/keys/release-password.txt")
-          export HOMEDROID_KEYSTORE_PASSWORD HOMEDROID_KEY_PASSWORD="$HOMEDROID_KEYSTORE_PASSWORD"
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
-          want=$(openssl pkcs12 -in "$HOMEDROID_KEYSTORE" -passin env:HOMEDROID_KEYSTORE_PASSWORD -nokeys 2> /dev/null | openssl x509 -outform der | sha256sum | cut -d' ' -f1)
-          rm -rf "$RUNNER_TEMP/keys"
-          # Every file really carries that key, and none the debug key.
-          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          for apk in app/build/outputs/apk/release/app-*-release.apk; do
-            "$signer" verify --print-certs "$apk" | grep -q "SHA-256 digest: $want" || { echo "$apk is not signed with the release key" >&2; exit 1; }
-          done
-          echo "SIGNER=$(echo "$want" | tr a-f A-F | sed 's/../&:/g; s/:$//')" >> "$GITHUB_ENV"
+      # Signed with a throwaway key that Gradle makes up; the next job puts the real one in its place.
+      - name: Build APKs
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      # This version caches only when asked to.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 # zizmor: ignore[cache-poisoning]
         with:
           node-version: 24
 
@@ -101,22 +110,104 @@ jobs:
           node tests/cluster-dashboard.test.cjs
           node tests/mobile-dashboard.test.cjs
 
-      - name: Collect APKs
+      - name: Collect the files
         run: |
-          version="${TAG#v}"
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           mkdir dist
           for apk in app/build/outputs/apk/release/app-*-release.apk; do
             abi=$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')
             cp "$apk" "dist/super-homedroid-$version-$abi.apk"
           done
           cp native/out/llama-runtime-*.tar.gz dist/
-          (cd dist && sha256sum *.apk *.tar.gz > SHA256SUMS)
+          node tools/sbom.mjs > "dist/super-homedroid-$version.cdx.json"
           ls -l dist
 
-      - name: Publish release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      signer: ${{ steps.sign.outputs.signer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: unsigned
+          path: dist
+
+      - name: Sign
+        id: sign
         env:
-          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
         run: |
+          keys="$RUNNER_TEMP/keys"; trap 'rm -rf "$keys"' EXIT
+          if [ -n "$REHEARSE" ]; then sh tools/make-keys.sh --quiet "$keys"; else sh tools/unpack-keys.sh "$keys"; fi
+          PASS=$(cat "$keys/release-password.txt"); export PASS
+          want=$(openssl pkcs12 -in "$keys/release.p12" -passin env:PASS -nokeys 2> /dev/null | openssl x509 -outform der | sha256sum | cut -d' ' -f1)
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for apk in dist/*.apk; do
+            "$signer" sign --ks "$keys/release.p12" --ks-key-alias super-homedroid --ks-pass env:PASS --v4-signing-enabled false "$apk"
+            # Every file really carries that key and no other.
+            certs=$("$signer" verify --print-certs "$apk" | grep "SHA-256 digest" | grep -v "public key")
+            [ "$(printf '%s\n' "$certs" | sort -u | grep -c .)" = 1 ] && printf '%s' "$certs" | grep -q "SHA-256 digest: $want" || { echo "$apk is not signed with the release key alone" >&2; printf '%s\n' "$certs"; exit 1; }
+          done
+          (cd dist && sha256sum -- *.apk *.tar.gz *.cdx.json > SHA256SUMS && cat SHA256SUMS)
+          echo "signer=$(echo "$want" | tr a-f A-F | sed 's/../&:/g; s/:$//')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write # sign the build provenance (Sigstore, no key to keep)
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SIGNER: ${{ needs.sign.outputs.signer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: signed
+          path: dist
+
+      # `gh attestation verify <file> --repo <owner>/<repo>` then proves that a file was built by this workflow, from this
+      # repository, at this tag. GitHub offers it to public repositories only.
+      - if: ${{ !github.event.repository.private && github.event.inputs.rehearse != 'true' }}
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        with:
+          subject-path: |
+            dist/*.apk
+            dist/*.tar.gz
+
+      - name: Publish release
+        run: |
+          (cd dist && sha256sum -c --quiet SHA256SUMS)
+          [ -z "$REHEARSE" ] || TAG=v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           notes="$RUNNER_TEMP/notes.md"
           { cat "docs/releases/$TAG.md"; printf '\n**Signed with the key** (SHA-256)  \n`%s`\n' "$SIGNER"; } > "$notes"
           if [ -n "$REHEARSE" ]; then cat "$notes" dist/SHA256SUMS; echo "::notice::Rehearsal: nothing was published"; exit 0; fi
