@@ -16,9 +16,9 @@ on:
         type: boolean
         default: false
       mode:
-        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log"
+        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; gpu: only the AI on the graphics chip"
         type: choice
-        options: [smoke, apps]
+        options: [smoke, apps, gpu]
         default: smoke
 
 permissions:
@@ -153,6 +153,7 @@ jobs:
           PARTS: ${{ inputs.parts && '1' || '' }}
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}
         run: |
+          if [ "$MODE" = gpu ]; then SEARCH=1 node tools/device-gpu.mjs "$RUNNER_TEMP/emulator" && rm -f "$RUNNER_TEMP"/emulator/*.gguf "$RUNNER_TEMP"/emulator/*.tar.gz; exit; fi
           export APK="$(ls "$RUNNER_TEMP"/apk/*.apk)"
           node tools/device-smoke.mjs "$RUNNER_TEMP/emulator" "$APPS"
 
