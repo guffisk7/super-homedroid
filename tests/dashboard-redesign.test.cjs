@@ -936,6 +936,7 @@ test('the AI page says why models cannot run on this phone', async () => {
       setHTML: (e, v) => { html[e.sel] = v; return true; },
       api: async p => p === 'ai' ? s : {}, aiLoad() {}, aiState: {}, renderRoutines() {}, aiWhere() {}, stored() {},
       bytes: String, esc: String, icon: () => '', renderAiCloud() {},
+      t: (text, ...values) => text.replace(/%(\d)/g, (_, n) => values[n - 1]),
     });
     vm.runInContext(fn, ctx);
     await vm.runInContext('renderAi()', ctx);
