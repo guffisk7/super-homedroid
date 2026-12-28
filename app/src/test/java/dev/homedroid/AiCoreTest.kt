@@ -119,6 +119,23 @@ class AiCoreTest {
         assertTrue(advice.getValue("qwen2.5-0.5b").reason.isNotEmpty())
     }
 
+    @Test fun theModelWritesWithTheFastCoresAndReadsWithMost() {
+        // Moto G82 (Snapdragon 695): six cores at 1.8 GHz, two at 2.2.
+        assertEquals(CpuThreads(2, 6), AiCore.cpuThreads(8, List(6) { 1_804_800 } + List(2) { 2_208_000 }))
+        // One very fast, three fast and four slow cores; and one, four and three.
+        assertEquals(CpuThreads(4, 6), AiCore.cpuThreads(8, List(4) { 1_800_000 } + List(3) { 2_400_000 } + 2_800_000))
+        assertEquals(CpuThreads(4, 6), AiCore.cpuThreads(8, List(3) { 2_000_000 } + List(4) { 2_800_000 } + 3_200_000))
+        // A single fast core still gets help.
+        assertEquals(CpuThreads(2, 6), AiCore.cpuThreads(8, List(7) { 2_000_000 } + 2_600_000))
+        // All alike, or not known (also when only some cores tell): half of them.
+        assertEquals(CpuThreads(4, 6), AiCore.cpuThreads(8, List(8) { 2_000_000 }))
+        assertEquals(CpuThreads(4, 6), AiCore.cpuThreads(8, emptyList()))
+        assertEquals(CpuThreads(4, 6), AiCore.cpuThreads(8, listOf(1_800_000, 2_200_000)))
+        assertEquals(CpuThreads(2, 2), AiCore.cpuThreads(4, emptyList()))
+        assertEquals(CpuThreads(2, 2), AiCore.cpuThreads(2, emptyList()))
+        assertEquals(CpuThreads(1, 1), AiCore.cpuThreads(1, emptyList()))
+    }
+
     @Test fun gemma4EModelsAreJudgedByTheWeightsTheyRun() {
         val e2b = AiCore.CATALOG.single { it.id == "gemma4-e2b" }
         assertTrue(e2b.activeBytes < e2b.bytes)

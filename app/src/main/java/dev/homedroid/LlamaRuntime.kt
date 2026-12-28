@@ -233,14 +233,16 @@ class LlamaRuntime(context: Context) {
 
     /**
      * Measures prompt reading and writing speed with [model] on the CPU and on each GPU
-     * (llama-bench, a short run). The model server must be stopped first, for the memory.
+     * (llama-bench, a short run), with the [threads] the model server uses. The model server must be stopped first, for
+     * the memory.
      */
-    fun bench(model: File, log: (String) -> Unit): JSONObject {
+    fun bench(model: File, threads: CpuThreads, log: (String) -> Unit): JSONObject {
         val result = JSONObject().put("model", model.name).put("bytes", model.length()).put("at", System.currentTimeMillis())
         var why = ""
         fun one(label: String, args: List<String>, cpuOnly: Boolean = false): JSONObject? {
             log("Benchmarking on $label…")
-            val (rc, out) = run("llama-bench", listOf("-m", model.absolutePath, "-p", "128", "-n", "48", "-r", "2", "-o", "json") + args, 900, cpuOnly)
+            val (rc, out) = run("llama-bench", listOf("-m", model.absolutePath, "-p", "128", "-n", "48", "-r", "2", "-o", "json",
+                "-t", setOf(threads.write, threads.read).joinToString(","), "--poll", "0") + args, 900, cpuOnly)
             if (rc != 0) {
                 why = LlamaBackendsCore.failureReason(rc, out)
                 // The cause is rarely on the last line (backend loading is logged after it).
@@ -250,11 +252,7 @@ class LlamaRuntime(context: Context) {
                 return null
             }
             val rows = try { JSONArray(LlamaBackendsCore.benchJson(out)!!) } catch (_: Exception) { why = "unreadable results"; log("  couldn't read the results"); return null }
-            var pp = 0.0; var tg = 0.0
-            for (i in 0 until rows.length()) {
-                val row = rows.getJSONObject(i)
-                if (row.optInt("n_prompt") > 0) pp = row.optDouble("avg_ts") else if (row.optInt("n_gen") > 0) tg = row.optDouble("avg_ts")
-            }
+            val (pp, tg) = LlamaBackendsCore.benchSpeeds(rows, threads)
             log("  %s: reads %.1f tokens/s, writes %.1f tokens/s".format(label, pp, tg))
             return JSONObject().put("pp", pp).put("tg", tg)
         }

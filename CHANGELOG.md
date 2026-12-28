@@ -2,6 +2,17 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.1.5 (2026-12-28)
+
+- Faster AI on the phone: on Auto, the model writes with the phone's fast cores and reads with most of the others, instead of
+  half of the cores for both. In tests on a Moto G82, both were about 16% faster. The benchmark now measures what the
+  model really uses.
+- A graphics chip whose driver is too old for llama.cpp is no longer offered, and when one fails in the benchmark, the AI
+  page says why.
+- Fixed: a log line in the benchmark's output could make a working graphics chip count as failed.
+- The AI page's status line is translated and no longer squeezed on small screens, and Arabic shows model names in order.
+- Newer build tools and libraries, also in Super Homedroid Desktop.
+
 ## 0.1.4 (2026-12-27)
 
 - Security: newer versions of the programs inside, which close published security holes: Caddy 2.11.9, Tailscale 1.106.8,

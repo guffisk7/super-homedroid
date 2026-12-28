@@ -57,7 +57,7 @@ class AiConfig(ctx: Context) {
         get() = prefs.getInt("context", 4096)
         set(v) = prefs.edit().putInt("context", v).apply()
 
-    /** CPU threads for the local model; 0 picks half the cores (the fast ones, usually). */
+    /** CPU threads for the local model; 0 picks what suits the phone (AiCore.cpuThreads). */
     var threads: Int
         get() = prefs.getInt("threads", 0)
         set(v) = prefs.edit().putInt("threads", v).apply()
@@ -72,9 +72,17 @@ class AiConfig(ctx: Context) {
         get() = prefs.getString("models_dir", null)
         set(v) = prefs.edit().putString("models_dir", v).apply()
 
-    val effectiveThreads get() = threads.takeIf { it > 0 } ?: (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+    val effectiveThreads: CpuThreads
+        get() = threads.takeIf { it > 0 }?.let { CpuThreads(it, it) } ?: AiCore.cpuThreads(Runtime.getRuntime().availableProcessors(), maxKhz)
 
     companion object {
+        /** Each core's highest clock; shorter than the number of cores when Android hides some. */
+        private val maxKhz: List<Int> by lazy {
+            (0 until Runtime.getRuntime().availableProcessors()).mapNotNull {
+                try { File("/sys/devices/system/cpu/cpu$it/cpufreq/cpuinfo_max_freq").readText().trim().toInt() } catch (_: Exception) { null }
+            }
+        }
+
         fun newKey() = "hd-" + ByteArray(20).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
     }
 }
@@ -282,7 +290,7 @@ class Ai(context: Context) {
             .put("localError", healthError ?: JSONObject.NULL)
             .put("contextSize", cfg.contextSize)
             .put("threads", cfg.threads)
-            .put("effectiveThreads", cfg.effectiveThreads)
+            .put("effectiveThreads", cfg.effectiveThreads.write)
             .put("fallback", cfg.fallback)
             .put("modelsDir", modelsDir.path)
             .put("modelsFree", modelsDir.apply { mkdirs() }.usableSpace)
@@ -534,7 +542,7 @@ class Ai(context: Context) {
                 ServerService.reconcile(ctx)
                 val deadline = System.currentTimeMillis() + 30_000
                 while (ServerService.supervisor?.daemons?.any { it.spec.name == SERVICE } != false && System.currentTimeMillis() < deadline) Thread.sleep(500)
-                llama.benchmark = llama.bench(file, Jobs::line)
+                llama.benchmark = llama.bench(file, cfg.effectiveThreads, Jobs::line)
                 null
             } finally { benchmarking = false }
         }
@@ -561,7 +569,7 @@ class Ai(context: Context) {
             val args = listOf(
                 "-m", model.absolutePath, "--alias", alias(file),
                 "--host", "127.0.0.1", "--port", AiCore.LOCAL_PORT.toString(),
-                "-c", c.contextSize.toString(), "-t", c.effectiveThreads.toString(),
+                "-c", c.contextSize.toString(), "-t", c.effectiveThreads.write.toString(), "-tb", c.effectiveThreads.read.toString(),
                 // llama.cpp's threads busy-wait for work by default (poll 50): on a phone that kept
                 // ~7 cores spinning while idle and drained the battery (0.9.0). Sleep instead, and
                 // let go of the model after 10 idle minutes (it reloads in seconds when asked).

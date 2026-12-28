@@ -49,6 +49,9 @@ class LocalModel(val id: String, val name: String, val url: String, val bytes: L
  * (llama.cpp's server on [LOCAL_PORT]), "<provider id>/<model>" goes to that cloud service.
  * Every service speaks the OpenAI chat API, Gemini through Google's compatibility endpoint.
  */
+/** How many CPU threads the model uses while it [write]s an answer, and while it [read]s the question. */
+data class CpuThreads(val write: Int, val read: Int)
+
 object AiCore {
     const val PORT = 8090
     const val LOCAL_PORT = 8091
@@ -117,6 +120,21 @@ object AiCore {
                 else -> ""
             })
         }
+    }
+
+    /**
+     * The threads that are fastest on a phone with [cores] cores, whose highest clocks are [maxKhz] (empty or
+     * incomplete when Android doesn't tell). Writing takes one word after the other and waits for the slowest thread and
+     * for memory, so only the fast cores help; reading splits well over all of them. Two cores stay free for the rest of
+     * the phone, since one busy core would hold up all others. On a Moto G82 (2 fast and 6 slow cores), 2 threads write
+     * 29 tokens/s, 4 write 25 and 8 write 22, while 4 read 68, 6 read 80 and 8 read 84.
+     */
+    fun cpuThreads(cores: Int, maxKhz: List<Int>): CpuThreads {
+        val n = cores.coerceAtLeast(1)
+        val slowest = maxKhz.minOrNull() ?: 0
+        val fast = maxKhz.count { it > slowest }.takeIf { it > 0 && slowest > 0 && maxKhz.size == n } ?: (n / 2)
+        val write = fast.coerceIn(2, 4).coerceAtMost(n)
+        return CpuThreads(write, (n - 2).coerceAtLeast(write))
     }
 
     /** The API root for a provider [type]; only "compatible" uses the address the user gave. */

@@ -83,7 +83,12 @@ async function ai(k) {
   await k.api('modules/ai/enable', {});
   const model = (await k.api('ai')).catalog.find(m => m.id === 'qwen2.5-0.5b');
   try {
-    await k.api('ai/runtime/install', {}); await k.job('installing the AI runtime', 10);
+    if (process.env.RUNTIME_FILE) {
+      // The runtime of a version that isn't released yet, the way the dashboard's "Install from a file" sends it.
+      const r = await fetch(`http://127.0.0.1:${k.dashboard()}/api/ai/runtime/upload`, {method: 'POST', headers: {cookie: k.cookie(), 'Content-Type': 'application/gzip', 'X-Homedroid-Request': '1'},
+        body: fs.readFileSync(process.env.RUNTIME_FILE), signal: AbortSignal.timeout(300_000)});
+      if (!r.ok) throw new Error(`the AI runtime from a file: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+    } else { await k.api('ai/runtime/install', {}); await k.job('installing the AI runtime', 10); }
     const after = await k.api('ai');
     if (!after.runtimeInstalled || after.runtimeOutdated) throw new Error('the AI runtime is not the one of this release');
     console.log(`ok   the AI runtime is installed; GPU: ${after.devices.map(d => d.name).join(', ') || 'none it can use'}`);

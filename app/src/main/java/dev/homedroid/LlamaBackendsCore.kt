@@ -3,6 +3,7 @@ package dev.homedroid
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import org.json.JSONArray
 
 /**
  * Which of the runtime's ggml backend libraries llama.cpp may find (#213).
@@ -35,6 +36,19 @@ object LlamaBackendsCore {
         val start = lines.indexOfFirst { it.trim() == "[" }
         if (start < 0) return null
         return lines.drop(start).filter { it.trim().firstOrNull()?.let { c -> c in "[]{}\"," } ?: false }.joinToString("\n")
+    }
+
+    /** Reading and writing speed from llama-bench's [rows], which measure both with both numbers of [threads]. */
+    fun benchSpeeds(rows: JSONArray, threads: CpuThreads): Pair<Double, Double> {
+        var read = 0.0
+        var write = 0.0
+        for (i in 0 until rows.length()) {
+            val row = rows.getJSONObject(i)
+            val n = row.optInt("n_threads")
+            if (row.optInt("n_prompt") > 0) { if (n == threads.read) read = row.optDouble("avg_ts") }
+            else if (row.optInt("n_gen") > 0 && n == threads.write) write = row.optDouble("avg_ts")
+        }
+        return read to write
     }
 
     private val REASON = Regex("error|failed|abort|lost|terminat|assert|not support|out of|exceed|required", RegexOption.IGNORE_CASE)

@@ -70,6 +70,12 @@ class LlamaBackendsCoreTest {
         assertEquals(null, LlamaBackendsCore.benchJson("nothing [here]"))
     }
 
+    @Test fun theBenchmarkCountsTheThreadsTheServerUses() {
+        val rows = org.json.JSONArray("""[{"n_threads":2,"n_prompt":128,"n_gen":0,"avg_ts":60.6},{"n_threads":2,"n_prompt":0,"n_gen":48,"avg_ts":29.1},
+            {"n_threads":6,"n_prompt":128,"n_gen":0,"avg_ts":79.5},{"n_threads":6,"n_prompt":0,"n_gen":48,"avg_ts":24.0}]""")
+        assertEquals(79.5 to 29.1, LlamaBackendsCore.benchSpeeds(rows, CpuThreads(write = 2, read = 6)))
+    }
+
     @Test fun oldVulkanDriversAreRecognised() {
         assertTrue(LlamaBackendsCore.gpuUnsupported(134, ""))
         assertTrue(LlamaBackendsCore.gpuUnsupported(1, "ggml_vulkan: Error: Vulkan 1.2 required."))
