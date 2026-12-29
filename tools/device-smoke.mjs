@@ -18,6 +18,7 @@
 //   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; apps: the Apps screen in every language,
 //                with the first of the apps installed; unplug: install the apps, start
 //                writing down the battery and stop there, for pulling the cable; replug: read what was written;
+//                media: Radarr, Sonarr, Lidarr and what they need, from a title to a filed movie and album;
 //                peek: only look whether it is still being written
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
@@ -27,6 +28,7 @@ import {load} from './store.mjs';
 import {fetch} from './device-http.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkClosed, checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
+import {checkMedia} from './device-media.mjs';
 import {checkParts} from './device-parts.mjs';
 import {androidsNotes, appsScreens, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
@@ -238,6 +240,7 @@ try {
   if (first.apps.filter(a => a.store).length !== load().length) throw new Error('some store apps are missing');
 
   const ahead = Number(shell('date +%s')) * 1000 - Date.now(); kit.clock = () => Date.now() + ahead;
+  if (MODE === 'media') { failed.push(...await checkMedia(kit)); await vitals('all media apps running'); throw DONE; }
   if (MODE !== 'smoke') {
     if (MODE === 'screens') { const night = shell('cmd uimode night').trim().split(' ').pop(); try { await settingsScreens(kit); } finally { tryShell(`cmd uimode night ${night}`); } await startServer(); }
     for (const m of wanted) await add(m);

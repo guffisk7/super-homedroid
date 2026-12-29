@@ -24,7 +24,7 @@ async function programs(k) {
 }
 
 /** One command in the dashboard's own terminal. */
-function terminal(k, command, seconds = 20) {
+export function terminal(k, command, seconds = 20) {
   return new Promise((resolve, reject) => {
     const port = k.dashboard(), req = http.request({host: '127.0.0.1', port, path: '/api/terminal?cols=120&rows=30', headers: {cookie: k.cookie(), origin: `http://127.0.0.1:${port}`, host: `127.0.0.1:${port}`,
       Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Version': '13', 'Sec-WebSocket-Key': crypto.randomBytes(16).toString('base64')}});

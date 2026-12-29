@@ -1,21 +1,21 @@
 #!/bin/sh
-# Super Homedroid's helper for the media automation apps: Prowlarr, Radarr, Sonarr and Seerr.
+# Super Homedroid's helper for the media automation apps: Prowlarr, Radarr, Sonarr, Lidarr and Seerr.
 # Written into Alpine by Super Homedroid on every start; edits are overwritten.
 #
 #   media-stack install <app>   download the pinned build and write its first settings
 #   media-stack run <app>       start the app and connect it to the others
 #   media-stack link            connect everything that is installed and running (safe to repeat)
 #   media-stack seerr-link      wait for Seerr's first-run setup, then add Radarr and Sonarr to it
-#   media-stack libraries       add the Movies and Shows libraries to Jellyfin
+#   media-stack libraries       add the Movies, Shows and Music libraries to Jellyfin
 #   media-stack tag             tag Prowlarr's new indexers for the Cloudflare solver (also runs every 15 s inside Prowlarr)
 #   media-stack keys            show the API keys
 #
 # Connections made, each only once and only if missing, so changes made in the apps are kept:
-#   Radarr, Sonarr  -> qBittorrent and/or aria2 (download clients), /media/Movies or /media/Shows (root folder)
-#   Prowlarr        -> Radarr and Sonarr (indexer sync), qBittorrent and/or aria2 (download clients)
+#   Radarr, Sonarr, Lidarr -> qBittorrent and/or aria2 (download clients), /media/Movies, Shows or Music (root folder)
+#   Prowlarr        -> Radarr, Sonarr and Lidarr (indexer sync), qBittorrent and/or aria2 (download clients)
 #   Prowlarr        -> Cloudflare solver (a FlareSolverr indexer proxy; its indexers get the "flaresolverr" tag, once each)
 #   Seerr           -> Radarr and Sonarr (requests), after its setup wizard
-#   Jellyfin        -> "Movies" and "Shows" libraries on the same folders
+#   Jellyfin        -> "Movies", "Shows" and "Music" libraries on the same folders
 set -u
 
 # MEDIA_STACK_ROOT puts the files somewhere else, for the tests (tests/media-stack.test.cjs).
@@ -25,16 +25,17 @@ QBT=http://127.0.0.1:8081
 ARIA2=http://127.0.0.1:6800
 FLARE=http://127.0.0.1:8191
 
-port() { case $1 in prowlarr) echo 9696 ;; radarr) echo 7878 ;; sonarr) echo 8989 ;; esac; }
-api() { case $1 in prowlarr) echo v1 ;; *) echo v3 ;; esac; }
-title() { case $1 in prowlarr) echo Prowlarr ;; radarr) echo Radarr ;; sonarr) echo Sonarr ;; esac; }
+port() { case $1 in prowlarr) echo 9696 ;; radarr) echo 7878 ;; sonarr) echo 8989 ;; lidarr) echo 8686 ;; esac; }
+api() { case $1 in prowlarr|lidarr) echo v1 ;; *) echo v3 ;; esac; }
+title() { case $1 in prowlarr) echo Prowlarr ;; radarr) echo Radarr ;; sonarr) echo Sonarr ;; lidarr) echo Lidarr ;; esac; }
 key() { sed -n 's:.*<ApiKey>\(.*\)</ApiKey>.*:\1:p' "$R/var/lib/$1/config.xml" 2>/dev/null; }
 installed() { [ -f "$R/opt/$(title "$1")/$(title "$1").dll" ] && [ -s "$R/var/lib/$1/config.xml" ]; }
 log() { echo "media-stack: $*"; }
 
 # Pinned upstream builds for musl (Alpine), checked against their SHA-256. Sonarr is version 5,
 # Sonarr's test release: version 4 is built on .NET 6, which can't start inside Android's app
-# sandbox ("Failed to create CoreCLR"), and running it on a newer .NET breaks its queue.
+# sandbox ("Failed to create CoreCLR"), and running it on a newer .NET breaks its queue. Lidarr is
+# version 4, Lidarr's test release, for the same reason: it is the first one on .NET 10.
 build() { # app arch -> "url sha256", empty if there is no build for this CPU
   case $1/$2 in
   prowlarr/aarch64) v=3.1.0.5799; echo "https://github.com/Prowlarr/Prowlarr/releases/download/v$v/Prowlarr.master.$v.linux-musl-core-arm64.tar.gz 39b4c106ea0540204954f1f61570635b17c151009de679ef76a4ee1e718d3aec" ;;
@@ -45,6 +46,9 @@ build() { # app arch -> "url sha256", empty if there is no build for this CPU
   radarr/x86_64)    v=7.0.3.10918; echo "https://github.com/Radarr/Radarr/releases/download/v$v/Radarr.master.$v.linux-musl-core-x64.tar.gz 14a1dc7737dd57955f1136a3fc90e0735f48c5eda7823ecb59eb00b5a9f8ecc7" ;;
   sonarr/aarch64)   v=5.0.0.3041; echo "https://github.com/Sonarr/Sonarr/releases/download/v$v/Sonarr.develop.$v.linux-musl-arm64.tar.gz 04ee911be5bcc6cc4538d8e063fbcaa8789509a41301e59365d5b36436ff1e73" ;;
   sonarr/x86_64)    v=5.0.0.3041; echo "https://github.com/Sonarr/Sonarr/releases/download/v$v/Sonarr.develop.$v.linux-musl-x64.tar.gz b408c83f3aa33c8616fe0ac9c479ac6036b6928d54d381c19cf4fd57158834d3" ;;
+  lidarr/aarch64)   v=4.0.0.5292; echo "https://github.com/Lidarr/Lidarr/releases/download/v$v/Lidarr.develop.$v.linux-musl-core-arm64.tar.gz b189160115cd155149919ccb94242b3e2fd89a4ab0201130be9d37c2f2e27e23" ;;
+  lidarr/armv7)     v=4.0.0.5292; echo "https://github.com/Lidarr/Lidarr/releases/download/v$v/Lidarr.develop.$v.linux-musl-core-arm.tar.gz d23112210d8ac7123306ed9ea73be2bf52783ba3fdbce85b39c2555be1b0056c" ;;
+  lidarr/x86_64)    v=4.0.0.5292; echo "https://github.com/Lidarr/Lidarr/releases/download/v$v/Lidarr.develop.$v.linux-musl-core-x64.tar.gz 621f3780a6e5a9c4ae47b2b67e57f09546d5c1d8216c8bac65383dd87c4abdec" ;;
   esac
 }
 
@@ -100,17 +104,18 @@ XML
     mv "$R/var/lib/$app/config.xml.new" "$R/var/lib/$app/config.xml" || { echo "Can't write $name's settings"; exit 1; }
   fi
   case $app in
+  lidarr) mkdir -p "$R$MEDIA/Music" "$R$MEDIA/Downloads" ;;
   radarr) mkdir -p "$R$MEDIA/Movies" "$R$MEDIA/Downloads" ;;
   sonarr) mkdir -p "$R$MEDIA/Shows" "$R$MEDIA/Downloads" ;;
   esac
   jellyfin_libraries
 }
 
-# Jellyfin libraries for the folders Radarr and Sonarr fill. Each is added once, so a user who
+# Jellyfin libraries for the folders Radarr, Sonarr and Lidarr fill. Each is added once, so a user who
 # removes one in Jellyfin keeps it removed. Jellyfin reads them on its next start.
 jellyfin_libraries() {
   [ -x "$R/usr/bin/jellyfin" ] || return 0
-  for lib in Movies:movies:radarr Shows:tvshows:sonarr; do
+  for lib in Movies:movies:radarr Shows:tvshows:sonarr Music:music:lidarr; do
     lname=${lib%%:*} rest=${lib#*:}; ltype=${rest%%:*} lapp=${rest#*:}
     installed "$lapp" || continue
     mark=$R/var/lib/jellyfin/.library-$lname
@@ -285,7 +290,7 @@ fix_qbittorrent_login() { # app
   log "$(title "$1") now logs in to qBittorrent"
 }
 
-# Radarr, Sonarr and Prowlarr talk to aria2 over XML-RPC at /rpc. aria2 has no categories, so
+# Radarr, Sonarr, Lidarr and Prowlarr talk to aria2 over XML-RPC at /rpc. aria2 has no categories, so
 # downloads all land in its own folder (/media/Downloads), where the apps pick them up.
 add_aria2() { # app
   aria2_up || return 2
@@ -299,11 +304,20 @@ add_aria2() { # app
 add_root() { # app folder
   mkdir -p "$R$2"
   call "$1" GET /rootfolder | jq -e --arg p "$2" 'any(.[]; .path == $p or .path == ($p + "/"))' >/dev/null && return 0
-  call "$1" POST /rootfolder "{\"path\":\"$2\"}" >/dev/null || return 1
+  body=$(jq -nc --arg p "$2" '{path: $p}')
+  # Lidarr keeps the profiles for new artists with the folder.
+  if [ "$1" = lidarr ]; then
+    q=$(call lidarr GET /qualityprofile | jq -r '((map(select(.name == "Standard")) + .)[0]).id // empty') || return 1
+    m=$(call lidarr GET /metadataprofile | jq -r '((map(select(.name == "Standard")) + .)[0]).id // empty') || return 1
+    [ -n "$q" ] && [ -n "$m" ] || return 1
+    body=$(printf '%s' "$body" | jq -c --argjson q "$q" --argjson m "$m" '. + {name: "Music", defaultQualityProfileId: $q,
+      defaultMetadataProfileId: $m, defaultMonitorOption: "all", defaultNewItemMonitorOption: "all", defaultTags: []}')
+  fi
+  call "$1" POST /rootfolder "$body" >/dev/null || return 1
   log "$(title "$1") keeps its library in $2"
 }
 
-add_to_prowlarr() { # radarr|sonarr
+add_to_prowlarr() { # radarr|sonarr|lidarr
   up "$1" || return 2
   has_named prowlarr /applications "$(title "$1")" && return 0
   body=$(from_schema prowlarr /applications "$(title "$1")" \
@@ -380,12 +394,19 @@ link_now() {
     once sonarr aria2 add_aria2 sonarr
     once sonarr root add_root sonarr "$MEDIA/Shows"
   fi
+  if up lidarr; then
+    once lidarr qbittorrent add_qbittorrent lidarr musicCategory lidarr
+    fix_qbittorrent_login lidarr
+    once lidarr aria2 add_aria2 lidarr
+    once lidarr root add_root lidarr "$MEDIA/Music"
+  fi
   if up prowlarr; then
     once prowlarr qbittorrent add_qbittorrent prowlarr category prowlarr
     fix_qbittorrent_login prowlarr
     once prowlarr aria2 add_aria2 prowlarr
     once prowlarr radarr add_to_prowlarr radarr
     once prowlarr sonarr add_to_prowlarr sonarr
+    once prowlarr lidarr add_to_prowlarr lidarr
     once prowlarr flaresolverr add_flaresolverr
     tag_indexers
   fi
@@ -464,7 +485,7 @@ seerr_link() {
 }
 
 keys() {
-  for a in prowlarr radarr sonarr; do installed "$a" && echo "$(title "$a"): $(key "$a")"; done
+  for a in prowlarr radarr sonarr lidarr; do installed "$a" && echo "$(title "$a"): $(key "$a")"; done
   k=$(jq -r '.main.apiKey // empty' "$R/var/lib/seerr/settings.json" 2>/dev/null) && [ -n "$k" ] && echo "Seerr: $k"
   return 0
 }

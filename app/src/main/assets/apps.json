@@ -355,6 +355,46 @@
     }
   },
   {
+    "id": "lidarr",
+    "name": "Lidarr",
+    "description": "Does the same for music: follows the artists you add, downloads their albums with qBittorrent and files them by artist and album in Music, a Jellyfin library. This is Lidarr 4, Lidarr's test release.",
+    "port": 8686,
+    "size": "≈ 270 MB",
+    "install": "/usr/local/lib/homedroid/media-stack install lidarr",
+    "uninstall": "rm -rf /opt/Lidarr",
+    "data": [
+      "/var/lib/lidarr"
+    ],
+    "run": [
+      "/usr/local/lib/homedroid/media-stack",
+      "run",
+      "lidarr"
+    ],
+    "env": {
+      "DOTNET_gcServer": "0",
+      "DOTNET_GCHeapHardLimitPercent": "0x19",
+      "TMPDIR": "/tmp"
+    },
+    "storage": {
+      "path": "/media",
+      "label": "Media library",
+      "shared": "Media"
+    },
+    "notice": {
+      "pattern": "^Super Homedroid media stack: (.+)$",
+      "text": "$1"
+    },
+    "update": {
+      "kind": "stamp",
+      "file": "/opt/Lidarr/.homedroid-build",
+      "source": "media-stack"
+    },
+    "connection": {
+      "username": "homedroid",
+      "passwordFile": "/var/lib/lidarr/.homedroid-password"
+    }
+  },
+  {
     "id": "seerr",
     "name": "Jellyseerr (Seerr)",
     "description": "A friendly page for finding movies and shows and asking for them; requests go to Radarr and Sonarr. Jellyseerr is now called Seerr. Sign in with your Jellyfin account; Radarr and Sonarr are added for you after that.",

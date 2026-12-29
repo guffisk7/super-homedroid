@@ -19,9 +19,9 @@ on:
         description: Give the APK the AI runtime of this "llama.cpp runtime" run (its number), to try it before a release has it
         default: ""
       mode:
-        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; ai: only the AI's speed on the processor and the graphics chip"
+        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; media: the movie and music apps, from a title to the filed files; ai: only the AI's speed on the processor and the graphics chip"
         type: choice
-        options: [smoke, apps, ai]
+        options: [smoke, apps, media, ai]
         default: smoke
 
 permissions:
@@ -168,6 +168,7 @@ jobs:
           APPS: ${{ inputs.apps }}
           IDLE_MIN: 2
           MODE: ${{ inputs.mode }}
+          TRY: https://github.com/Lidarr/Lidarr/releases/download/v3.1.0.4875/Lidarr.master.3.1.0.4875.linux-musl-core-x64.tar.gz Lidarr
           PARTS: ${{ inputs.parts && '1' || '' }}
           RUNTIME_FILE: ${{ inputs.llama_run != '' && format('{0}/llama/native/out/llama-runtime-x86_64.tar.gz', runner.temp) || '' }}
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}
