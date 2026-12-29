@@ -485,11 +485,16 @@ class Media(
         setup = if (failed.isEmpty()) null else Setup(null, todo.size - failed.size, todo.size, failed.toList(), false)
     }
 
-    /** Gives [kind]'s app its quality profile as soon as it answers, or says why it doesn't. */
+    /** Gives [kind]'s app its quality profile as soon as it is connected to a downloader and has its folder, or says what is missing. */
     private fun whenUp(kind: MediaCore.Kind): String? {
         val end = System.currentTimeMillis() + START_MS
         while (true) {
-            try { folder(kind); setProfile(kind); return null }
+            try {
+                folder(kind)
+                if (list(kind.app, "${kind.api}/downloadclient").none { it.optBoolean("enable", true) }) throw Trouble(503, "It isn't connected to a downloader")
+                setProfile(kind)
+                return null
+            }
             catch (e: Trouble) { if (System.currentTimeMillis() > end) { stale += kind; return e.message } }
             Thread.sleep(3000)
         }
@@ -535,7 +540,8 @@ class Media(
         }
 
         private const val LOOKUP_MS = 45_000
-        private const val START_MS = 300_000L
+        /** The apps connect themselves when they start and try again every five minutes. */
+        private const val START_MS = 400_000L
         private const val FRESH_MS = 3000L
         private const val MAX_RESULTS = 24
         private const val MAX_ITEMS = 60
