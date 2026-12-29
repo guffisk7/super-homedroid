@@ -90,7 +90,6 @@ yourself.
   folder as its storage in the phone app.
 - **Seerr** gets Radarr and Sonarr, with the `HD-1080p` profile, as soon as you have finished
   its setup wizard (see below).
-
 - **Radarr, Sonarr and Lidarr** give the files clear names when they file them, and each album its own folder.
 
 Everything is in the shared **Media** folder, so if you moved the media library to a microSD

@@ -93,7 +93,6 @@ wieder hinzufügst.
   Ordner in der Handy-App als seinen Speicherort.
 - **Seerr** bekommt Radarr und Sonarr mit dem Profil `HD-1080p`, sobald du den
   Einrichtungsassistenten abgeschlossen hast (siehe unten).
-
 - **Radarr, Sonarr und Lidarr** geben den Dateien beim Einsortieren klare Namen und jedem Album einen eigenen Ordner.
 
 Alles liegt im gemeinsamen Ordner **Media**. Wenn du die Medienbibliothek auf eine microSD-
