@@ -364,6 +364,8 @@ test('the aria2 module is set up like the other torrent client', () => {
   // Jellyfin's Downloads library appears with either torrent client, whichever is installed last.
   for (const id of ['jellyfin', 'qbittorrent', 'aria2']) {
     assert.match(catalog.find(a => a.id === id).install, /\{ \[ -x \/usr\/bin\/qbittorrent-nox \] \|\| \[ -x \/usr\/bin\/aria2c \]; \}/, id);
+    // Films that Radarr files are in the Movies library already.
+    for (const dir of ['Radarr', 'Sonarr', 'Lidarr']) assert.ok(catalog.find(a => a.id === id).install.includes(`[ ! -d /opt/${dir} ]`), `${id}: ${dir}`);
   }
 });
 
