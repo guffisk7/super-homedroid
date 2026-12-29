@@ -12256,7 +12256,7 @@ function mdSays(i) {
 function mdSteps(i) {
   const at = {downloading: 1, filing: 2, ready: 4}[i.stage] ?? (i.stage === 'stuck' ? (i.all && i.have ? 2 : 1) : 0);
   const step = n => n < at ? '<i class="done"></i>' : n > at ? '<i></i>'
-    : i.stage === 'downloading' ? `<i class="now" style="--p:${Math.max(3, Math.min(100, i.percent || 0))}%"></i>` : `<i class="now${i.stage === 'searching' || i.stage === 'filing' ? ' busy' : ''}"></i>`;
+    : i.stage === 'downloading' ? `<i class="now" style="--p:${Math.max(3, Math.min(100, Number(i.percent) || 0))}%"></i>` : `<i class="now${i.stage === 'searching' || i.stage === 'filing' ? ' busy' : ''}"></i>`;
   return `<div class="md-steps${i.stage === 'ready' ? ' ready' : i.stage === 'stuck' ? ' stuck' : ''}" aria-hidden="true">${[0, 1, 2, 3].map(step).join('')}</div>`;
 }
 /** How far the whole set is, in percent. */

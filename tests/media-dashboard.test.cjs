@@ -80,13 +80,11 @@ test('text from the phone and the web is escaped, and every phrase has its trans
 });
 
 async function phone(t) {
-  const mock = createMockServer({log() {}, jobStepMs: 15, delayMs: 15, stopMs: 15});
-  await new Promise(r => mock.server.listen(0, '127.0.0.1', r));
-  t.after(() => mock.close());
-  const base = `http://127.0.0.1:${mock.server.address().port}`;
-  const login = await fetch(base + '/api/login', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Homedroid-Request': '1'}, body: '{"password":"demo"}'});
-  const headers = {Cookie: login.headers.get('set-cookie').split(';')[0], 'Content-Type': 'application/json', 'X-Homedroid-Request': '1'};
-  const call = async (path, body) => { const r = await fetch(`${base}/api/${path}`, {method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body)}); return {status: r.status, type: r.headers.get('content-type'), data: await r.json().catch(() => null)}; };
+  const server = createMockServer({log() {}, jobStepMs: 15, delayMs: 15, stopMs: 15});
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const headers = {Authorization: 'Bearer demo', 'Content-Type': 'application/json'};
+  const call = async (path, body) => { const r = await fetch(`http://127.0.0.1:${server.address().port}/api/${path}`, {method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body)}); return {status: r.status, type: r.headers.get('content-type'), data: await r.json().catch(() => null)}; };
   const until = async check => { for (let n = 0; n < 400; n++) { const v = await check((await call('media')).data); if (v) return v; await new Promise(r => setTimeout(r, 15)); } throw new Error('not in time'); };
   return {call, until};
 }
