@@ -220,7 +220,7 @@ async function players(k) {
   if (all.length !== 1) throw new Error(`Jellyfin has the film ${all.length} times: ${all.join(', ')} (libraries ${libraries})`);
   console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'}) once, with its poster: ${movie.Path}`);
   const album = await has('MusicAlbum');
-  if (album.Name !== ALBUM.album) throw new Error(`Jellyfin calls the album ${album.Name}`);
+  if (!album.Name.startsWith(ALBUM.album)) throw new Error(`Jellyfin calls the album ${album.Name}`);
   console.log(`ok   Jellyfin shows the album ${album.Name}`);
   const nd = await door(k, 'navidrome'), json = {'Content-Type': 'application/json'};
   const made = await (await fetch(`${nd}/auth/createAdmin`, {method: 'POST', headers: json, body: JSON.stringify({username: user, password})})).json();

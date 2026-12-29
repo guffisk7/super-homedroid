@@ -2,7 +2,7 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
-## 0.2.0 (2026-12-30)
+## 0.2.0 (2026-12-29)
 
 - New: **Media**. Type a movie, a show or an album and watch it go from searching to downloading to ready to play, in the
   dashboard and in the phone app. One tap installs and connects all the apps it takes, after checking that the phone has
