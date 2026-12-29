@@ -234,9 +234,13 @@ flare_up() { curl -fsS -m 5 -o /dev/null "$FLARE/health" 2>/dev/null; } # the Cl
 # password in this file; with no file (a password the user set themselves), nothing is attempted,
 # so a wrong guess never counts toward qBittorrent's ban on repeated failed logins.
 QBT_CRED=$R/var/lib/qbittorrent/.homedroid-webui
+# To a right login it answers "Ok." up to version 5.1 and nothing from 5.2 on; to a wrong one "Fails.", then 401.
 qbt_up() {
-  [ -x "$R/usr/bin/qbittorrent-nox" ] && [ -s "$QBT_CRED" ] &&
-    [ "$(curl -sS -m 5 -d username=admin --data-urlencode "password@$QBT_CRED" "$QBT/api/v2/auth/login" 2>/dev/null)" = 'Ok.' ]
+  [ -x "$R/usr/bin/qbittorrent-nox" ] && [ -s "$QBT_CRED" ] || return 1
+  case $(curl -sS -m 5 -w ' %{http_code}' -d username=admin --data-urlencode "password@$QBT_CRED" "$QBT/api/v2/auth/login" 2>/dev/null) in
+    'Ok. 200'|' 200'|' 204') return 0 ;;
+    *) return 1 ;;
+  esac
 }
 aria2_secret() { sed -n 's/^rpc-secret=//p' "$R/var/lib/aria2/aria2.conf" 2>/dev/null; }
 aria2_up() {

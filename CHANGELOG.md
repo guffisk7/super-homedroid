@@ -14,6 +14,9 @@ Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/C
 - Finished downloads are removed once they have been shared back, for three days at most, so that a film doesn't stay on a
   microSD card twice. This applies to new installs of qBittorrent.
 - The guide for movies, shows and music is rewritten around the new page, in English and German.
+- Fixed: with the newer qBittorrent that 0.1.4 brought, Radarr, Sonarr and Prowlarr were no longer connected to it by
+  themselves. They are now, a few minutes after the update. The `torrent` command works again once qBittorrent is updated
+  or installed anew.
 
 ## 0.1.5 (2026-12-28)
 

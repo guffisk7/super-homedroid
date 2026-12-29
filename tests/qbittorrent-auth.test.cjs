@@ -159,7 +159,7 @@ test('the module card reads the login from the credential file, never from the l
   assert.match(app.notice.text, /\{password\}/);
 });
 
-test('the torrent helper logs in with the stored password before it lists or adds', async () => {
+for (const [version, right, wrong] of [['5.1', [200, 'Ok.'], [200, 'Fails.']], ['5.3', [200, ''], [401, 'Unauthorized']], ['5.3 without content', [204, ''], [401, '']]]) test(`the torrent helper logs in to qBittorrent ${version} with the stored password before it lists or adds`, async () => {
   const {root, cred} = dirs();
   const helper = install.slice(install.indexOf(HELPER_START) + HELPER_START.length);
   const script = helper.slice(0, helper.indexOf('\nSH\n')).replaceAll('/var/lib/qbittorrent', posix(root));
@@ -173,8 +173,9 @@ test('the torrent helper logs in with the stored password before it lists or add
       seen.push({url: req.url, cookie: req.headers.cookie, body});
       if (req.url === '/api/v2/auth/login') {
         const ok = new URLSearchParams(body).get('password') === 'p&ss w+rd' && new URLSearchParams(body).get('username') === 'admin';
-        res.writeHead(200, ok ? {'Set-Cookie': 'SID=abc; path=/'} : {});
-        return res.end(ok ? 'Ok.' : 'Fails.');
+        const [code, text] = ok ? right : wrong;
+        res.writeHead(code, ok ? {'Set-Cookie': 'SID=abc; path=/'} : {});
+        return res.end(text);
       }
       if (req.headers.cookie !== 'SID=abc') { res.writeHead(403); return res.end('Forbidden'); }
       res.writeHead(200, {'Content-Type': 'application/json'});

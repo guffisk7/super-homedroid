@@ -113,6 +113,7 @@ let root, servers = [], seerrDown = false, aria2Calls = 0;
 const ARIA2_SECRET = 'a'.repeat(32);
 const QBT_PASSWORD = 'Zk3 p&Q+9%mx';
 const qbtLogins = [];
+let qbtOld = false; // answers a login the way qBittorrent did up to 5.1
 const stores = {radarr: {}, sonarr: {}, lidarr: {}, prowlarr: {}, seerr: {radarr: [], sonarr: []}};
 
 function serve(port, handler) {
@@ -214,7 +215,9 @@ before(async () => {
     if (req.url !== '/api/v2/auth/login' || req.method !== 'POST') return [403, 'Forbidden'];
     const form = new URLSearchParams(raw);
     qbtLogins.push(Object.fromEntries(form));
-    return [200, form.get('username') === 'admin' && form.get('password') === QBT_PASSWORD ? 'Ok.' : 'Fails.'];
+    const right = form.get('username') === 'admin' && form.get('password') === QBT_PASSWORD;
+    // As from version 5.2 on; up to 5.1 it said "Ok." and "Fails.", both with 200.
+    return qbtOld ? [200, right ? 'Ok.' : 'Fails.'] : right ? [200, ''] : [401, 'Unauthorized'];
   });
   // aria2's JSON-RPC: answers only with the secret from its config file.
   await serve(6800, (req, body) => {
@@ -657,6 +660,14 @@ test('the helper only ever logs in with the stored qBittorrent password, and nev
   assert.equal(qbtLogins.length, seen, 'no password file, no login attempt');
   for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) assert.equal(stores[app]['/downloadclient'].length, 0, 'qBittorrent is not connected without its login');
   fs.writeFileSync(file, QBT_PASSWORD);
+});
+
+integration('an older qBittorrent, which answers a login in other words, is connected too', async () => {
+  qbtOld = true;
+  const {code, out} = await run(['link']);
+  qbtOld = false;
+  assert.equal(code, 0, out);
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) assert.deepEqual(stores[app]['/downloadclient'].map(c => c.name), ['qBittorrent'], app);
 });
 
 test('media-stack never relies on qBittorrent skipping the login', () => {
