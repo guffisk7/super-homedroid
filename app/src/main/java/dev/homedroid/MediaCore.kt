@@ -236,7 +236,7 @@ object MediaCore {
 
     /**
      * Big Buck Bunny (© 2008 Blender Foundation, CC BY 3.0): its number at TMDb, and the release Radarr is handed.
-     * The torrent file is ours (assets/[DEMO_FILE]) and only points at the Blender Foundation's own server.
+     * The torrent file is ours (assets/[DEMO_FILE]) and only points at the Internet Archive, which keeps the film.
      */
     const val DEMO_REF = "10378"
     const val DEMO_FILE = "big-buck-bunny.torrent"

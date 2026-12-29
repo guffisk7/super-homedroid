@@ -241,10 +241,10 @@ class MediaCoreTest {
         assertEquals("http://127.0.0.1:8800/demo/big-buck-bunny.torrent", r.getString("downloadUrl"))
     }
 
-    /** The torrent of the free film names no tracker and no other machines, only the Blender Foundation's own server. */
-    @Test fun theFreeFilmComesOnlyFromItsMakers() {
+    /** The torrent of the free film names no tracker and no other machines, only the Internet Archive, which keeps the film. */
+    @Test fun theFreeFilmComesFromOnePlace() {
         val t = java.io.File("src/main/assets/${MediaCore.DEMO_FILE}").readBytes().toString(Charsets.ISO_8859_1)
-        assertTrue("https://download.blender.org/" in t)
+        assertTrue("https://archive.org/download/BigBuckBunny_124/" in t)
         assertFalse("announce" in t)
         assertFalse("nodes" in t)
         assertTrue("7:privatei1e" in t)

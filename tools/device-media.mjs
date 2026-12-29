@@ -9,7 +9,7 @@ import http from 'node:http';
 import {fetch} from './device-http.mjs';
 import {terminal} from './device-parts.mjs';
 
-const FILM = {url: 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4', tmdb: 10378, release: 'Big.Buck.Bunny.2008.480p.WEB-DL.x264-TEST'};
+const FILM = {url: 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4', tmdb: 10378, release: 'Big.Buck.Bunny.2008.480p.WEB-DL.x264-TEST'};
 const ALBUM = {artist: 'Nine Inch Nails', album: 'The Slip', release: 'Nine Inch Nails - The Slip (2008) [MP3 320]'};
 
 const bencode = v => typeof v === 'number' ? Buffer.from(`i${v}e`) : Buffer.isBuffer(v) ? Buffer.concat([Buffer.from(`${v.length}:`), v]) : typeof v === 'string' ? bencode(Buffer.from(v))

@@ -4,13 +4,13 @@
 //   node tools/demo-torrent.mjs --check    also fail if the file in the repository is a different one
 //
 // Big Buck Bunny is © 2008 Blender Foundation, https://peach.blender.org, CC BY 3.0. The torrent only holds the
-// film's checksums and the address of the Blender Foundation's own server. It names no tracker and is marked private,
-// so a phone downloads the film from there and from nobody else.
+// film's checksums and its address at the Internet Archive (https://archive.org/details/BigBuckBunny_124), which keeps
+// it since 2011. It names no tracker and is marked private, so a phone downloads the film from there and from nobody else.
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 
-const FILM = 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_640x360.m4v';
-const NAME = 'Big.Buck.Bunny.2008.360p.WEB-DL.H.264-Blender.m4v';
+const FILM = 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4';
+const NAME = 'Big.Buck.Bunny.2008.360p.WEB-DL.H.264-Blender.mp4';
 const PIECE = 1 << 19;
 const OUT = new URL('../app/src/main/assets/big-buck-bunny.torrent', import.meta.url);
 
