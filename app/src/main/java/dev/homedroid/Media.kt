@@ -339,6 +339,9 @@ class Media(
     /** The title a download in [kind]'s queue belongs to. */
     private fun of(kind: MediaCore.Kind, q: JSONObject) = q.optInt(when (kind) { MediaCore.Kind.MOVIE -> "movieId"; MediaCore.Kind.SHOW -> "seriesId"; MediaCore.Kind.MUSIC -> "albumId" })
 
+    /** The free film to try it with, which needs no search site. */
+    private fun free(i: Item) = i.kind == MediaCore.Kind.MOVIE && i.ref == MediaCore.DEMO_REF
+
     private val progress = Any()
 
     /** The titles and how far they are, asked at most every few seconds however many pages are open. */
@@ -362,7 +365,7 @@ class Media(
                 }
                 if (q == null) JSONObject().put("stage", "away")
                 else try {
-                    MediaCore.stage(i.kind, one(i.kind.app, "GET", "${i.kind.path}/${i.app}"), q.filter { of(i.kind, it) == i.app }, sites, now - i.at)
+                    MediaCore.stage(i.kind, one(i.kind.app, "GET", "${i.kind.path}/${i.app}"), q.filter { of(i.kind, it) == i.app }, if (free(i)) null else sites, now - i.at)
                 } catch (e: Trouble) {
                     if (e.status == 404) { gone += i; continue }
                     JSONObject().put("stage", "away")
@@ -371,7 +374,7 @@ class Media(
             // A show can get new episodes, so it is asked about again; a film or an album is finished.
             if (!i.done && stage.getString("stage") == "ready" && i.kind != MediaCore.Kind.SHOW) { i.done = true; finished = true }
             out.put(stage.put("kind", i.kind.id).put("ref", i.ref).put("title", i.title).put("year", i.year).put("by", i.by)
-                .put("poster", MediaCore.posterAllowed(i.poster)).put("at", i.at).put("demo", i.kind == MediaCore.Kind.MOVIE && i.ref == MediaCore.DEMO_REF))
+                .put("poster", MediaCore.posterAllowed(i.poster)).put("at", i.at).put("demo", free(i)))
         }
         if (gone.isNotEmpty()) synchronized(lock) { items.removeAll(gone.toSet()) }
         if (gone.isNotEmpty() || finished) save()

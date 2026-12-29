@@ -168,7 +168,6 @@ jobs:
           APPS: ${{ inputs.apps }}
           IDLE_MIN: 2
           MODE: ${{ inputs.mode }}
-          TRY: https://github.com/Lidarr/Lidarr/releases/download/v3.1.0.4875/Lidarr.master.3.1.0.4875.linux-musl-core-x64.tar.gz Lidarr
           PARTS: ${{ inputs.parts && '1' || '' }}
           RUNTIME_FILE: ${{ inputs.llama_run != '' && format('{0}/llama/native/out/llama-runtime-x86_64.tar.gz', runner.temp) || '' }}
           SHOTS_IN_LOG: ${{ inputs.mode == 'apps' && '1' || '' }}

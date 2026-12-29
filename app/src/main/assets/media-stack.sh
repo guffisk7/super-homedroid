@@ -35,7 +35,8 @@ log() { echo "media-stack: $*"; }
 # Pinned upstream builds for musl (Alpine), checked against their SHA-256. Sonarr is version 5,
 # Sonarr's test release: version 4 is built on .NET 6, which can't start inside Android's app
 # sandbox ("Failed to create CoreCLR"), and running it on a newer .NET breaks its queue. Lidarr is
-# version 4, Lidarr's test release, for the same reason: it is the first one on .NET 10.
+# version 4, Lidarr's test release, because it is on .NET 10 like the others. Version 3.1 starts too, but is on
+# .NET 8, which gets no security fixes since November 2026.
 build() { # app arch -> "url sha256", empty if there is no build for this CPU
   case $1/$2 in
   prowlarr/aarch64) v=3.1.0.5799; echo "https://github.com/Prowlarr/Prowlarr/releases/download/v$v/Prowlarr.master.$v.linux-musl-core-arm64.tar.gz 39b4c106ea0540204954f1f61570635b17c151009de679ef76a4ee1e718d3aec" ;;

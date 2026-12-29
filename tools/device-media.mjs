@@ -118,7 +118,11 @@ async function connected(k, apps, ids) {
   for (const id of ids) await k.until(`${id} is connected`, 420, async () => {
     const has = (await apps[id]('/downloadclient')).some(c => c.implementation === 'QBittorrent'), root = (await apps[id]('/rootfolder')).map(f => f.path.replace(/\/$/, ''));
     const known = (await apps.prowlarr('/applications')).some(a => a.implementation.toLowerCase() === id);
-    if (has && root.includes(HOLDS[id]) && known) return true;
+    if (has && root.includes(HOLDS[id]) && known) {
+      const [c] = await apps[id]('/downloadclient');
+      if (!c.removeCompletedDownloads) throw new Error('finished downloads stay for ever');
+      return true;
+    }
     throw new Error(`downloader ${has}, folders ${root}, in Prowlarr ${known}`);
   });
   console.log(`ok   ${ids.join(', ')}: connected to qBittorrent, to their folders and to Prowlarr without any setting`);
@@ -210,8 +214,9 @@ async function players(k) {
   const libraries = (await call('/Library/VirtualFolders', undefined, token)).map(l => l.Name).sort().join(', ');
   await call('/Library/Refresh', {}, token);
   const has = type => k.until(`Jellyfin shows the ${type}`, 420, async () => (await call(`/Items?recursive=true&includeItemTypes=${type}`, undefined, token)).Items[0]);
-  const movie = await has('Movie');
-  console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'})`);
+  const movie = await has('Movie'), all = (await call('/Items?recursive=true&includeItemTypes=Movie', undefined, token)).Items.map(x => x.Name);
+  if (all.length !== 1) throw new Error(`Jellyfin has the film ${all.length} times: ${all.join(', ')} (libraries ${libraries})`);
+  console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'}) once`);
   console.log(`ok   Jellyfin shows the album ${(await has('MusicAlbum')).Name}`);
   const nd = await door(k, 'navidrome'), json = {'Content-Type': 'application/json'};
   const made = await (await fetch(`${nd}/auth/createAdmin`, {method: 'POST', headers: json, body: JSON.stringify({username: user, password})})).json();
@@ -233,16 +238,12 @@ export async function checkMedia(k) {
     if (!await part('connections', () => connected(k, apps, ids))) return failed;
     const memory = k.tryShell('ps -A -o NAME,RSS').split('\n').map(l => /^(Radarr|Sonarr|Lidarr|Prowlarr|qbittorrent-nox|jellyfin|navidrome)\s+(\d+)/.exec(l.trim())).filter(Boolean).map(x => [x[1], Math.round(x[2] / 1024)]);
     console.log(`info memory in MB: ${memory.map(x => x.join(' ')).join(', ')}; together ${memory.reduce((n, x) => n + x[1], 0)}`);
-    if (process.env.TRY) await part('the other build', async () => {
-      // Whether another build starts at all in Android's sandbox: soon after its start it has to say so.
-      const [url, name] = process.env.TRY.split(' ');
-      console.log(`info ${url.split('/').pop()}:\n${await inPhone(k, `rm -rf /tmp/try; mkdir /tmp/try; cd /tmp/try; wget -q -O a.tgz ${url} && tar xzf a.tgz && (timeout 30 ./${name}/${name} -nobrowser -data=/tmp/try/data 2>&1 | tail -12); rm -rf /tmp/try`)}`);
-    });
     await part('the free film', () => film(k, apps));
     await part('quality', () => quality(k, apps));
     await part('a show', () => show(k));
     await part('the search site', async () => {
-      web.add('none', '5000', 'Test.Show.S01E01.720p.WEB-DL.x264-TEST', [{name: 'a.txt', data: Buffer.from('test')}]);
+      // Each app refuses a site that has nothing of its kind.
+      for (const [id, cat, title] of [['m', '2000', 'Test.Movie.2001.720p.WEB-DL.x264-TEST'], ['s', '5000', 'Test.Show.S01E01.720p.WEB-DL.x264-TEST'], ['a', '3000', 'Test Artist - Test Album (2001) [MP3 320]']]) web.add(id, cat, title, [{name: 'a.txt', data: Buffer.from('test')}]);
       const form = (await apps.prowlarr('/indexer/schema')).find(x => x.implementation === 'Torznab');
       const set = {baseUrl: web.base, apiPath: '/api', apiKey: ''};
       await apps.prowlarr('/indexer?forceSave=true', {...form, name: 'Test', enable: true, appProfileId: 1, priority: 25, fields: form.fields.map(f => f.name in set ? {...f, value: set[f.name]} : f)});
