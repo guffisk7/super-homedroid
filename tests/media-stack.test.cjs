@@ -427,7 +427,7 @@ integration('the quick tag pass tags a new indexer on its own, and Prowlarr runs
   assert.equal(p.bulkCalls, calls + 1);
   assert.deepEqual(p.lastBulk.ids, [9]);
   assert.deepEqual(p.indexers.at(-1).tags, [p['/tag'][0].id]);
-  assert.equal(p['/applications']?.length ?? 0, 2, 'the quick pass changes nothing else');
+  assert.equal(p['/applications']?.length ?? 0, 3, 'the quick pass changes nothing else');
   assert.match(script, /if \[ "\$app" = prowlarr \]; then \( wait_up "\$app" && while :; do tag_pass; sleep 15; done \) & fi/, 'Prowlarr starts the quick pass');
   p.indexers.length = 0;
 });

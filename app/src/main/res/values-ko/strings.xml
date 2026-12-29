@@ -77,6 +77,8 @@
     <string name="home_control_panel_body">모든 설정과 앱</string>
     <string name="home_files">파일</string>
     <string name="home_files_body">찾아보기 및 업로드</string>
+    <string name="home_media">미디어</string>
+    <string name="home_media_body">영화, TV 프로그램, 음악</string>
     <string name="home_ai">AI 및 루틴</string>
     <string name="home_ai_body">모델, 채팅, 브리핑</string>
     <string name="home_deploys">배포</string>

@@ -1265,6 +1265,34 @@ html[data-skin^="el-capitane"] dialog[open] { animation: mac-sheet .32s var(--ea
 @keyframes mac-sheet { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
 html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html[data-skin^="el-capitane"] .side, html[data-skin^="el-capitane"] .top { background: var(--surface); } }
+/* Media: the titles that were asked for, each with its cover and how far it is. */
+.md-form { display: flex; gap: 8px; }
+.md-form input { flex: 1; min-width: 0; height: 40px; font-size: var(--text-lg); }
+.md-form .btn { height: 40px; }
+#mdFind > :empty { display: none; }
+.md-cover { width: 46px; aspect-ratio: 2 / 3; border-radius: 6px; background: var(--code); color: var(--muted); display: grid; place-items: center; overflow: hidden; flex: none; }
+.md-cover.square { aspect-ratio: 1; }
+.md-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.md-cover .av { font-weight: 700; }
+.md-item { align-items: flex-start; }
+.md-item .acts { align-self: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.md-item > .btn.icon { align-self: center; }
+.md-item .about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; }
+.md-steps { display: flex; gap: 4px; margin-top: 8px; max-width: 300px; }
+.md-steps i { flex: 1; height: 5px; border-radius: 99px; background: var(--code); overflow: hidden; }
+.md-steps i::after { content: ""; display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: var(--accent); transition: width .4s var(--ease); }
+.md-steps i.done { --p: 100%; }
+.md-steps.ready i::after { background: var(--ok); }
+.md-steps.stuck i.now { --p: 100%; } .md-steps.stuck i.now::after { background: var(--bad); }
+.md-steps i.busy::after { width: 40%; animation: md-look 1.6s ease-in-out infinite alternate; }
+@keyframes md-look { to { transform: translateX(150%); } }
+@media (prefers-reduced-motion: reduce) { .md-steps i.busy::after { animation: none; } }
+.md-picks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.md-picks label.check { align-items: center; }
+.md-picks label.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.md-picks label.check:has(input:disabled) { opacity: .55; cursor: default; }
+#mediaView > * + * { margin-top: 12px; }
+@media (max-width: 560px) { .md-item { flex-wrap: wrap; } .md-item > .grow { flex: 1 1 0; min-width: 0; } .md-item .acts { order: 1; flex: 1 0 100%; justify-content: flex-start; padding-inline-start: 58px; } .md-item .acts:empty { display: none; } .md-item > .btn.icon { align-self: flex-start; } }
 </style>
 </head>
 <body>
@@ -1345,6 +1373,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
   <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></symbol>
   <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9.3h5M3 14.7h5M16 9.3h5M16 14.7h5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -1381,6 +1410,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
       </div></div>
       <div class="ng" data-group="apps"><div class="nav-group" id="ng-apps">Apps &amp; Services</div><div class="ng-items" role="group" aria-labelledby="ng-apps">
         <a title="Apps" href="#modules" data-tab="modules"><svg class="i"><use href="#i-modules"/></svg><span class="nav-label">Apps</span><span class="count hidden" data-jobdot title="A job is running"></span></a>
+        <a title="Media" href="#media" data-tab="media"><svg class="i"><use href="#i-film"/></svg><span class="nav-label">Media</span></a>
         <a title="Deployments" href="#deploys" data-tab="deploys"><svg class="i"><use href="#i-deploy"/></svg><span class="nav-label">Deployments</span></a>
         <a title="Mail" href="#mail" data-tab="mail"><svg class="i"><use href="#i-mail"/></svg><span class="nav-label">Mail</span></a>
         <!-- Pipelines live inside each deployment (Deployments, Pipelines tab); a top-level slot stays free: href="#pipelines" data-tab="pipelines" -->
@@ -1491,6 +1521,20 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
           <li>From scripts and phone shortcuts: <span class="mono">POST /api/wol/wake</span> with <span class="mono">{"id": "…"}</span> or <span class="mono">{"mac": "…"}</span> and an admin API token (Settings → API tokens) as a Bearer token.</li>
         </ul>
       </details>
+    </section>
+
+    <section data-view="media" class="hidden">
+      <div class="page-head"><div class="grow"><h1>Media</h1><div class="sub">Ask for a movie, a show or an album. This phone looks for it, downloads it and files it, ready to play.</div></div></div>
+      <div id="mediaView">
+        <div id="mdSetup"></div>
+        <div class="card pad stack hidden" id="mdFind">
+          <form id="mdForm" class="md-form" role="search"><input id="mdQuery" type="search" maxlength="120" placeholder="Movie, show or album" aria-label="Title of a movie, show or album" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="btn primary" id="mdGo" type="submit"><svg class="i"><use href="#i-search"/></svg>Search</button></form>
+          <div id="mdKinds"></div>
+          <div id="mdHits" aria-live="polite"></div>
+        </div>
+        <div id="mdTitles"></div>
+        <div id="mdMore"></div>
+      </div>
     </section>
 
     <section data-view="ai" class="hidden">
@@ -3603,6 +3647,83 @@ const DASH_ROWS = [
   ['through the tunnel', 'pelo túnel', 'عبر النفق', 'через туннель', 'über den Tunnel'],
   ['A login that wasn’t you? Change the dashboard password: it logs out every browser.', 'Um login que não foi seu? Mude a senha do painel: isso desconecta todos os navegadores.', 'دخول لم تقم به أنت؟ غيّر كلمة مرور لوحة التحكم: يُسجَّل خروج كل المتصفحات.', 'Вход выполнили не вы? Смените пароль панели: это завершит сеансы во всех браузерах.', 'Eine Anmeldung, die nicht von dir war? Ändere das Dashboard-Passwort: Das meldet jeden Browser ab.'],
   ['See this on that phone’s own dashboard.', 'Veja isto no painel daquele celular.', 'اطّلع على هذا في لوحة تحكم ذلك الهاتف.', 'Смотрите это на панели самого того телефона.', 'Sieh dir das im Dashboard jenes Handys an.'],
+// Media page
+  ['Media', 'Mídia', 'الوسائط', 'Медиа', 'Medien'],
+  ['Ask for a movie, a show or an album. This phone looks for it, downloads it and files it, ready to play.', 'Peça um filme, uma série ou um álbum. Este celular procura, baixa e organiza tudo, pronto para tocar.', 'اطلب فيلمًا أو مسلسلًا أو ألبومًا. يبحث عنه هذا الهاتف وينزّله ويرتّبه، جاهزًا للتشغيل.', 'Попросите фильм, сериал или альбом. Телефон найдёт его, скачает и разложит по папкам: останется включить.', 'Wünsch dir einen Film, eine Serie oder ein Album. Dieses Handy sucht es, lädt es herunter und legt es ab, bereit zum Abspielen.'],
+  ['Movie, show or album', 'Filme, série ou álbum', 'فيلم أو مسلسل أو ألبوم', 'Фильм, сериал или альбом', 'Film, Serie oder Album'],
+  ['Title of a movie, show or album', 'Título de um filme, série ou álbum', 'عنوان فيلم أو مسلسل أو ألبوم', 'Название фильма, сериала или альбома', 'Titel eines Films, einer Serie oder eines Albums'],
+  ['Search', 'Buscar', 'بحث', 'Найти', 'Suchen'],
+  ['What to search for', 'O que buscar', 'ما الذي تبحث عنه', 'Что искать', 'Wonach gesucht wird'],
+  ['Your titles show up here with how far they are. Search above for the first one.', 'Seus títulos aparecem aqui com o andamento de cada um. Busque o primeiro acima.', 'تظهر عناوينك هنا مع مدى تقدّمها. ابحث أعلاه عن أوّلها.', 'Здесь появятся ваши названия и то, насколько они готовы. Найдите первое выше.', 'Hier stehen deine Titel und wie weit sie sind. Suche oben nach dem ersten.'],
+  ['What should this phone look after?', 'Do que este celular deve cuidar?', 'بماذا يعتني هذا الهاتف؟', 'О чём должен заботиться этот телефон?', 'Worum soll sich dieses Handy kümmern?'],
+  ['Movies', 'Filmes', 'الأفلام', 'Фильмы', 'Filme'],
+  ['Shows', 'Séries', 'المسلسلات', 'Сериалы', 'Serien'],
+  ['Music', 'Música', 'الموسيقى', 'Музыка', 'Musik'],
+  ['Add movies', 'Adicionar filmes', 'إضافة الأفلام', 'Добавить фильмы', 'Filme hinzufügen'],
+  ['Add shows', 'Adicionar séries', 'إضافة المسلسلات', 'Добавить сериалы', 'Serien hinzufügen'],
+  ['Add music', 'Adicionar música', 'إضافة الموسيقى', 'Добавить музыку', 'Musik hinzufügen'],
+  ['Add movies?', 'Adicionar filmes?', 'إضافة الأفلام؟', 'Добавить фильмы?', 'Filme hinzufügen?'],
+  ['Add shows?', 'Adicionar séries?', 'إضافة المسلسلات؟', 'Добавить сериалы?', 'Serien hinzufügen?'],
+  ['Add music?', 'Adicionar música?', 'إضافة الموسيقى؟', 'Добавить музыку?', 'Musik hinzufügen?'],
+  ['Not for this phone’s processor', 'Não funciona no processador deste celular', 'لا يناسب معالج هذا الهاتف', 'Не для процессора этого телефона', 'Nicht für den Prozessor dieses Handys'],
+  ['Choose at least one.', 'Escolha pelo menos um.', 'اختر واحدًا على الأقل.', 'Выберите хотя бы одно.', 'Wähle mindestens eins.'],
+  ['Installs %1. That takes %2 of storage, and about %3 of memory while they run.', 'Instala %1. Isso ocupa %2 de armazenamento e cerca de %3 de memória enquanto funcionam.', 'يثبّت %1. يشغل ذلك %2 من التخزين، ونحو %3 من الذاكرة أثناء التشغيل.', 'Установит: %1. Это займёт %2 хранилища и около %3 памяти во время работы.', 'Installiert %1. Das braucht %2 Speicherplatz und etwa %3 Arbeitsspeicher, solange sie laufen.'],
+  ['The apps for this are already installed. This page connects to them.', 'Os apps para isso já estão instalados. Esta página se conecta a eles.', 'التطبيقات اللازمة مثبّتة بالفعل. تتصل هذه الصفحة بها.', 'Нужные приложения уже установлены. Эта страница подключится к ним.', 'Die Apps dafür sind schon installiert. Diese Seite verbindet sich mit ihnen.'],
+  ['This phone has %1 free. The apps and a first film need %2.', 'Este celular tem %1 livres. Os apps e um primeiro filme precisam de %2.', 'في هذا الهاتف %1 متاحة. تحتاج التطبيقات وأول فيلم إلى %2.', 'На телефоне свободно %1. Приложениям и первому фильму нужно %2.', 'Auf diesem Handy sind %1 frei. Die Apps und ein erster Film brauchen %2.'],
+  ['That is a lot for a phone with %1 of memory. It works better with fewer.', 'É bastante para um celular com %1 de memória. Funciona melhor com menos.', 'هذا كثير على هاتف ذاكرته %1. يعمل أفضل بعدد أقل.', 'Это много для телефона с %1 памяти. С меньшим набором он будет работать лучше.', 'Das ist viel für ein Handy mit %1 Arbeitsspeicher. Mit weniger läuft es besser.'],
+  ['Set it up', 'Configurar tudo', 'إعداد الكل', 'Настроить всё', 'Alles einrichten'],
+  ['Set it up anyway?', 'Configurar mesmo assim?', 'هل تريد الإعداد على أي حال؟', 'Всё равно настроить?', 'Trotzdem einrichten?'],
+  ['Super Homedroid comes with no search sites. You add the ones you may use.', 'O Super Homedroid não traz sites de busca. Você adiciona os que pode usar.', 'لا يأتي Super Homedroid بأي مواقع بحث. تضيف أنت المواقع التي يحق لك استخدامها.', 'В Super Homedroid нет поисковых сайтов. Вы добавляете те, которыми вправе пользоваться.', 'Super Homedroid bringt keine Suchseiten mit. Du fügst die hinzu, die du nutzen darfst.'],
+  ['Installing %1 (%2 of %3)', 'Instalando %1 (%2 de %3)', 'جارٍ تثبيت %1 (%2 من %3)', 'Установка %1 (%2 из %3)', '%1 wird installiert (%2 von %3)'],
+  ['Connecting the apps with each other…', 'Conectando os apps entre si…', 'جارٍ ربط التطبيقات بعضها ببعض…', 'Приложения подключаются друг к другу…', 'Die Apps werden miteinander verbunden…'],
+  ['This takes a few minutes. You can close this page, it carries on.', 'Isso leva alguns minutos. Você pode fechar esta página, o processo continua.', 'يستغرق هذا بضع دقائق. يمكنك إغلاق هذه الصفحة، وسيستمر العمل.', 'Это займёт несколько минут. Страницу можно закрыть, работа продолжится.', 'Das dauert ein paar Minuten. Du kannst die Seite schließen, es geht weiter.'],
+  ['Not everything was set up.', 'Nem tudo foi configurado.', 'لم يكتمل إعداد كل شيء.', 'Настроено не всё.', 'Nicht alles wurde eingerichtet.'],
+  ['Try again', 'Tentar de novo', 'أعد المحاولة', 'Повторить', 'Erneut versuchen'],
+  ['This phone doesn’t know where to look yet. Add the search sites you may use in Prowlarr, and everything here uses them.', 'Este celular ainda não sabe onde procurar. Adicione no Prowlarr os sites de busca que você pode usar, e tudo aqui os usará.', 'لا يعرف هذا الهاتف أين يبحث بعد. أضف في Prowlarr مواقع البحث التي يحق لك استخدامها، وسيستخدمها كل شيء هنا.', 'Телефон пока не знает, где искать. Добавьте в Prowlarr поисковые сайты, которыми вправе пользоваться: здесь всё будет искать через них.', 'Dieses Handy weiß noch nicht, wo es suchen soll. Füge in Prowlarr die Suchseiten hinzu, die du nutzen darfst; alles hier verwendet sie.'],
+  ['<b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0, from the Internet Archive.', '<b>Experimente com um filme livre.</b> Big Buck Bunny (62 MB) passa por todas as etapas, do pedido à reprodução. © 2008 Blender Foundation, CC BY 3.0, do Internet Archive.', '<b>جرّب بفيلم مجاني.</b> يمر Big Buck Bunny (62 MB) بكل الخطوات، من الطلب إلى التشغيل. © 2008 Blender Foundation، CC BY 3.0، من Internet Archive.', '<b>Попробуйте на свободном фильме.</b> Big Buck Bunny (62 MB) пройдёт все шаги, от запроса до просмотра. © 2008 Blender Foundation, CC BY 3.0, из Internet Archive.', '<b>Probiere es mit einem freien Film.</b> Big Buck Bunny (62 MB) geht jeden Schritt, vom Wunsch bis zum Abspielen. © 2008 Blender Foundation, CC BY 3.0, aus dem Internet Archive.'],
+  ['Get the film', 'Obter o filme', 'احصل على الفيلم', 'Получить фильм', 'Film holen'],
+  ['%1 of %2 episodes', '%1 de %2 episódios', '%1 من %2 حلقة', 'Серий: %1 из %2', '%1 von %2 Folgen'],
+  ['%1 of %2 tracks', '%1 de %2 faixas', '%1 من %2 مقطوعة', 'Композиций: %1 из %2', '%1 von %2 Titeln'],
+  ['Ready to play', 'Pronto para tocar', 'جاهز للتشغيل', 'Можно включать', 'Bereit zum Abspielen'],
+  ['Filing it in your library', 'Organizando na sua biblioteca', 'يُرتَّب في مكتبتك', 'Добавляется в библиотеку', 'Wird in deine Bibliothek einsortiert'],
+  ['Downloading: %1', 'Baixando: %1', 'جارٍ التنزيل: %1', 'Скачивается: %1', 'Wird geladen: %1'],
+  ['Needs your help: %1', 'Precisa da sua ajuda: %1', 'يحتاج إلى مساعدتك: %1', 'Нужна ваша помощь: %1', 'Braucht deine Hilfe: %1'],
+  ['Waiting for a place to look', 'Aguardando um lugar para procurar', 'بانتظار مكان للبحث فيه', 'Пока негде искать', 'Wartet auf eine Suchseite'],
+  ['Not out yet. The phone gets it once it is.', 'Ainda não foi lançado. O celular baixa assim que sair.', 'لم يصدر بعد. سيحصل عليه الهاتف عند صدوره.', 'Ещё не вышло. Телефон скачает, когда выйдет.', 'Noch nicht erschienen. Das Handy holt es, sobald es so weit ist.'],
+  ['Nothing found yet. The phone keeps looking.', 'Nada encontrado ainda. O celular continua procurando.', 'لم يُعثر على شيء بعد. يواصل الهاتف البحث.', 'Пока ничего не найдено. Телефон продолжает искать.', 'Noch nichts gefunden. Das Handy sucht weiter.'],
+  ['Its app isn’t answering right now', 'O app dele não está respondendo agora', 'تطبيقه لا يستجيب الآن', 'Его приложение сейчас не отвечает', 'Die App dafür antwortet gerade nicht'],
+  ['Looking for it', 'Procurando', 'جارٍ البحث عنه', 'Идёт поиск', 'Wird gesucht'],
+  ['Play', 'Tocar', 'تشغيل', 'Включить', 'Abspielen'],
+  ['Look again', 'Procurar de novo', 'ابحث مجددًا', 'Искать снова', 'Erneut suchen'],
+  ['Looking again', 'Procurando de novo', 'جارٍ البحث مجددًا', 'Ищем снова', 'Wird erneut gesucht'],
+  ['Searching…', 'Buscando…', 'جارٍ البحث…', 'Поиск…', 'Suche läuft…'],
+  ['Nothing found for “%1”.', 'Nada encontrado para “%1”.', 'لا نتائج لـ “%1”.', 'По запросу «%1» ничего не найдено.', 'Nichts gefunden für „%1“.'],
+  ['On your list', 'Na sua lista', 'في قائمتك', 'В вашем списке', 'Auf deiner Liste'],
+  ['In your library', 'Na sua biblioteca', 'في مكتبتك', 'В вашей библиотеке', 'In deiner Bibliothek'],
+  ['Get', 'Obter', 'احصل عليه', 'Получить', 'Holen'],
+  ['Quality', 'Qualidade', 'الجودة', 'Качество', 'Qualität'],
+  ['Save space', 'Economizar espaço', 'توفير المساحة', 'Экономно', 'Platz sparen'],
+  ['Good', 'Boa', 'جيدة', 'Хорошее', 'Gut'],
+  ['Best', 'Melhor', 'الأفضل', 'Лучшее', 'Beste'],
+  ['Up to 720p. A film takes about 1 to 2 GB.', 'Até 720p. Um filme ocupa cerca de 1 a 2 GB.', 'حتى 720p. يشغل الفيلم نحو 1 إلى 2 GB.', 'До 720p. Фильм занимает примерно 1–2 GB.', 'Bis 720p. Ein Film braucht etwa 1 bis 2 GB.'],
+  ['Up to 1080p. A film takes about 2 to 8 GB.', 'Até 1080p. Um filme ocupa cerca de 2 a 8 GB.', 'حتى 1080p. يشغل الفيلم نحو 2 إلى 8 GB.', 'До 1080p. Фильм занимает примерно 2–8 GB.', 'Bis 1080p. Ein Film braucht etwa 2 bis 8 GB.'],
+  ['Up to 4K, and music without loss. One film can take more than 10 GB.', 'Até 4K, e música sem perdas. Um único filme pode passar de 10 GB.', 'حتى 4K، وموسيقى بلا فقدان. قد يتجاوز الفيلم الواحد 10 GB.', 'До 4K, музыка без потерь. Один фильм может занять больше 10 GB.', 'Bis 4K und Musik ohne Verluste. Ein Film kann mehr als 10 GB brauchen.'],
+  ['A better file replaces a worse one only until this quality is reached. Files that play without converting come first.', 'Um arquivo melhor substitui um pior só até atingir esta qualidade. Arquivos que tocam sem conversão têm prioridade.', 'يحل ملف أفضل محل الأسوأ حتى بلوغ هذه الجودة فقط. الأولوية للملفات التي تعمل دون تحويل.', 'Лучший файл заменяет худший, только пока не достигнуто это качество. Сначала берутся файлы, которым не нужно преобразование.', 'Eine bessere Datei ersetzt eine schlechtere nur, bis diese Qualität erreicht ist. Dateien, die ohne Umwandeln laufen, kommen zuerst.'],
+  ['The apps behind it', 'Os apps por trás', 'التطبيقات التي تعمل خلفها', 'Приложения, которые это делают', 'Die Apps dahinter'],
+  ['Downloads the files', 'Baixa os arquivos', 'ينزّل الملفات', 'Скачивает файлы', 'Lädt die Dateien herunter'],
+  ['Knows where to look: your search sites go here', 'Sabe onde procurar: seus sites de busca ficam aqui', 'يعرف أين يبحث: مواقع البحث تُضاف هنا', 'Знает, где искать: сюда добавляют поисковые сайты', 'Weiß, wo gesucht wird: hierhin gehören deine Suchseiten'],
+  ['Finds and files movies', 'Encontra e organiza filmes', 'يجد الأفلام ويرتّبها', 'Находит и раскладывает фильмы', 'Findet und sortiert Filme'],
+  ['Finds and files shows', 'Encontra e organiza séries', 'يجد المسلسلات ويرتّبها', 'Находит и раскладывает сериалы', 'Findet und sortiert Serien'],
+  ['Finds and files music', 'Encontra e organiza música', 'يجد الموسيقى ويرتّبها', 'Находит и раскладывает музыку', 'Findet und sortiert Musik'],
+  ['Plays it. Open it once and create your login', 'Reproduz tudo. Abra uma vez e crie seu login', 'يشغّلها. افتحه مرة وأنشئ حسابك', 'Воспроизводит. Откройте один раз и создайте вход', 'Spielt alles ab. Öffne es einmal und lege deinen Login an'],
+  ['Plays your music. Open it once and create your login', 'Toca suas músicas. Abra uma vez e crie seu login', 'يشغّل موسيقاك. افتحه مرة وأنشئ حسابك', 'Играет музыку. Откройте один раз и создайте вход', 'Spielt deine Musik ab. Öffne es einmal und lege deinen Login an'],
+  ['%1 is on your list', '%1 está na sua lista', '%1 في قائمتك', '%1 в вашем списке', '%1 steht auf deiner Liste'],
+  ['The latest season', 'A temporada mais recente', 'الموسم الأحدث', 'Последний сезон', 'Die neueste Staffel'],
+  ['All episodes', 'Todos os episódios', 'كل الحلقات', 'Все серии', 'Alle Folgen'],
+  ['Only new episodes from now on', 'Só episódios novos a partir de agora', 'الحلقات الجديدة فقط من الآن', 'Только новые серии с этого момента', 'Ab jetzt nur neue Folgen'],
+  ['It leaves this list. The files stay in your library.', 'Sai desta lista. Os arquivos continuam na sua biblioteca.', 'يُزال من هذه القائمة. تبقى الملفات في مكتبتك.', 'Исчезнет из списка. Файлы останутся в библиотеке.', 'Es verschwindet aus dieser Liste. Die Dateien bleiben in deiner Bibliothek.'],
+  ['The phone stops looking for it and stops its download. Files that are already in your library stay.', 'O celular para de procurar e interrompe o download. O que já está na sua biblioteca continua lá.', 'يتوقف الهاتف عن البحث عنه وعن تنزيله. تبقى الملفات الموجودة في مكتبتك.', 'Телефон перестанет искать и остановит загрузку. Файлы, которые уже в библиотеке, останутся.', 'Das Handy sucht nicht weiter und bricht den Download ab. Was schon in deiner Bibliothek ist, bleibt.'],
+  ['Saved. %1 isn’t answering and gets it later', 'Salvo. %1 não está respondendo e recebe depois', 'تم الحفظ. لا يستجيب %1 وسيحصل عليها لاحقًا', 'Сохранено. %1 не отвечает и получит это позже', 'Gespeichert. %1 antwortet nicht und bekommt es später'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -12108,6 +12229,159 @@ Object.assign(ACT, {
 /** The plug's addresses only matter with the plug. */
 INP.bgControl = t => { const box = $('#bgAddr'); if (box) box.style.display = t.value === 'root' ? 'none' : ''; };
 registerPage('battery', renderBattery, 5000);
+
+// ---- Media helpers -----------------------------------------------------------------------
+// Pure (no DOM): tests/media-dashboard.test.cjs runs this section on its own.
+const MD_KINDS = {movie: ['film', 'Movies', 'Add movies', 'Add movies?'], show: ['video', 'Shows', 'Add shows', 'Add shows?'], music: ['audio', 'Music', 'Add music', 'Add music?']};
+const mdSize = mb => mb >= 1000 ? (mb / 1000).toFixed(1) + ' GB' : mb + ' MB';
+/** The kinds in the order the phone names its plans by. */
+const mdKey = kinds => Object.keys(MD_KINDS).filter(k => kinds.includes(k)).join(',');
+/** The kinds this page can search in: chosen, and their app is installed. */
+const mdReady = s => s.kinds.filter(k => k.ready).map(k => k.id);
+/** What is picked when the page opens the first time: everything, or only films on a phone with little room. */
+function mdFirstPick(s) {
+  const can = s.kinds.filter(k => k.available).map(k => k.id);
+  for (const pick of [can, ['movie', 'music'], ['movie'], ['music']]) if (s.plans[mdKey(pick)]?.fits === 'ok') return pick;
+  return can.includes('movie') ? ['movie'] : can.slice(0, 1);
+}
+/** One line for a title, in the page's language. */
+function mdSays(i) {
+  const parts = i.kind === 'show' && i.all ? t('%1 of %2 episodes', i.have, i.all) : i.kind === 'music' && i.all && i.have && i.have < i.all ? t('%1 of %2 tracks', i.have, i.all) : '';
+  const say = i.stage === 'ready' ? t('Ready to play') : i.stage === 'filing' ? t('Filing it in your library') : i.stage === 'downloading' ? t('Downloading: %1', (i.percent || 0) + '%')
+    : i.stage === 'stuck' ? t('Needs your help: %1', i.why || '') : i.stage === 'source' ? t('Waiting for a place to look') : i.stage === 'later' ? t('Not out yet. The phone gets it once it is.')
+    : i.stage === 'waiting' ? t('Nothing found yet. The phone keeps looking.') : i.stage === 'away' ? t('Its app isn’t answering right now') : t('Looking for it');
+  return [say, i.stage === 'stuck' || i.stage === 'later' ? '' : parts].filter(Boolean).join(' · ');
+}
+/** The way of a title in four steps: found, downloaded, filed, ready. */
+function mdSteps(i) {
+  const at = {downloading: 1, filing: 2, ready: 4}[i.stage] ?? (i.stage === 'stuck' ? (i.all && i.have ? 2 : 1) : 0);
+  const step = n => n < at ? '<i class="done"></i>' : n > at ? '<i></i>'
+    : i.stage === 'downloading' ? `<i class="now" style="--p:${Math.max(3, Math.min(100, i.percent || 0))}%"></i>` : `<i class="now${i.stage === 'searching' || i.stage === 'filing' ? ' busy' : ''}"></i>`;
+  return `<div class="md-steps${i.stage === 'ready' ? ' ready' : i.stage === 'stuck' ? ' stuck' : ''}" aria-hidden="true">${[0, 1, 2, 3].map(step).join('')}</div>`;
+}
+/** How far the whole set is, in percent. */
+const mdSetupPercent = x => !x.all ? 100 : Math.min(100, Math.round(100 * (x.done + (x.percent || 0) / 100) / x.all));
+const mdLevels = [['small', 'Save space', 'Up to 720p. A film takes about 1 to 2 GB.'], ['good', 'Good', 'Up to 1080p. A film takes about 2 to 8 GB.'], ['best', 'Best', 'Up to 4K, and music without loss. One film can take more than 10 GB.']];
+// ---- End media helpers -------------------------------------------------------------------
+
+// ---- Media -------------------------------------------------------------------------------
+const mdx = {s: null, pick: null, kind: null, hits: null, q: '', busy: false, phone: undefined};
+const mdName = k => t(MD_KINDS[k][1]);
+const mdApp = id => mdx.s.apps.find(a => a.id === id);
+function mdCover(x) {
+  const initial = [...String(x.title)][0] || '?';
+  return `<div class="md-cover${x.kind === 'music' ? ' square' : ''}" translate="no" aria-hidden="true">${x.poster ? `<img src="${apiBase()}media/poster?kind=${x.kind}&amp;ref=${encodeURIComponent(x.ref)}" alt="" loading="lazy" data-initial="${esc(initial)}">` : `<span class="av">${esc(initial)}</span>`}</div>`;
+}
+const mdTitle = x => `<div class="name" translate="no"><bdi>${esc(x.title)}</bdi>${x.year ? ` <span class="hint">${x.year}</span>` : ''}</div>`;
+async function renderMedia() {
+  if (mdx.phone !== node) Object.assign(mdx, {phone: node, pick: null, kind: null, hits: null, q: ''}); // another phone, another library
+  mdx.s = await api('media');
+  mdx.pick ??= mdFirstPick(mdx.s);
+  drawMedia();
+}
+function drawMedia() {
+  const s = mdx.s, ready = mdReady(s), running = s.setup?.running;
+  setHTML($('#mdSetup'), running ? mdProgress(s.setup) : (s.setup?.failed?.length ? mdFailed(s.setup) : '') + (ready.length ? '' : mdChoose(s)));
+  $('#mdFind').classList.toggle('hidden', !ready.length);
+  if (!ready.includes(mdx.kind)) mdx.kind = ready[0] || null;
+  setHTML($('#mdKinds'), ready.length < 2 ? '' : `<div class="seg" role="group" aria-label="What to search for">${ready.map(k => `<button type="button" data-act="mdKind" data-k="${k}" aria-pressed="${k === mdx.kind}">${esc(mdName(k))}</button>`).join('')}</div>`);
+  drawHits();
+  setHTML($('#mdTitles'), !ready.length ? '' : (s.sources === 0 ? mdNoSource() : '') + mdFreeFilm(s, ready) + `<div class="card">${s.items.length
+    ? s.items.map(mdRow).join('') : `<div class="empty">${icon('film')}<div>Your titles show up here with how far they are. Search above for the first one.</div></div>`}</div>`);
+  setHTML($('#mdMore'), !ready.length ? '' : mdQuality(s) + mdApps(s, ready));
+}
+function mdChoose(s) {
+  const plan = s.plans[mdKey(mdx.pick)], room = plan?.fits;
+  return `<div class="card pad stack"><h2 style="margin:0">What should this phone look after?</h2>
+    <div class="md-picks">${s.kinds.map(k => `<label class="check"><input type="checkbox" data-mdpick="${k.id}" ${mdx.pick.includes(k.id) ? 'checked' : ''} ${k.available ? '' : 'disabled'}>${icon(MD_KINDS[k.id][0])}<span><b>${MD_KINDS[k.id][1]}</b>${k.available ? '' : '<br><span class="hint">Not for this phone’s processor</span>'}</span></label>`).join('')}</div>
+    ${!plan ? '<div class="hint">Choose at least one.</div>' : `<div class="hint">${plan.missing.length ? esc(t('Installs %1. That takes %2 of storage, and about %3 of memory while they run.', plan.missing.join(', '), mdSize(plan.diskMb), mdSize(plan.ramMb))) : 'The apps for this are already installed. This page connects to them.'}</div>`}
+    ${room === 'space' ? notice('alert', esc(t('This phone has %1 free. The apps and a first film need %2.', mdSize(s.freeMb), mdSize(plan.diskMb + 3000)))) : room === 'memory' ? notice('alert', esc(t('That is a lot for a phone with %1 of memory. It works better with fewer.', mdSize(s.ramTotalMb)))) : ''}
+    <div class="row" style="flex-wrap:wrap"><button class="btn primary" data-act="mdInstall" ${!plan || room === 'space' ? 'disabled' : ''}>${icon('download')}Set it up</button><span class="hint">Super Homedroid comes with no search sites. You add the ones you may use.</span></div></div>`;
+}
+function mdProgress(x) {
+  const pct = mdSetupPercent(x);
+  return `<div class="card pad stack"><div class="row"><span class="spinner"></span><b class="grow">${x.app ? esc(t('Installing %1 (%2 of %3)', x.app, x.done + 1, x.all)) : 'Connecting the apps with each other…'}</b><span class="hint">${pct}%</span></div>
+    <div class="meter"><i style="width:${Math.max(2, pct)}%"></i></div><div class="hint">This takes a few minutes. You can close this page, it carries on.</div></div>`;
+}
+const mdFailed = x => `<div class="notice wrap" style="margin-bottom:12px">${icon('alert')}<span>Not everything was set up.${x.failed.map(f => `<br><b translate="no">${esc(f.name)}</b>: <span translate="no">${esc(f.error)}</span>`).join('')}</span><button class="btn sm" data-act="mdRetry">Try again</button></div>`;
+const mdNoSource = () => `<div class="notice wrap" style="margin-bottom:12px">${icon('search')}<span>This phone doesn’t know where to look yet. Add the search sites you may use in Prowlarr, and everything here uses them.</span><a class="btn sm" href="${esc(appUrl(mdApp('prowlarr').port))}" target="_blank" rel="noopener">${icon('external')}Open Prowlarr</a></div>`;
+const mdFreeFilm = (s, ready) => !ready.includes('movie') || s.items.some(i => i.demo) || s.items.length && s.sources !== 0 ? '' : `<div class="notice info wrap" style="margin-bottom:12px">${icon('play')}<span><b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0, from the Internet Archive.</span><button class="btn sm" data-act="mdDemo">Get the film</button></div>`;
+function mdPlayUrl(i) {
+  const music = mdApp('navidrome'), a = i.kind === 'music' && music?.installed ? music : mdApp('jellyfin');
+  if (!a?.installed) return null;
+  return appUrl(a.port, a.https) + (a.id === 'jellyfin' ? '/web/#/search?query=' + encodeURIComponent(i.title) : '');
+}
+function mdRow(i) {
+  const play = i.stage === 'ready' || i.have ? mdPlayUrl(i) : null, d = `data-kind="${i.kind}" data-ref="${esc(i.ref)}"`;
+  return `<div class="item md-item">${mdCover(i)}<div class="grow">${mdTitle(i)}${i.by ? `<div class="hint" translate="no"><bdi>${esc(i.by)}</bdi></div>` : ''}<div class="hint" ${i.stage === 'stuck' ? 'style="color:var(--bad)"' : ''}>${esc(mdSays(i))}</div>${mdSteps(i)}</div>
+    <div class="acts">${play ? `<a class="btn sm${i.stage === 'ready' ? ' primary' : ''}" href="${esc(play)}" target="_blank" rel="noopener">${icon('play')}Play</a>` : ''}${i.stage === 'waiting' || i.stage === 'stuck' ? `<button class="btn sm" data-act="mdAgain" ${d}>${icon('restart')}Look again</button>` : ''}</div>
+    <button class="btn ghost sm icon" data-act="mdRemove" ${d} title="Remove" aria-label="${esc(t('Remove %1', i.title))}">${icon('x')}</button></div>`;
+}
+function drawHits() {
+  const h = mdx.hits, el = $('#mdHits');
+  if (mdx.busy) return setHTML(el, `<div class="row hint"><span class="spinner"></span>Searching…</div>`);
+  if (!h) return setHTML(el, '');
+  const on = x => mdx.s.items.some(i => i.kind === x.kind && i.ref === x.ref);
+  setHTML(el, !h.length ? `<div class="hint">${esc(t('Nothing found for “%1”.', mdx.q))}</div>` : `<div class="card" style="box-shadow:none">${h.map(x => `<div class="item md-item">${mdCover(x)}<div class="grow">${mdTitle(x)}${x.by ? `<div class="hint" translate="no"><bdi>${esc(x.by)}</bdi></div>` : ''}${x.about ? `<div class="hint about" translate="no">${esc(x.about)}</div>` : ''}</div>
+    <div class="acts">${on(x) ? '<span class="badge plain">On your list</span>' : x.have === 'ready' ? '<span class="badge running">In your library</span>' : `<button class="btn sm primary" data-act="mdGet" data-kind="${x.kind}" data-ref="${esc(x.ref)}">${icon('plus')}Get</button>`}</div></div>`).join('')}</div>`);
+}
+const mdQuality = s => `<div class="card pad stack" style="margin-bottom:12px"><div class="row" style="flex-wrap:wrap"><b class="grow">Quality</b><div class="seg" role="group" aria-label="Quality">${mdLevels.map(([id, name]) => `<button type="button" data-act="mdLevel" data-l="${id}" aria-pressed="${id === s.level}">${name}</button>`).join('')}</div></div>
+    <div class="hint">${mdLevels.find(l => l[0] === s.level)[2]}</div><div class="hint">A better file replaces a worse one only until this quality is reached. Files that play without converting come first.</div></div>`;
+function mdApps(s, ready) {
+  const more = s.kinds.filter(k => k.available && !k.ready), mine = s.apps.filter(a => a.installed);
+  return `<div class="card"><div class="job-head"><b class="grow">The apps behind it</b>${more.map(k => `<button class="btn ghost sm" data-act="mdAdd" data-k="${k.id}" ${s.setup?.running ? 'disabled' : ''}>${icon('plus')}${MD_KINDS[k.id][2]}</button>`).join('')}</div>
+    ${mine.map(a => `<div class="item"><div class="grow"><div class="name" translate="no">${esc(a.name)}</div>${MD_APPS[a.id] ? `<div class="hint">${MD_APPS[a.id]}</div>` : ''}</div>${a.enabled ? badge(a.state) : '<span class="badge plain">Off</span>'}<a class="btn ghost sm icon" href="${esc(appUrl(a.port, a.https))}" target="_blank" rel="noopener" title="Open" aria-label="${esc(t('Open %1', a.name))}">${icon('external')}</a></div>`).join('')}</div>`;
+}
+const MD_APPS = {qbittorrent: 'Downloads the files', prowlarr: 'Knows where to look: your search sites go here', radarr: 'Finds and files movies', sonarr: 'Finds and files shows', lidarr: 'Finds and files music', jellyfin: 'Plays it. Open it once and create your login', navidrome: 'Plays your music. Open it once and create your login'};
+async function mdSearch() {
+  const q = $('#mdQuery').value.trim(), kind = mdx.kind;
+  if (q.length < 2 || mdx.busy) return;
+  Object.assign(mdx, {busy: true, q}); drawHits();
+  try { const {results} = await api(`media/search?kind=${kind}&q=${encodeURIComponent(q)}`); mdx.hits = results; }
+  catch (e) { mdx.hits = null; toast(e.message, true); }
+  finally { mdx.busy = false; drawHits(); }
+}
+$('#mdForm').onsubmit = e => { e.preventDefault(); mdSearch(); };
+$('#mdQuery').oninput = e => { if (!e.target.value && !mdx.busy) { mdx.hits = null; drawHits(); } };
+$('#mdSetup').onchange = e => { const k = e.target.dataset.mdpick; if (!k) return; mdx.pick = Object.keys(MD_KINDS).filter(x => x === k ? e.target.checked : mdx.pick.includes(x)); drawMedia(); };
+async function mdSetUp(kinds) {
+  const plan = mdx.s.plans[mdKey(kinds)];
+  if (plan?.fits === 'memory' && !await ask({title: t('Set it up anyway?'), text: t('That is a lot for a phone with %1 of memory. It works better with fewer.', mdSize(mdx.s.ramTotalMb)), confirm: t('Set it up')})) return;
+  run(api('media/install', {method: 'POST', body: {kinds: mdKey(kinds)}}));
+}
+async function mdAdd(kind, ref, episodes, b) {
+  const x = mdx.hits.find(h => h.kind === kind && h.ref === ref); b.disabled = true;
+  if (!await run(api('media/add', {method: 'POST', body: {kind, ref, episodes}}), t('%1 is on your list', x.title))) b.disabled = false;
+}
+const mdBody = b => ({kind: b.dataset.kind, ref: b.dataset.ref});
+Object.assign(ACT, {
+  mdInstall: () => mdSetUp(mdx.pick),
+  mdRetry: () => mdSetUp(mdx.s.kinds.filter(k => k.chosen).map(k => k.id)),
+  async mdAdd(b) {
+    const kinds = [...mdx.s.kinds.filter(k => k.ready).map(k => k.id), b.dataset.k], plan = mdx.s.plans[mdKey(kinds)];
+    if (!plan) return;
+    if (plan.fits === 'space') return toast(t('This phone has %1 free. The apps and a first film need %2.', mdSize(mdx.s.freeMb), mdSize(plan.diskMb + 3000)), true);
+    if (!plan.missing.length || plan.fits === 'memory' || await ask({title: t(MD_KINDS[b.dataset.k][3]), text: t('Installs %1. That takes %2 of storage, and about %3 of memory while they run.', plan.missing.join(', '), mdSize(plan.diskMb), mdSize(plan.ramMb)), confirm: t('Set it up')})) mdSetUp(kinds);
+  },
+  mdKind(b) { mdx.kind = b.dataset.k; mdx.hits = null; drawMedia(); if ($('#mdQuery').value.trim().length > 1) mdSearch(); },
+  mdGet(b) {
+    const {kind, ref} = b.dataset;
+    if (kind !== 'show') return mdAdd(kind, ref, undefined, b);
+    openMenu(b, [['latest', 'The latest season'], ['all', 'All episodes'], ['new', 'Only new episodes from now on']].map(([id, label]) => ({icon: id === 'new' ? 'calendar' : 'download', label: t(label), run: () => mdAdd(kind, ref, id, b)})));
+  },
+  mdAgain(b) { b.disabled = true; run(api('media/again', {method: 'POST', body: mdBody(b)}), t('Looking again')); },
+  async mdRemove(b) {
+    const i = mdx.s.items.find(x => x.kind === b.dataset.kind && x.ref === b.dataset.ref); if (!i) return;
+    if (await ask({title: t('Remove %1?', i.title), text: i.stage === 'ready' ? t('It leaves this list. The files stay in your library.') : t('The phone stops looking for it and stops its download. Files that are already in your library stay.'), confirm: t('Remove'), danger: i.stage !== 'ready'})) run(api('media/remove', {method: 'POST', body: mdBody(b)}));
+  },
+  mdLevel(b) {
+    setSeg(b);
+    run(api('media/quality', {method: 'POST', body: {level: b.dataset.l}}).then(r => toast(r.later?.length ? t('Saved. %1 isn’t answering and gets it later', r.later.join(', ')) : t('Saved'))));
+  },
+  mdDemo(b) { b.disabled = true; run(api('media/demo', {method: 'POST'}), t('%1 is on your list', 'Big Buck Bunny')).then(good => { if (!good) b.disabled = false; }); },
+});
+registerPage('media', renderMedia, 4000);
+// ---- End media ---------------------------------------------------------------------------
 
 // ---- Backups helpers ---------------------------------------------------------------------
 // Pure helpers for the Backups page; they mirror BackupsCore.kt and are tested in node:vm (tests/backups.test.cjs).

@@ -77,6 +77,8 @@
     <string name="home_control_panel_body">所有设置与应用</string>
     <string name="home_files">文件</string>
     <string name="home_files_body">浏览与上传</string>
+    <string name="home_media">媒体</string>
+    <string name="home_media_body">电影、剧集、音乐</string>
     <string name="home_ai">AI 与例行工作</string>
     <string name="home_ai_body">模型、聊天与摘要</string>
     <string name="home_deploys">部署</string>

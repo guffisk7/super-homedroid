@@ -1,6 +1,6 @@
-// Part of tools/device-smoke.mjs (MODE=media): the media apps as one chain, from a title to a file in the library.
-// What they search and download comes from this computer: a stand-in search site with two entries, a film that is free to
-// share (Big Buck Bunny, CC BY 3.0, Blender Foundation) and an album made of silence. No torrent site is contacted.
+// Part of tools/device-smoke.mjs (MODE=media): the Media page as one chain, from one tap on a fresh phone to a title that
+// can be played. The film is the page's own free one (Big Buck Bunny, CC BY 3.0, Blender Foundation). The album comes from
+// this computer: a stand-in search site and files made of silence. No torrent site is contacted.
 // The names and years come from the apps' own servers (TMDb and MusicBrainz data), as for everyone.
 import {execFileSync} from 'node:child_process';
 import crypto from 'node:crypto';
@@ -9,7 +9,6 @@ import http from 'node:http';
 import {fetch} from './device-http.mjs';
 import {terminal} from './device-parts.mjs';
 
-const FILM = {url: 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4', tmdb: 10378, release: 'Big.Buck.Bunny.2008.480p.WEB-DL.x264-TEST'};
 const ALBUM = {artist: 'Nine Inch Nails', album: 'The Slip', release: 'Nine Inch Nails - The Slip (2008) [MP3 320]'};
 
 const bencode = v => typeof v === 'number' ? Buffer.from(`i${v}e`) : Buffer.isBuffer(v) ? Buffer.concat([Buffer.from(`${v.length}:`), v]) : typeof v === 'string' ? bencode(Buffer.from(v))
@@ -72,14 +71,23 @@ const doors = {};
 /** The page of app [id] from this computer. */
 const door = async (k, id) => `http://127.0.0.1:${doors[id] ||= k.forward((await find(k, id)).port)}`;
 
-/** Installs [id] unless it is there, and waits until it answers. */
-async function install(k, id) {
-  const t = Date.now();
-  if (!(await find(k, id)).installed) { await k.api(`modules/${id}/install`, {}); await k.job(`installing ${id}`, 30); }
-  const url = await door(k, id);
-  await k.until(`${id} answers`, 300, async () => { const r = await fetch(url + '/', {redirect: 'manual'}); if (r.status < 400 || r.status === 401) return true; throw new Error(`HTTP ${r.status}`); });
-  const m = await find(k, id);
-  console.log(`ok   ${id}: installed and answers after ${Math.round((Date.now() - t) / 1000)} s (${m.restarts || 0} restarts)`);
+/** One tap: the whole set, as the page installs it. */
+async function setUp(k) {
+  const before = await k.api('media'), all = 'movie,show,music', plan = before.plans[all], t = Date.now();
+  console.log(`     the page says: ${plan.missing.join(', ')}; ${plan.diskMb} MB of storage, ${plan.ramMb} MB of memory, ${plan.fits}`);
+  await k.api('media/install', {kinds: all});
+  let step = '';
+  const s = await k.until('the set is installed', 2400, async () => {
+    const m = await k.api('media');
+    if (!m.setup) return m;
+    const now = m.setup.app ? `${m.setup.app} (${m.setup.done + 1} of ${m.setup.all})` : 'connecting';
+    if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step}`); }
+    if (!m.setup.running) throw Object.assign(new Error(m.setup.failed.map(f => `${f.name}: ${f.error}`).join('; ')), {final: true});
+    throw new Error(step);
+  });
+  const down = s.apps.filter(a => a.state !== 'running');
+  if (down.length) throw new Error(`not running: ${down.map(a => `${a.id} ${a.state}`).join(', ')}`);
+  console.log(`ok   one tap installs and connects ${s.apps.length} apps in ${Math.round((Date.now() - t) / 1000)} s`);
 }
 
 /** The API of Radarr, Sonarr, Lidarr or Prowlarr, once the login the dashboard shows for it works; [keys] is what the helper says of all keys. */
@@ -116,79 +124,134 @@ async function connected(k, apps, ids) {
   console.log(`ok   ${ids.join(', ')}: connected to qBittorrent, to their folders and to Prowlarr without any setting`);
 }
 
-const inPhone = async (k, command) => (await terminal(k, `clear; ${command}; echo "=$((6*7))="`, 60)).replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').replaceAll('\r', '').split('\n').filter(l => l.trim() && !/=42=|6\*7/.test(l)).map(l => `     ${l.trim().slice(0, 200)}`).join('\n');
+/** What [command] prints inside Alpine; the dashboard's terminal itself opens Android's shell. No single quotes in it. */
+const inPhone = async (k, command) => (await terminal(k, `clear; alpine -c '${command}'; echo "=$((6*7))="`, 90)).replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').replaceAll('\r', '').split('\n').filter(l => l.trim() && !/=42=|6\*7/.test(l)).map(l => `     ${l.trim().slice(0, 200)}`).join('\n');
 
-async function film(k, apps, web) {
-  const r = await fetch(FILM.url), data = Buffer.from(await r.arrayBuffer());
-  if (!r.ok || data.length < 1e7) throw new Error(`the film from Blender: HTTP ${r.status}, ${data.length} bytes`);
-  web.add('film', '2000', FILM.release, [{name: `${FILM.release}.mp4`, data}]);
-  const found = await apps.radarr(`/movie/lookup/tmdb?tmdbId=${FILM.tmdb}`);
-  console.log(`ok   Radarr finds ${found.title} (${found.year})`);
-  const profile = (await apps.radarr('/qualityprofile')).find(p => p.name === 'Any'), t = Date.now();
-  await apps.radarr('/movie', {...found, qualityProfileId: profile.id, rootFolderPath: HOLDS.radarr, monitored: true, minimumAvailability: 'released', addOptions: {searchForMovie: true}});
+/** Waits for a title on the page to be ready to play and prints its way there. */
+async function arrives(k, ref, seconds) {
+  const t = Date.now();
   let step = '';
-  const done = await k.until('the film arrives in the library', 900, async () => {
-    const m = (await apps.radarr(`/movie?tmdbId=${FILM.tmdb}`))[0], q = (await apps.radarr('/queue?includeMovie=false')).records[0];
-    const now = q ? `${q.status} ${q.trackedDownloadState || ''} ${(q.statusMessages || []).flatMap(x => x.messages).join('; ')}`.trim() : m.hasFile ? 'filed' : 'searching';
-    if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step.slice(0, 200)}`); }
-    if (m.hasFile) return m;
+  return k.until('it is ready to play', seconds, async () => {
+    const i = (await k.api('media')).items.find(x => x.ref === ref);
+    if (!i) throw new Error('it is not on the list');
+    const now = [i.stage, i.stage === 'downloading' ? `${i.percent}%` : '', i.all > 1 ? `${i.have} of ${i.all}` : '', i.why || ''].filter(Boolean).join(' ');
+    if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step.slice(0, 250)}`); }
+    if (i.stage === 'ready') return Math.round((Date.now() - t) / 1000);
     throw new Error(step);
   });
-  console.log(`ok   from the title to a filed movie in ${Math.round((Date.now() - t) / 1000)} s: ${done.movieFile?.relativePath}, ${Math.round(data.length / 1e6)} MB`);
+}
+
+async function film(k, apps) {
+  const hits = (await k.api(`media/search?kind=movie&q=${encodeURIComponent('big buck bunny')}`)).results, hit = hits.find(h => h.ref === '10378');
+  if (!hit) throw new Error(`the search has ${hits.map(h => h.title).join(', ') || 'nothing'}`);
+  const cover = await fetch(`http://127.0.0.1:${k.dashboard()}/api/media/poster?kind=movie&ref=10378`, {headers: {cookie: k.cookie()}}), bytes = (await cover.arrayBuffer()).byteLength;
+  console.log(`ok   search finds ${hit.title} (${hit.year}); its cover: HTTP ${cover.status} ${cover.headers.get('content-type')} ${bytes} bytes`);
+  await k.api('media/demo', {});
+  console.log(`ok   the free film is ready to play after ${await arrives(k, '10378', 1500)} s`);
+  const m = (await apps.radarr('/movie?tmdbId=10378'))[0];
+  console.log(`     ${m.path}/${m.movieFile?.relativePath}, ${m.movieFile?.quality?.quality?.name}, ${m.movieFile?.mediaInfo?.resolution} ${m.movieFile?.mediaInfo?.videoCodec}`);
+}
+
+async function quality(k, apps) {
+  const cut = async id => { const p = (await apps[id]('/qualityprofile')).find(x => x.name === 'Super Homedroid'); if (!p) throw new Error(`${id} has no profile`); return p.items.find(i => (i.items.length ? i.id : i.quality.id) === p.cutoff)?.name || p.items.find(i => i.quality?.id === p.cutoff)?.quality.name; };
+  const seen = {};
+  for (const level of ['small', 'best', 'good']) {
+    const {later} = await k.api('media/quality', {level});
+    if (later.length) throw new Error(`${later} didn't take it`);
+    seen[level] = [await cut('radarr'), await cut('sonarr'), await cut('lidarr')].join(' / ');
+  }
+  console.log(`ok   quality reaches all three: small stops at ${seen.small}; good at ${seen.good}; best at ${seen.best}`);
 }
 
 async function album(k, apps, web) {
-  const found = await k.until('Lidarr finds an artist', 180, async () => (await apps.lidarr(`/artist/lookup?term=${encodeURIComponent(ALBUM.artist)}`)).find(a => a.artistName === ALBUM.artist));
-  console.log(`ok   Lidarr finds ${found.artistName}`);
-  const [root] = await apps.lidarr('/rootfolder'), t = Date.now();
-  const added = await apps.lidarr('/artist', {...found, qualityProfileId: root.defaultQualityProfileId, metadataProfileId: root.defaultMetadataProfileId, rootFolderPath: HOLDS.lidarr, monitored: true, addOptions: {monitor: 'none', searchForMissingAlbums: false}});
-  const one = await k.until('Lidarr lists the albums', 420, async () => (await apps.lidarr(`/album?artistId=${added.id}`)).find(a => a.title === ALBUM.album && a.releases?.length));
-  console.log(`ok   Lidarr lists ${one.title} (${(one.releaseDate || '').slice(0, 4)}) after ${Math.round((Date.now() - t) / 1000)} s`);
+  const hits = (await k.api(`media/search?kind=music&q=${encodeURIComponent(`${ALBUM.artist} ${ALBUM.album}`)}`)).results;
+  const hit = hits.find(h => h.title === ALBUM.album && h.by === ALBUM.artist);
+  if (!hit) throw new Error(`the search has ${hits.map(h => `${h.by}: ${h.title}`).join(', ') || 'nothing'}`);
+  await k.api('media/add', {kind: 'music', ref: hit.ref});
+  console.log(`ok   Lidarr takes ${hit.title} by ${hit.by} (${hit.year})`);
+  const one = await k.until('Lidarr reads the album', 420, async () => (await apps.lidarr(`/album?foreignAlbumId=${hit.ref}`)).find(a => a.releases?.length));
   const tracks = await k.until('the tracks', 120, async () => { const x = await apps.lidarr(`/track?albumId=${one.id}`); return x.length && x; });
   web.add('album', '3000', ALBUM.release, tracks.map(x => ({name: `${String(x.absoluteTrackNumber || x.trackNumber).padStart(2, '0')} - ${x.title.replace(/[^\w ,.'-]/g, '')}.mp3`,
     data: silence(x.duration / 1000, {TIT2: x.title, TPE1: ALBUM.artist, TPE2: ALBUM.artist, TALB: ALBUM.album, TRCK: `${x.absoluteTrackNumber || x.trackNumber}/${tracks.length}`, TYER: 2008})})));
-  await apps.lidarr('/album/monitor', {albumIds: [one.id], monitored: true}, 'PUT');
-  await apps.lidarr('/command', {name: 'AlbumSearch', albumIds: [one.id]});
-  let step = '';
-  await k.until('the album arrives in the library', 900, async () => {
-    const s = (await apps.lidarr(`/album/${one.id}`)).statistics || {}, q = (await apps.lidarr('/queue')).records[0];
-    const now = `${s.trackFileCount || 0} of ${tracks.length} tracks filed${q ? `, ${q.status} ${q.trackedDownloadState || ''} ${(q.statusMessages || []).flatMap(x => x.messages).join('; ')}` : ''}`.trim();
-    if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step.slice(0, 300)}`); }
-    if (s.trackFileCount === tracks.length) return true;
-    throw new Error(step);
+  // Reading the artist is done now: only this one album may be wanted.
+  await k.until('only this album is wanted', 300, async () => {
+    const wanted = (await apps.lidarr(`/album?artistId=${one.artistId}`)).filter(a => a.monitored).map(a => a.title);
+    if (wanted.length === 1 && wanted[0] === ALBUM.album) return true;
+    throw new Error(`wanted: ${wanted.join(', ') || 'none'}`);
   });
-  console.log(`ok   Lidarr filed all ${tracks.length} tracks of ${ALBUM.album}`);
+  await k.api('media/again', {kind: 'music', ref: hit.ref});
+  console.log(`ok   the album is ready to play after ${await arrives(k, hit.ref, 1200)} s, ${tracks.length} tracks`);
 }
 
-/** Installs the media apps and runs the chain. Returns the names of what failed. */
+async function show(k) {
+  const {results} = await k.api(`media/search?kind=show&q=${encodeURIComponent('Pioneer One')}`), hit = results.find(h => h.title === 'Pioneer One');
+  if (!hit) throw new Error(`the search has ${results.map(h => h.title).join(', ') || 'nothing'}`);
+  await k.api('media/add', {kind: 'show', ref: hit.ref, episodes: 'latest'});
+  const i = await k.until('the show is on the list', 60, async () => (await k.api('media')).items.find(x => x.ref === hit.ref));
+  await k.api('media/remove', {kind: 'show', ref: hit.ref});
+  if ((await k.api('media')).items.some(x => x.ref === hit.ref)) throw new Error('it stays on the list');
+  console.log(`ok   ${hit.title} (${hit.year}) goes on the list (${i.stage}) and off again`);
+}
+
+/** Jellyfin and Navidrome really have them: their first login is made, then their own search is asked. */
+async function players(k) {
+  const user = 'test', password = crypto.randomBytes(12).toString('hex');
+  if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${password}`);
+  const jf = await door(k, 'jellyfin'), who = 'MediaBrowser Client="test", Device="test", DeviceId="test", Version="1"';
+  const call = async (path, body, token) => {
+    const r = await fetch(jf + path, {method: body === undefined ? 'GET' : 'POST', headers: {'Content-Type': 'application/json', Authorization: who + (token ? `, Token="${token}"` : '')}, body: body && JSON.stringify(body)}), text = await r.text();
+    if (!r.ok) throw new Error(`Jellyfin ${path.split('?')[0]}: HTTP ${r.status}`);
+    return text ? JSON.parse(text) : null;
+  };
+  await k.until('Jellyfin answers', 300, () => call('/Startup/User'));
+  await call('/Startup/User', {Name: user, Password: password});
+  await call('/Startup/Complete', {});
+  const token = (await call('/Users/AuthenticateByName', {Username: user, Pw: password})).AccessToken;
+  const libraries = (await call('/Library/VirtualFolders', undefined, token)).map(l => l.Name).sort().join(', ');
+  await call('/Library/Refresh', {}, token);
+  const has = type => k.until(`Jellyfin shows the ${type}`, 420, async () => (await call(`/Items?recursive=true&includeItemTypes=${type}`, undefined, token)).Items[0]);
+  const movie = await has('Movie');
+  console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'})`);
+  console.log(`ok   Jellyfin shows the album ${(await has('MusicAlbum')).Name}`);
+  const nd = await door(k, 'navidrome'), json = {'Content-Type': 'application/json'};
+  const made = await (await fetch(`${nd}/auth/createAdmin`, {method: 'POST', headers: json, body: JSON.stringify({username: user, password})})).json();
+  if (!made.token) throw new Error('Navidrome took no first login');
+  const name = await k.until('Navidrome shows the album', 420, async () => {
+    const r = await fetch(`${nd}/api/album`, {headers: {'X-ND-Authorization': `Bearer ${made.token}`}});
+    return (await r.json())[0]?.name;
+  });
+  console.log(`ok   Navidrome plays the same folder and shows ${name}`);
+}
+
+/** Runs the chain. Returns the names of what failed. */
 export async function checkMedia(k) {
-  const failed = [], apps = {}, web = await site();
+  const failed = [], apps = {}, web = await site(), ids = ['radarr', 'sonarr', 'lidarr'];
   const part = async (name, f) => { try { return await f() ?? true; } catch (e) { failed.push(name); console.log(`FAIL ${name}: ${e.message}`); return false; } };
-  const ids = ['radarr', 'sonarr', 'lidarr'].filter(id => !process.env.MEDIA || process.env.MEDIA.split(' ').includes(id));
   try {
-    for (const id of ['qbittorrent', 'prowlarr', ...ids]) await part(id, async () => {
-      try { await install(k, id); } catch (e) { try { console.log((await k.api(`services/${id}/logs`)).lines.slice(-40).join('\n')); } catch { /* it never ran */ } throw e; }
-    });
-    const up = ids.filter(id => !failed.includes(id));
-    await part('signing in', async () => { const keys = await inPhone(k, '/usr/local/lib/homedroid/media-stack keys'); for (const id of ['prowlarr', ...up]) { apps[id] = await arr(k, id, keys); console.log(`ok   ${id}: takes the login shown in the dashboard`); } });
-    if (!await part('connections', () => connected(k, apps, up))) return failed;
-    console.log(`info memory in MB: ${k.tryShell('ps -A -o NAME,RSS').split('\n').map(l => /^(Radarr|Sonarr|Lidarr|Prowlarr|qbittorrent-nox)\s+(\d+)/.exec(l.trim())).filter(Boolean).map(x => `${x[1]} ${Math.round(x[2] / 1024)}`).join(', ')}`);
+    if (!await part('one tap', () => setUp(k))) for (const id of ['prowlarr', ...ids]) try { console.log((await k.api(`services/${id}/logs`)).lines.slice(-25).join('\n')); } catch { /* it never ran */ }
+    await part('signing in', async () => { const keys = await inPhone(k, '/usr/local/lib/homedroid/media-stack keys'); if (!/prowlarr: /i.test(keys)) throw new Error(`the keys: ${keys.slice(0, 600)}`); for (const id of ['prowlarr', ...ids]) { apps[id] = await arr(k, id, keys); console.log(`ok   ${id}: takes the login shown in the dashboard`); } });
+    if (!await part('connections', () => connected(k, apps, ids))) return failed;
+    const memory = k.tryShell('ps -A -o NAME,RSS').split('\n').map(l => /^(Radarr|Sonarr|Lidarr|Prowlarr|qbittorrent-nox|jellyfin|navidrome)\s+(\d+)/.exec(l.trim())).filter(Boolean).map(x => [x[1], Math.round(x[2] / 1024)]);
+    console.log(`info memory in MB: ${memory.map(x => x.join(' ')).join(', ')}; together ${memory.reduce((n, x) => n + x[1], 0)}`);
     if (process.env.TRY) await part('the other build', async () => {
-      // Whether another build starts at all in Android's sandbox: ten seconds after its start it has to say so.
+      // Whether another build starts at all in Android's sandbox: soon after its start it has to say so.
       const [url, name] = process.env.TRY.split(' ');
-      console.log(`info ${url.split('/').pop()}:\n${await inPhone(k, `rm -rf /tmp/try; mkdir /tmp/try; cd /tmp/try; wget -q -O a.tgz ${url} && tar xzf a.tgz && (timeout 25 ./${name}/${name} -nobrowser -data=/tmp/try/data 2>&1 | tail -12); rm -rf /tmp/try`)}`);
+      console.log(`info ${url.split('/').pop()}:\n${await inPhone(k, `rm -rf /tmp/try; mkdir /tmp/try; cd /tmp/try; wget -q -O a.tgz ${url} && tar xzf a.tgz && (timeout 30 ./${name}/${name} -nobrowser -data=/tmp/try/data 2>&1 | tail -12); rm -rf /tmp/try`)}`);
     });
+    await part('the free film', () => film(k, apps));
+    await part('quality', () => quality(k, apps));
+    await part('a show', () => show(k));
     await part('the search site', async () => {
       web.add('none', '5000', 'Test.Show.S01E01.720p.WEB-DL.x264-TEST', [{name: 'a.txt', data: Buffer.from('test')}]);
       const form = (await apps.prowlarr('/indexer/schema')).find(x => x.implementation === 'Torznab');
       const set = {baseUrl: web.base, apiPath: '/api', apiKey: ''};
       await apps.prowlarr('/indexer?forceSave=true', {...form, name: 'Test', enable: true, appProfileId: 1, priority: 25, fields: form.fields.map(f => f.name in set ? {...f, value: set[f.name]} : f)});
-      for (const id of up) await k.until(`${id} gets the search site`, 180, async () => (await apps[id]('/indexer')).some(x => /Test/.test(x.name)));
-      console.log(`ok   one search site added in Prowlarr reaches ${up.join(', ')}`);
+      for (const id of ids) await k.until(`${id} gets the search site`, 180, async () => (await apps[id]('/indexer')).some(x => /Test/.test(x.name)));
+      console.log(`ok   one search site added in Prowlarr reaches ${ids.join(', ')}`);
     });
-    if (apps.radarr) await part('a movie', () => film(k, apps, web));
-    if (apps.lidarr) await part('an album', () => album(k, apps, web));
-    await part('space', async () => console.log(`info how the files are kept:\n${await inPhone(k, 'cd /media; du -sm . Downloads Movies Music; ls -la Downloads Movies/*/ | cut -c1-180 | head -30')}`));
+    await part('an album', () => album(k, apps, web));
+    await part('space', async () => console.log(`info how the files are kept:\n${await inPhone(k, 'cd /media; du -sm . Downloads Movies Music; ls -la Downloads Movies/*/ Music/*/*/ | cut -c1-170 | head -60')}`));
+    await part('the players', () => players(k));
   } finally { web.close(); }
   return failed;
 }

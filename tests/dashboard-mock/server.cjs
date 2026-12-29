@@ -13,6 +13,7 @@ const X = require('./extras.cjs');
 const S = require('./direct-share.cjs');
 const V = require('./viewer.cjs');
 const B = require('./backups.cjs');
+const M = require('./media.cjs');
 // As the phone does (PageSecurityCore.kt): only the scripts the page came with may run.
 const inlineScripts = html => [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x => `'sha256-${require('node:crypto').createHash('sha256').update(x[1].replaceAll('\r\n', '\n')).digest('base64')}'`).join(' ');
 const pageHeaders = html => ({
@@ -23,7 +24,7 @@ const pageHeaders = html => ({
 const MIME = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.wav': 'audio/wav', '.webm': 'video/webm'};
 // Direct links: a dashboard menu is also served on its own path (mirrors DirectLinksCore.kt).
 // "mcp" is left out because /mcp belongs to MCP clients, not to a dashboard page.
-const TAB_PATHS = ['overview', 'modules', 'deploys', 'mail', 'files', 'databases', 'documents', 'network', 'wol', 'ir',
+const TAB_PATHS = ['overview', 'modules', 'media', 'deploys', 'mail', 'files', 'databases', 'documents', 'network', 'wol', 'ir',
   'domains', 'request-logs', 'ddns', 'firewall', 'port-forwarding', 'repeater', 'camera', 'cameras', 'cluster', 'desktop', 'battery', 'backups', 'ai', 'ssh', 'settings'];
 const isTabPath = pathname => TAB_PATHS.includes(pathname.replace(/\/$/, '').slice(1));
 const fail = (code, message) => { throw Object.assign(new Error(message), {code}); };
@@ -949,6 +950,10 @@ function createMockServer({log = console.warn, jobStepMs = 350, delayMs = 800, s
     if (s[0] === 'services' && s.length === 3) {
       if (method === 'GET' && s[2] === 'logs') return send(res, need(F.logs(p, s[1]), 'Service is not running'));
       if (method === 'POST' && s[2] === 'restart') { need(F.daemon(p, s[1]), 'Service is not running'); F.bump(p, s[1], true); return send(res, ok); }
+    }
+    if (s[0] === 'media') {
+      const handled = await M.route(p.media ??= M.createMedia(), p, s.slice(1), method, b, url, res, send, {later, stepMs: jobStepMs});
+      if (handled !== false) return;
     }
     // Console pages: databases, documents, domains, logs, DDNS, firewall, MCP, deployment settings and hooks, MacroPads, desktop.
     if (['db', 'docs', 'domains', 'ddns', 'firewall', 'port-forwards', 'mcp', 'macropads', 'desktop', 'mail', 'repeater'].includes(s[0]) || (s[0] === 'deploys' && s.length >= 3 && ['settings', 'token', 'upload', 'pipeline', 'runs'].includes(s[2]))) {

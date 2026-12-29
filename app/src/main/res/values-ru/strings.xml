@@ -77,6 +77,8 @@
     <string name="home_control_panel_body">Все настройки и приложения</string>
     <string name="home_files">Файлы</string>
     <string name="home_files_body">Просмотр и загрузка</string>
+    <string name="home_media">Медиа</string>
+    <string name="home_media_body">Фильмы, сериалы, музыка</string>
     <string name="home_ai">ИИ и сценарии</string>
     <string name="home_ai_body">Модели, чат, брифы</string>
     <string name="home_deploys">Развёртывания</string>

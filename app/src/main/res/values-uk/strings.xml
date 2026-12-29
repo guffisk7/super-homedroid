@@ -77,6 +77,8 @@
     <string name="home_control_panel_body">Усі налаштування та додатки</string>
     <string name="home_files">Файли</string>
     <string name="home_files_body">Перегляд та завантаження</string>
+    <string name="home_media">Медіа</string>
+    <string name="home_media_body">Фільми, серіали, музика</string>
     <string name="home_ai">Штучний інтелект та процедури</string>
     <string name="home_ai_body">Моделі, чат, зведення</string>
     <string name="home_deploys">Розгортання</string>

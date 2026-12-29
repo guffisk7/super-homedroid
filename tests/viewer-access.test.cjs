@@ -47,7 +47,7 @@ test('a viewer may read the dashboard and nothing else', async t => {
     assert.equal((await f.call(route, {cookie})).status, 200, route);
   }
   const denied = [
-    ['modules?check=1'], ['update?refresh=1'], ['terminal'], ['files'], ['files/storage/x'], ['ssh/sessions'], ['ai'], ['mcp/token'], ['tailscale'],
+    ['modules?check=1'], ['update?refresh=1'], ['terminal'], ['files'], ['files/storage/x'], ['ssh/sessions'], ['ai'], ['media'], ['media/search?kind=movie&q=x'], ['mcp/token'], ['tailscale'],
     ['cluster'], ['ir'], ['ir', {method: 'POST', body: {}}], ['ir/transmit', {method: 'POST', body: {}}], ['modules/ir/enable', {method: 'POST', body: {}}], ['modules/ir/disable', {method: 'POST', body: {}}], ['nodes/q3f8d2c6e1a7/status'], ['nodes/q3f8d2c6e1a7/terminal'], ['diagnostics'], ['services/web/logs'], ['modules/mosquitto/connection'],
     ['modules/mosquitto/export'], ['ui/prefs'], ['modules/'], ['deploys/x/config'], ['unknown'],
     ['settings', {method: 'POST', body: {password: 'a-brand-new-password', currentPassword: 'viewer-demo-1'}}],

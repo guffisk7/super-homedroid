@@ -18,7 +18,7 @@
 //   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; apps: the Apps screen in every language,
 //                with the first of the apps installed; unplug: install the apps, start
 //                writing down the battery and stop there, for pulling the cable; replug: read what was written;
-//                media: Radarr, Sonarr, Lidarr and what they need, from a title to a filed movie and album;
+//                media: the Media page: one tap for the whole set, then a film and an album up to where they can be played;
 //                peek: only look whether it is still being written
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
@@ -80,7 +80,7 @@ function shot(name) {
 async function until(what, seconds, check) {
   let last;
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(2000)) {
-    try { const v = await check(); if (v) return v; last = undefined; } catch (e) { last = e; }
+    try { const v = await check(); if (v) return v; last = undefined; } catch (e) { if (e.final) throw e; last = e; }
   }
   throw new Error(`${what}: not within ${seconds} s${last ? ` (${last.message})` : ''}`);
 }

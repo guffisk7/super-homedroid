@@ -34,7 +34,8 @@ export function terminal(k, command, seconds = 20) {
     req.on('upgrade', (_, socket) => {
       socket.on('data', b => { text += b.toString('latin1'); if (/=42=/.test(text)) { clearTimeout(done); socket.destroy(); resolve(text); } }).on('error', () => {});
       const say = Buffer.from(command + '\r'), mask = crypto.randomBytes(4);
-      setTimeout(() => socket.write(Buffer.concat([Buffer.from([0x82, 0x80 | say.length]), mask, say.map((c, i) => c ^ mask[i & 3])])), 2500);
+      const head = say.length < 126 ? [0x82, 0x80 | say.length] : [0x82, 0xfe, say.length >> 8, say.length & 255];
+      setTimeout(() => socket.write(Buffer.concat([Buffer.from(head), mask, say.map((c, i) => c ^ mask[i & 3])])), 2500);
     });
     req.end();
   });

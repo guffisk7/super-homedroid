@@ -19,7 +19,7 @@ on:
         description: Give the APK the AI runtime of this "llama.cpp runtime" run (its number), to try it before a release has it
         default: ""
       mode:
-        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; media: the movie and music apps, from a title to the filed files; ai: only the AI's speed on the processor and the graphics chip"
+        description: "smoke: use the app; apps: the Apps screen in every language, with pictures in the log; media: the Media page, from one tap to a film and an album that can be played; ai: only the AI's speed on the processor and the graphics chip"
         type: choice
         options: [smoke, apps, media, ai]
         default: smoke
