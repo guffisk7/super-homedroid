@@ -96,7 +96,7 @@ async function arr(k, id, keys) {
   await k.until(`signing in to ${id}`, 120, async () => {
     const c = await k.api(`modules/${id}/connection`);
     if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${c.password}`);
-    const r = await fetch(`${url}/login`, {method: 'POST', redirect: 'manual', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({username: c.username, password: c.password, rememberMe: 'on'}).toString()});
+    const r = await fetch(`${url}/login`, {method: 'POST', redirect: 'manual', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({username: c.username, password: c.password, rememberMe: 'true'}).toString()});
     if (r.status === 302 && !/loginFailed/.test(r.headers.get('location') || '')) return true;
     throw new Error(`its login is refused (${r.status})`);
   });
