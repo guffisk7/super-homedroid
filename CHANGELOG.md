@@ -2,6 +2,19 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.2.0 (2026-12-30)
+
+- New: **Media**. Type a movie, a show or an album and watch it go from searching to downloading to ready to play, in the
+  dashboard and in the phone app. One tap installs and connects all the apps it takes, after checking that the phone has
+  room for them.
+- New: **Lidarr** finds and files music. Jellyfin gets a Music library, and Navidrome plays the same folder.
+- Three steps of quality instead of long lists: Save space, Good or Best. A better file replaces a worse one only until
+  that quality is reached, and files that play without converting come first.
+- "Try it with a free film" sends Big Buck Bunny through the whole chain, so you can see it work before adding anything.
+- Finished downloads are removed once they have been shared back, for three days at most, so that a film doesn't stay on a
+  microSD card twice. This applies to new installs of qBittorrent.
+- The guide for movies, shows and music is rewritten around the new page, in English and German.
+
 ## 0.1.5 (2026-12-28)
 
 - Faster AI on the phone: on Auto, the model writes with the phone's fast cores and reads with most of the others, instead of

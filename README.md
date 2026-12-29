@@ -10,8 +10,9 @@ A phone in a drawer has a processor, storage, Wi-Fi and its own battery. Super H
 apps on it, such as Jellyfin, Immich, Home Assistant and Paperless, and gives you a dashboard to look after them
 from any browser.
 
-- **44 apps to install with a tap,** and your own container images. They run on Alpine Linux inside the app.
+- **45 apps to install with a tap,** and your own container images. They run on Alpine Linux inside the app.
 - **It keeps going.** Apps that crash are restarted, the server starts with the phone, and it runs with the screen off.
+- **Ask for a film, a show or an album** and watch it arrive. One tap sets up the six or seven apps it takes.
 - **A dashboard for the rest:** files, terminal, backups, domains, logs, and sites deployed from Git.
 - **Safe on your network.** HTTPS for the dashboard and every app, and two-step login.
 - **From anywhere,** through Tailscale or a Cloudflare Tunnel, without opening ports on your router.
@@ -31,14 +32,16 @@ server apps on a phone without root. These are the reasons for a version of its 
 
 | | Super Homedroid | Homedroid 2.1.1 |
 | --- | --- | --- |
-| Apps to install with a tap | **44** | 27 |
+| Apps to install with a tap | **45** | 27 |
+| Films, shows and music from one search box | **Yes,** set up with one tap | Films and shows, app by app |
 | New apps without updating the whole app | **Yes,** from a signed list | No |
 | HTTPS on your home network | **Built in,** for the dashboard and every app | Through Tailscale or your own domain |
 | Two-step login | **Yes,** with any authenticator app | No |
 | Shows what is left to set up | **Yes,** on Home | No |
 | The phone's Apps screen in your language | **Fully,** in ten languages | In parts |
 
-Among the 17 added apps are Paperless-ngx, Actual Budget, Mealie, FreshRSS, Uptime Kuma, Gitea, Kavita and SearXNG.
+Among the 18 added apps are Lidarr, Paperless-ngx, Actual Budget, Mealie, FreshRSS, Uptime Kuma, Gitea, Kavita and
+SearXNG.
 
 Homedroid is older, has many more users, and has been tried on far more phones. If that matters most to you, it is the
 better choice today. Its fixes are merged here too.
@@ -86,9 +89,9 @@ smaller ones.
 | Radarr | Finds and files films | 180–300 MB | low |
 | Sonarr | Finds and files shows | 200–300 MB | low |
 | Lidarr | Finds and files music | 200–300 MB | low |
-| Prowlarr | One list of indexers for both | 150–200 MB | low |
+| Prowlarr | One list of indexers for all three | 150–200 MB | low |
 | Jellyseerr (Seerr) | A page to ask for films and shows | 190–300 MB | low |
-| HolyArrs | Does the work of the four above | 90–200 MB | low |
+| HolyArrs | Does the work of Radarr, Sonarr, Lidarr and Prowlarr | 90–200 MB | low |
 
 **Files, photos and passwords**
 
@@ -169,7 +172,7 @@ project counts. [How that works, and how to add an app](store/README.md).
 
 ## Guides
 
-[HTTPS](docs/guides/https.md) · [Vaultwarden](docs/guides/vaultwarden.md) · [Films and shows](docs/guides/media-automation.md) ·
+[HTTPS](docs/guides/https.md) · [Vaultwarden](docs/guides/vaultwarden.md) · [Films, shows and music](docs/guides/media-automation.md) ·
 [Mail](docs/guides/mail.md) · [Deploy from Git](docs/guides/deploy-hooks.md) · [AI assistants (MCP)](docs/guides/mcp.md) ·
 [MacroPads](docs/guides/macropads.md) · [Wi-Fi repeater](docs/guides/wifi-repeater.md) ·
 [Infrared remote](docs/guides/ir-blaster.md) · [Root](docs/guides/root.md)

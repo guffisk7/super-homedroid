@@ -1,20 +1,47 @@
-# Media automation: Prowlarr, Radarr, Sonarr and Seerr
+# Movies, shows and music
 
-Super Homedroid already runs Jellyfin and qBittorrent. Add these four apps and the phone looks after
-your movie and TV library for you:
+Ask for a movie, a show or an album, and the phone looks for it, downloads it and files it, ready to play:
 
-1. You ask for a movie or show in **Seerr** (formerly Jellyseerr).
-2. **Radarr** (movies) or **Sonarr** (TV) searches the sites **Prowlarr** knows about and picks
-   the best release that fits your quality settings.
+1. You type a title on the **Media** page.
+2. **Radarr** (movies), **Sonarr** (shows) or **Lidarr** (music) searches the sites **Prowlarr** knows about and picks
+   the best release that fits your quality.
 3. **qBittorrent** downloads it.
-4. Radarr or Sonarr renames it and files it in `Movies` or `Shows`, and **Jellyfin** shows it.
+4. The app renames it and files it in `Movies`, `Shows` or `Music`. **Jellyfin** plays it, and **Navidrome** the music.
 
 Sonarr keeps watching for new episodes of the shows you follow, and Radarr for movies that
 weren't out yet when you asked.
 
-## Install
+## The quick way: the Media page
 
-In the phone app or the dashboard, open **Apps** and install, in any order:
+1. Open **Media**, in the phone app under Quick actions or in the dashboard's menu.
+2. Choose movies, shows, music or all three. The page says how much storage and memory the apps take, and warns
+   when that is a lot for your phone.
+3. Press **Set it up**. The page installs the apps one after the other and connects them. This takes a few minutes, and
+   you can close the page meanwhile.
+4. Press **Get the film** to see it work: Big Buck Bunny, a short film that is free to share (62 MB, © 2008 Blender
+   Foundation, CC BY 3.0, from the Internet Archive), takes every step.
+5. Open **Jellyfin** and **Navidrome** once and create your logins there. The libraries are waiting.
+6. Add the search sites you may use in **Prowlarr** (Indexers → Add Indexer). Super Homedroid comes with none.
+
+From then on the search box is all you need. Each title shows whether it is being looked for, downloaded, filed or ready.
+For a show you choose the latest season, all episodes, or only new ones from now on.
+
+**Quality** has three steps, and they apply to movies, shows and music:
+
+| | Movies and shows | Music |
+| --- | --- | --- |
+| Save space | Up to 720p | MP3 and the like |
+| Good | Up to 1080p | MP3 and the like, the best of them |
+| Best | Up to 4K | Without loss (FLAC) where there is one |
+
+A better file replaces a worse one until this quality is reached, and no further. Recordings from a cinema and whole
+discs are never taken, and of two equal files the one in H.264 wins, because nearly every device plays it without
+converting. The choice is a quality profile called "Super Homedroid" in Radarr, Sonarr and Lidarr. Your own profiles
+stay as they are.
+
+## The apps one by one
+
+You can also install them yourself. In the phone app or the dashboard, open **Apps** and install, in any order:
 
 | App | What it does | Port |
 | --- | --- | --- |
@@ -23,19 +50,21 @@ In the phone app or the dashboard, open **Apps** and install, in any order:
 | Prowlarr | Your indexers (torrent sites), in one place | 9696 |
 | Radarr | Movies | 7878 |
 | Sonarr | TV shows | 8989 |
+| Lidarr | Music | 8686 |
+| Navidrome | Plays the music, also in Subsonic apps | 4533 |
 | Jellyseerr (Seerr) | Search and request page for you and your family | 5055 |
 
 You don't need all of them. Radarr or Sonarr with qBittorrent is enough to automate downloads;
-Prowlarr saves you adding each indexer twice; Seerr is the nice front end.
+Prowlarr saves you adding each indexer twice; Seerr is a page where family and friends ask for things.
 
-Sonarr and Seerr need a 64-bit phone (ARM64). Prowlarr and Radarr also run on 32-bit ARM.
+Sonarr, Seerr and Jellyfin need a 64-bit phone (ARM64). Prowlarr, Radarr and Lidarr also run on 32-bit ARM.
 
 Super Homedroid installs **Sonarr 5**, which is still Sonarr's test release. Sonarr 4 can't run on
 Android: it is built on .NET 6, which doesn't start inside Android's app sandbox. Sonarr 5 uses a
 newer .NET and works the same way for everything described here. Super Homedroid moves to the
 stable Sonarr 5 when it comes out; your shows and settings carry over.
-Each of Prowlarr, Radarr and Sonarr uses about 150 to 250 MB of memory while running, Seerr
-about 200 MB; a phone with 4 GB or more is comfortable with the whole set.
+Each of Prowlarr, Radarr, Sonarr and Lidarr uses about 150 to 300 MB of memory while running, Seerr
+about 200 MB. A phone with 4 GB runs movies or shows well; for all of it, 6 GB is comfortable.
 
 ## What Super Homedroid connects for you
 
@@ -47,15 +76,18 @@ yourself.
 - **Radarr** gets qBittorrent as its download client (category `radarr`) and `/media/Movies`
   as its root folder.
 - **Sonarr** gets qBittorrent (category `tv-sonarr`) and `/media/Shows`.
-- **Prowlarr** gets Radarr and Sonarr as apps (full sync, so every indexer you add to Prowlarr
-  appears in both) and qBittorrent for grabs you make in Prowlarr itself.
-- **aria2**, the lighter torrent client, is added the same way to Radarr, Sonarr and Prowlarr
+- **Lidarr** gets qBittorrent (category `lidarr`) and `/media/Music`.
+- **Prowlarr** gets Radarr, Sonarr and Lidarr as apps (full sync, so every indexer you add to Prowlarr
+  appears in all of them) and qBittorrent for grabs you make in Prowlarr itself.
+- **aria2**, the lighter torrent client, is added the same way to all four
   when it is installed, instead of or beside qBittorrent. It has no categories, so everything it
-  downloads goes to `/media/Downloads`, where Radarr and Sonarr pick it up.
+  downloads goes to `/media/Downloads`, where the others pick it up.
 - **Prowlarr** also gets **FlareSolverr** as an indexer proxy, if you have installed it (see
   below).
-- **Jellyfin** gets a **Movies** and a **Shows** library on those folders. It picks them up the
+- **Jellyfin** gets a **Movies**, a **Shows** and a **Music** library on those folders. It picks them up the
   next time it starts, which happens when an app is installed.
+- **Navidrome** plays the `Music` folder when the Media page installs it. If you installed it yourself, choose that
+  folder as its storage in the phone app.
 - **Seerr** gets Radarr and Sonarr, with the `HD-1080p` profile, as soon as you have finished
   its setup wizard (see below).
 
@@ -64,11 +96,10 @@ card or USB drive, the downloads and the library go there too.
 
 ## First steps
 
-1. **Create your logins.** Prowlarr, Radarr and Sonarr ask for a username and password the
-   first time you open them. Set them right away, before anyone else on your network does.
-2. **Add indexers in Prowlarr.** Indexers → Add Indexer. Public trackers work without an
-   account. After saving, they show up in Radarr and Sonarr within a minute
-   (Settings → Indexers).
+1. **Find your logins.** Prowlarr, Radarr, Sonarr and Lidarr start with a login made for you. Their cards in **Apps**
+   show it under connection details.
+2. **Add indexers in Prowlarr.** Indexers → Add Indexer. After saving, they show up in Radarr, Sonarr and
+   Lidarr within a minute (Settings → Indexers).
 3. **Set up Seerr.** Open it and choose **Jellyfin**. Sign in with your Jellyfin account and
    enter `127.0.0.1` as the address and `8096` as the port. Pick the libraries to sync and
    finish the wizard; you can skip the Radarr and Sonarr step, Super Homedroid adds them for you a
@@ -115,25 +146,24 @@ they do with FlareSolverr, and Cloudflare changes its checks often. It needs the
 
 ## Good to know
 
-- **Disk space.** qBittorrent keeps seeding finished downloads. Radarr and Sonarr try to use a
-  hard link when they file a download, which takes no extra space. On a microSD card or USB
-  drive that can't hold links, they copy instead, so a movie takes space twice until you
-  remove the torrent. To avoid that, set a seeding limit in qBittorrent (Options →
-  BitTorrent → Seeding Limits) and turn on **Remove Completed** for the download client in
-  Radarr and Sonarr.
-- **API keys.** Each app's key is under Settings → General. In the terminal,
-  `/usr/local/lib/homedroid/media-stack keys` prints all of them.
+- **Disk space.** A filed movie takes no extra space in the app's own storage: the download and the library
+  share one file. A microSD card or USB drive can't do that, so there a movie takes space twice for as long as
+  qBittorrent shares it. qBittorrent stops sharing once it has given as much as it took, after three days at most, and
+  the finished download is then removed. If you installed qBittorrent before 0.2.0, set this yourself (Options →
+  BitTorrent → Seeding Limits). If a site asks you to share for longer, raise it there.
+- **API keys.** Each app's key is under Settings → General. In the terminal, type `alpine` and then
+  `/usr/local/lib/homedroid/media-stack keys` to see all of them.
 - **Updates.** These apps don't update themselves; their built-in updater is off. Use
   **Update** on the app in Super Homedroid when a new Super Homedroid release brings newer versions.
 - **qBittorrent login.** Its Web UI asks for a password on every connection, including from the
   phone itself. Super Homedroid generates one (user `admin`), shows it on the qBittorrent card and uses
-  it for Radarr, Sonarr, Prowlarr and the `torrent` command. If you change it in qBittorrent, put the
+  it for Radarr, Sonarr, Lidarr, Prowlarr and the `torrent` command. If you change it in qBittorrent, put the
   new one in `/var/lib/qbittorrent/.homedroid-webui` and in those apps' download client settings.
 - **Reconnect.** To have Super Homedroid make a connection again, delete its marker in the terminal
   and wait a few minutes, for example
   `rm /var/lib/radarr/.homedroid-linked-qbittorrent` for Radarr's qBittorrent connection.
 - **From outside your home.** Through Tailscale the apps work as they do at home. Don't publish
-  Prowlarr, Radarr or Sonarr on the internet with a Cloudflare tunnel; Seerr is the one meant
+  Prowlarr, Radarr, Sonarr or Lidarr on the internet with a Cloudflare tunnel; Seerr is the one meant
   for other people.
 
 Use these apps for content you have the right to download.

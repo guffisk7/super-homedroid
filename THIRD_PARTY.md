@@ -60,6 +60,14 @@ upstream projects' brand marks: Romm and BrightBean Studio are AGPL-3.0 and Fire
 but their logos are their own trademarks. These files are part of Homedroid and carry its GPL-3.0
 license, like the n8n module's built-in glyph.
 
+### Big Buck Bunny
+
+`app/src/main/assets/big-buck-bunny.torrent`, behind "Try it with a free film" on the Media page, holds the checksums and the
+address of the film, not the film itself. Big Buck Bunny is © 2008 Blender Foundation, https://peach.blender.org,
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The phone downloads it from the
+[Internet Archive](https://archive.org/details/BigBuckBunny_124) when you ask for it.
+`tools/demo-torrent.mjs` makes the file.
+
 ## Downloaded at run time
 
 These are not part of Homedroid. They are downloaded from their official sources when the
