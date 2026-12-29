@@ -848,7 +848,7 @@ class Dashboard(private val ctx: Context) {
                 .put("enabled", !cfg.isDisabled(a.id))
                 .put("storageLabel", a.storageLabel ?: JSONObject.NULL)
                 .put("storageDir", cfg.storageDir(a) ?: JSONObject.NULL)
-                .put("sharedWith", jsonArray(apps.sharing(a).map { it.name }))
+                .put("sharedWith", jsonArray(apps.sharing(a, cfg, alpine).map { it.name }))
                 .put("startAfterCatalog", jsonArray(a.after))
                 .put("startAfterUser", jsonArray(cfg.startAfter(a.id)))
                 .put("setupNotice", SetupNoticeCore.visible(a.setupNotice, installed, apps.dataDir(a)))
@@ -1518,7 +1518,7 @@ class Dashboard(private val ctx: Context) {
             return Response.json(JSONObject()
                 .put("bytes", AppArchive.size(roots.filter { it !== lib }))
                 .put("libraryBytes", lib?.let { AppArchive.size(listOf(it)) } ?: 0)
-                .put("sharedWith", jsonArray(apps.sharing(app).map { it.name })))
+                .put("sharedWith", jsonArray(apps.sharing(app, cfg, alpine).map { it.name })))
         }
         if (!cfg.isDisabled(app.id) || app.serviceNames.any { daemon(it) != null }) {
             return Response.error(409, "Turn ${app.name} off on ${cluster.name} first")

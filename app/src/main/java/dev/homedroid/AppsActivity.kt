@@ -1611,7 +1611,7 @@ class AppsActivity : MobileActivity() {
             design.snackbar(getString(R.string.apps_storage_failed, dir.toString()), long = true)
             return
         }
-        cfg.setStorageDir(app, dir?.path)
+        Media.moveLibrary(apps, cfg, alpine, app, dir?.path)
         if (ServerService.running) ServerService.reconcile(this)
         val names = listOf(app.name) + apps.catalog.filter { it.storageKey == app.storageKey && it.id != app.id }.map { it.name }
         design.snackbar(getString(R.string.apps_storage_changed, names.joinToString(), dir?.path ?: getString(R.string.apps_storage_inside)), long = true)
@@ -1648,7 +1648,7 @@ class AppsActivity : MobileActivity() {
      * shared by other apps, so the user types [LibraryDeleteCore.PHRASE] to go ahead.
      */
     private fun confirmLibraryDelete(app: AppDef, confirmLabel: String, go: () -> Unit) {
-        val sharing = apps.sharing(app).joinToString { it.name }
+        val sharing = apps.sharing(app, cfg, alpine).joinToString { it.name }
         val warning = listOfNotNull(getString(R.string.apps_files_delete_body, cfg.storageDir(app) ?: getString(R.string.apps_storage_inside)),
             sharing.ifEmpty { null }?.let { getString(R.string.apps_files_delete_shared, it) }).joinToString(" ")
         val s = design.sheet(getString(R.string.apps_files_delete_title))
@@ -1665,7 +1665,7 @@ class AppsActivity : MobileActivity() {
     /** The checkbox label for deleting [app]'s library, naming apps that share it; null if it has none. */
     private fun libraryOption(app: AppDef): String? {
         val label = storageLabel(app) ?: return null
-        val sharing = apps.sharing(app).joinToString { it.name }
+        val sharing = apps.sharing(app, cfg, alpine).joinToString { it.name }
         return if (sharing.isEmpty()) getString(R.string.apps_files_option, label) else getString(R.string.apps_files_option_shared, label, sharing)
     }
 

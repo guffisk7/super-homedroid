@@ -47,6 +47,13 @@ object LibraryDeleteCore {
         return null
     }
 
+    /** Whether two libraries have files in common: they are one folder, or one lies inside the other. */
+    fun overlaps(a: String, b: String): Boolean {
+        val x = normalize(a) ?: return false
+        val y = normalize(b) ?: return false
+        return x == y || x.startsWith("$y/") || y.startsWith("$x/")
+    }
+
     /** [p] with duplicate and trailing slashes, "." and ".." resolved; null if not absolute. */
     internal fun normalize(p: String): String? {
         if (!p.startsWith("/")) return null

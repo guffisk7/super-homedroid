@@ -55,4 +55,14 @@ class LibraryDeleteCoreTest {
         assertNotNull(LibraryDeleteCore.refuseWipe("/mnt/usb", listOf("/mnt/usb")))
         assertNotNull(LibraryDeleteCore.refuseWipe("/mnt", listOf("/mnt/usb")))
     }
+
+    /** Navidrome plays the Music folder inside the media library, so deleting either has to name the other. */
+    @Test fun noticesLibrariesThatShareFiles() {
+        assertTrue(LibraryDeleteCore.overlaps("/files/alpine/media", "/files/alpine/media/Music"))
+        assertTrue(LibraryDeleteCore.overlaps("/files/alpine/media/Music", "/files/alpine/media/"))
+        assertTrue(LibraryDeleteCore.overlaps("/storage/1A2B-3C4D/Media", "/storage/1A2B-3C4D/x/../Media"))
+        assertFalse(LibraryDeleteCore.overlaps("/files/alpine/media", "/files/alpine/media-old"))
+        assertFalse(LibraryDeleteCore.overlaps("/files/appdata/navidrome/storage", "/files/appdata/immich/storage"))
+        assertFalse(LibraryDeleteCore.overlaps("media", "/media"))
+    }
 }

@@ -172,8 +172,17 @@ class Apps(ctx: Context, private val paths: Paths) {
         }
     }
 
-    /** Other installed apps using the same library as [app]. */
-    fun sharing(app: AppDef) = installed().filter { it.id != app.id && app.storageShared != null && it.storageKey == app.storageKey }
+    /**
+     * Other installed apps using the same library as [app]: the catalog gives them one folder, or one's folder lies inside
+     * the other's, as with a Navidrome that plays the music Lidarr files (see [Media]).
+     */
+    fun sharing(app: AppDef, cfg: Config, alpine: Alpine): List<AppDef> {
+        val mine = libraryDir(app, cfg, alpine)?.path
+        return installed().filter { other ->
+            other.id != app.id && (app.storageShared != null && other.storageKey == app.storageKey ||
+                mine != null && libraryDir(other, cfg, alpine)?.let { LibraryDeleteCore.overlaps(mine, it.path) } == true)
+        }
+    }
 
     fun isInstalled(app: AppDef) = File(dir, app.id).exists()
 

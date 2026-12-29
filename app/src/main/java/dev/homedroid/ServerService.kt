@@ -1087,7 +1087,7 @@ class ServerService : Service() {
                 Jobs.line("Kept the library: $refused")
                 return
             }
-            val sharing = apps.sharing(app).map { it.name }
+            val sharing = apps.sharing(app, Config(this), alpine).map { it.name }
             Jobs.line("Deleting everything in the library ${library.path}" + if (sharing.isEmpty()) "" else " (also used by ${sharing.joinToString(", ")})")
             library.listFiles().orEmpty().forEach(alpine::removeGuestHost)
         }

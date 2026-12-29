@@ -498,8 +498,7 @@ class Media(
     /** A new Navidrome plays the folder Lidarr fills, unless the user already gave it one. */
     private fun shareMusic(navidrome: AppDef) {
         if (cfg.storageDir(navidrome) != null || apps.dataDir(navidrome).exists()) return
-        val library = app("lidarr")?.let { apps.libraryDir(it, cfg, alpine) } ?: return
-        val dir = File(library, "Music")
+        val dir = musicOf(apps, cfg, alpine) ?: return
         if (dir.isDirectory || dir.mkdirs()) cfg.setStorageDir(navidrome, dir.path)
     }
 
@@ -523,6 +522,18 @@ class Media(
     }
 
     companion object {
+        /** The folder Lidarr files its music in, seen from Android. */
+        private fun musicOf(apps: Apps, cfg: Config, alpine: Alpine): File? =
+            apps.catalog.firstOrNull { it.id == MediaCore.Kind.MUSIC.app }?.let { apps.libraryDir(it, cfg, alpine) }?.let { File(it, "Music") }
+
+        /** Changes where [app] keeps its files ([dir], or null for inside Alpine). A Navidrome that plays the music in there goes along. */
+        fun moveLibrary(apps: Apps, cfg: Config, alpine: Alpine, app: AppDef, dir: String?) {
+            val navidrome = apps.catalog.firstOrNull { it.id == "navidrome" }
+            val follows = navidrome != null && navidrome.id != app.id && cfg.storageDir(navidrome)?.let { it == musicOf(apps, cfg, alpine)?.path } == true
+            cfg.setStorageDir(app, dir)
+            if (follows) musicOf(apps, cfg, alpine)?.takeIf { it.isDirectory || it.mkdirs() }?.let { cfg.setStorageDir(navidrome!!, it.path) }
+        }
+
         private const val LOOKUP_MS = 45_000
         private const val START_MS = 300_000L
         private const val FRESH_MS = 3000L
