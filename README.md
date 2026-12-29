@@ -19,6 +19,8 @@ from any browser.
 - **It uses the phone:** camera, on-phone AI, Wi-Fi repeater, infrared remote, a macro pad for your computer.
 - **No tracking.** No account, no ads, no analytics.
 
+![The Media page: four titles on their way, from looking for one to ready to play](docs/screenshots/media.webp)
+
 ![The Apps page: apps to install, sorted by what they are for](docs/screenshots/store.webp)
 
 > **This is young software.** 0.1.0 came out in December 2026. It has been tested the most on one phone, a moto g82 with
