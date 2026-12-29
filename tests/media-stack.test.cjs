@@ -72,6 +72,11 @@ function arr(app, ver, category, store) {
       }
       return [200, store.host || {}];
     }
+    if (list.startsWith('/config/naming')) {
+      store.naming ??= {id: 1, renameMovies: false, renameEpisodes: false, renameTracks: false, pattern: 'kept'};
+      if (req.method === 'PUT') { if (list !== '/config/naming/1') return [404, {}]; store.naming = body; return [202, body]; }
+      return [200, store.naming];
+    }
     if (p === '/system/status') return [200, {version: '1'}];
     if (p === '/downloadclient/schema') return [200, SCHEMAS.qbt(category)];
     if (p === '/applications/schema') return [200, SCHEMAS.apps];
@@ -264,6 +269,11 @@ integration('link connects Radarr, Sonarr and Lidarr to qBittorrent and their li
     assert.deepEqual(stores[app]['/rootfolder'].map(r => r.path), [folder]);
     assert.ok(fs.existsSync(path.join(root, folder)), `${folder} is created`);
   }
+});
+
+integration('files get clear names, and nothing else about the names changes', () => {
+  const name = {radarr: 'renameMovies', sonarr: 'renameEpisodes', lidarr: 'renameTracks'};
+  for (const app of Object.keys(name)) assert.deepEqual(stores[app].naming, {id: 1, renameMovies: false, renameEpisodes: false, renameTracks: false, pattern: 'kept', [name[app]]: true}, app);
 });
 
 integration('Lidarr\'s folder carries the profiles new artists get, which Lidarr insists on', () => {

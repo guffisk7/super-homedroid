@@ -306,9 +306,18 @@ add_aria2() { # app
   log "$(title "$1") now sends downloads to aria2"
 }
 
+# Files get a clear name when they are filed, and music a folder for each album: without that, Lidarr puts all songs
+# of an artist into one, and Jellyfin takes them for one album. The apps' own patterns stay as they are.
+clear_names() { # app
+  case $1 in radarr) n=renameMovies ;; sonarr) n=renameEpisodes ;; lidarr) n=renameTracks ;; *) return 0 ;; esac
+  names=$(call "$1" GET /config/naming | jq -ce --arg n "$n" '.[$n] = true') || return 1
+  call "$1" PUT "/config/naming/$(printf '%s' "$names" | jq -r '.id')" "$names" >/dev/null
+}
+
 add_root() { # app folder
   mkdir -p "$R$2"
   call "$1" GET /rootfolder | jq -e --arg p "$2" 'any(.[]; .path == $p or .path == ($p + "/"))' >/dev/null && return 0
+  clear_names "$1" || return 1 # only with a library that starts empty
   body=$(jq -nc --arg p "$2" '{path: $p}')
   # Lidarr keeps the profiles for new artists with the folder.
   if [ "$1" = lidarr ]; then

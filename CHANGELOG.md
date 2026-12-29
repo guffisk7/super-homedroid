@@ -10,6 +10,9 @@ Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/C
 - New: **Lidarr** finds and files music. Jellyfin gets a Music library, and Navidrome plays the same folder.
 - Three steps of quality instead of long lists: Save space, Good or Best. A better file replaces a worse one only until
   that quality is reached, and files that play without converting come first.
+- Radarr, Sonarr and Lidarr give the files clear names, and each album its own folder. This applies to new installs.
+- Jellyfin no longer gets a Downloads library beside Movies, Shows and Music, which showed every film twice. One that is
+  there already stays; you can remove it in Jellyfin.
 - "Try it with a free film" sends Big Buck Bunny through the whole chain, so you can see it work before adding anything.
 - Finished downloads are removed once they have been shared back, for three days at most, so that a film doesn't stay on a
   microSD card twice. This applies to new installs of qBittorrent.

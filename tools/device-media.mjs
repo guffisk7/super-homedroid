@@ -214,10 +214,14 @@ async function players(k) {
   const libraries = (await call('/Library/VirtualFolders', undefined, token)).map(l => l.Name).sort().join(', ');
   await call('/Library/Refresh', {}, token);
   const has = type => k.until(`Jellyfin shows the ${type}`, 420, async () => (await call(`/Items?recursive=true&includeItemTypes=${type}`, undefined, token)).Items[0]);
-  const movie = await has('Movie'), all = (await call('/Items?recursive=true&includeItemTypes=Movie', undefined, token)).Items.map(x => x.Name);
+  await has('Movie');
+  const movie = await k.until('Jellyfin fetches the film\'s details', 240, async () => (await call('/Items?recursive=true&includeItemTypes=Movie&fields=ProviderIds,Path', undefined, token)).Items.find(x => x.ProviderIds?.Tmdb && x.ImageTags?.Primary));
+  const all = (await call('/Items?recursive=true&includeItemTypes=Movie', undefined, token)).Items.map(x => x.Name);
   if (all.length !== 1) throw new Error(`Jellyfin has the film ${all.length} times: ${all.join(', ')} (libraries ${libraries})`);
-  console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'}) once`);
-  console.log(`ok   Jellyfin shows the album ${(await has('MusicAlbum')).Name}`);
+  console.log(`ok   Jellyfin has the libraries ${libraries} and shows ${movie.Name} (${movie.ProductionYear ?? '?'}) once, with its poster: ${movie.Path}`);
+  const album = await has('MusicAlbum');
+  if (album.Name !== ALBUM.album) throw new Error(`Jellyfin calls the album ${album.Name}`);
+  console.log(`ok   Jellyfin shows the album ${album.Name}`);
   const nd = await door(k, 'navidrome'), json = {'Content-Type': 'application/json'};
   const made = await (await fetch(`${nd}/auth/createAdmin`, {method: 'POST', headers: json, body: JSON.stringify({username: user, password})})).json();
   if (!made.token) throw new Error('Navidrome took no first login');
@@ -251,7 +255,7 @@ export async function checkMedia(k) {
       console.log(`ok   one search site added in Prowlarr reaches ${ids.join(', ')}`);
     });
     await part('an album', () => album(k, apps, web));
-    await part('space', async () => console.log(`info how the files are kept:\n${await inPhone(k, 'cd /media; du -sm . Downloads Movies Music; ls -la Downloads Movies/*/ Music/*/*/ | cut -c1-170 | head -60')}`));
+    await part('space', async () => console.log(`info how the files are kept:\n${await inPhone(k, 'cd /media; du -sm . Downloads Movies Music; ls -la Downloads Movies/*/ | cut -c1-170 | head -30; ls -d Music/*/*; ls Music/*/* | head -5')}`));
     await part('the players', () => players(k));
   } finally { web.close(); }
   return failed;
