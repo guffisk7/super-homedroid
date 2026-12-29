@@ -811,9 +811,10 @@
     <string name="apps_jellyfin_description">بث أفلامك ومسلسلاتك وموسيقاك إلى أي جهاز.</string>
     <string name="apps_qbittorrent_description">عميل تورنت. تُحفظ التنزيلات في مكتبة الوسائط.</string>
     <string name="apps_aria2_description">عميل تورنت خفيف من دون صفحة ويب خاصة به.</string>
-    <string name="apps_prowlarr_description">يجمع مفهرسات التورنت في مكان واحد لـ Radarr وSonarr.</string>
+    <string name="apps_prowlarr_description">يجمع مفهرسات التورنت في مكان واحد لـ Radarr وSonarr وLidarr.</string>
     <string name="apps_radarr_description">يعثر على الأفلام وينزّلها ويرتّبها لك.</string>
     <string name="apps_sonarr_description">يراقب الحلقات الجديدة وينزّلها ويرتّبها حسب المسلسل.</string>
+    <string name="apps_lidarr_description">يتابع الفنانين وينزّل ألبوماتهم ويرتّبها حسب الفنان.</string>
     <string name="apps_seerr_description">صفحة سهلة للعثور على الأفلام والمسلسلات وطلبها.</string>
     <string name="apps_homeassistant_description">مركز أتمتة المنزل للأضواء والمستشعرات والأجهزة.</string>
     <string name="apps_immich_description">نسخ احتياطي للصور والفيديو عبر تطبيقات Immich.</string>

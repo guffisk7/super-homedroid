@@ -798,9 +798,10 @@
     <string name="apps_jellyfin_description">Stream your movies, shows and music to any device.</string>
     <string name="apps_qbittorrent_description">Torrent client. Downloads go to the media library.</string>
     <string name="apps_aria2_description">Lightweight torrent client without a web page of its own.</string>
-    <string name="apps_prowlarr_description">Keeps your torrent indexers in one place for Radarr and Sonarr.</string>
+    <string name="apps_prowlarr_description">Keeps your torrent indexers in one place for Radarr, Sonarr and Lidarr.</string>
     <string name="apps_radarr_description">Finds, downloads and files movies for you.</string>
     <string name="apps_sonarr_description">Watches for new episodes, downloads them and files them by show.</string>
+    <string name="apps_lidarr_description">Follows artists, downloads their albums and files them by artist.</string>
     <string name="apps_seerr_description">A friendly page for finding movies and shows and asking for them.</string>
     <string name="apps_homeassistant_description">Home automation hub for your lights, sensors and devices.</string>
     <string name="apps_immich_description">Photo and video backup with the Immich phone apps.</string>

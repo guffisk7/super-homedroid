@@ -20,6 +20,7 @@
   "solver": {"ram": "20–40 MB idle, 100–250 MB while checking", "cpu": "medium", "note": "Opens a page in this phone's WebView only while Prowlarr needs a Cloudflare check passed."},
   "radarr": {"ram": "180–300 MB", "cpu": "low", "note": "Busier while importing downloads or rescanning a large library."},
   "sonarr": {"ram": "200–300 MB", "cpu": "low", "note": "Busier while importing downloads or rescanning a large library."},
+  "lidarr": {"ram": "200–300 MB", "cpu": "low", "note": "Busier while importing downloads or rescanning a large library."},
   "seerr": {"ram": "190–300 MB", "cpu": "low", "note": "Mostly idle; looks up movies and shows when you browse."},
   "holyarrs": {"ram": "90–200 MB", "cpu": "low", "note": "Single Go app with SQLite; busier during searches, library scans or archive extraction."},
   "homeassistant": {"ram": "300–500 MB", "cpu": "medium", "note": "Depends on your integrations; low for most homes."},

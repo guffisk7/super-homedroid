@@ -85,6 +85,7 @@ smaller ones.
 | YTPTube | Videos from YouTube and other sites | 135–400 MB | medium |
 | Radarr | Finds and files films | 180–300 MB | low |
 | Sonarr | Finds and files shows | 200–300 MB | low |
+| Lidarr | Finds and files music | 200–300 MB | low |
 | Prowlarr | One list of indexers for both | 150–200 MB | low |
 | Jellyseerr (Seerr) | A page to ask for films and shows | 190–300 MB | low |
 | HolyArrs | Does the work of the four above | 90–200 MB | low |

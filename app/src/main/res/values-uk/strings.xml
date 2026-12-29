@@ -805,9 +805,10 @@
     <string name="apps_jellyfin_description">Ваші фільми, серіали й музика на будь-якому пристрої.</string>
     <string name="apps_qbittorrent_description">Торент-клієнт. Завантаження потрапляють до медіатеки.</string>
     <string name="apps_aria2_description">Легкий торент-клієнт без власної вебсторінки.</string>
-    <string name="apps_prowlarr_description">Збирає торент-індексатори в одному місці для Radarr і Sonarr.</string>
+    <string name="apps_prowlarr_description">Збирає торент-індексатори в одному місці для Radarr, Sonarr і Lidarr.</string>
     <string name="apps_radarr_description">Знаходить, завантажує та впорядковує фільми.</string>
     <string name="apps_sonarr_description">Стежить за новими серіями, завантажує й упорядковує їх за серіалами.</string>
+    <string name="apps_lidarr_description">Стежить за виконавцями, завантажує альбоми й упорядковує їх за виконавцями.</string>
     <string name="apps_seerr_description">Зручна сторінка, щоб знаходити й замовляти фільми та серіали.</string>
     <string name="apps_homeassistant_description">Центр розумного дому для світла, датчиків і пристроїв.</string>
     <string name="apps_immich_description">Резервна копія фото й відео через застосунки Immich.</string>

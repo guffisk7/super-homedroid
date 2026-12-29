@@ -584,6 +584,7 @@ class AppsActivity : MobileActivity() {
             "prowlarr" -> getString(R.string.apps_prowlarr_description)
             "radarr" -> getString(R.string.apps_radarr_description)
             "sonarr" -> getString(R.string.apps_sonarr_description)
+            "lidarr" -> getString(R.string.apps_lidarr_description)
             "seerr" -> getString(R.string.apps_seerr_description)
             "homeassistant" -> getString(R.string.apps_homeassistant_description)
             "immich" -> getString(R.string.apps_immich_description)

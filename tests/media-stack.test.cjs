@@ -29,7 +29,7 @@ const integration = (name, fn) => test(name, {skip: SKIP}, fn);
 const catalog = JSON.parse(fs.readFileSync('app/src/main/assets/apps.json', 'utf8'));
 const script = fs.readFileSync(SCRIPT, 'utf8');
 
-const KEYS = {radarr: 'r'.repeat(32), sonarr: 's'.repeat(32), prowlarr: 'p'.repeat(32), seerr: 'e'.repeat(32)};
+const KEYS = {radarr: 'r'.repeat(32), sonarr: 's'.repeat(32), prowlarr: 'p'.repeat(32), lidarr: 'l'.repeat(32), seerr: 'e'.repeat(32)};
 const field = (name, value = '') => ({name, value});
 // Shaped like the real schema endpoints: a list of providers with their default fields.
 const SCHEMAS = {
@@ -49,6 +49,7 @@ const SCHEMAS = {
   apps: [
     {implementation: 'Radarr', name: '', syncLevel: 'addOnly', tags: [], fields: [field('prowlarrUrl'), field('baseUrl'), field('apiKey'), field('syncCategories', [2000])]},
     {implementation: 'Sonarr', name: '', syncLevel: 'addOnly', tags: [], fields: [field('prowlarrUrl'), field('baseUrl'), field('apiKey'), field('syncCategories', [5000])]},
+    {implementation: 'Lidarr', name: '', syncLevel: 'addOnly', tags: [], fields: [field('prowlarrUrl'), field('baseUrl'), field('apiKey'), field('syncCategories', [3000])]},
   ],
 };
 
@@ -89,7 +90,8 @@ function arr(app, ver, category, store) {
       for (const i of store.indexers ?? []) if (body.ids.includes(i.id) && body.applyTags === 'add') i.tags = [...new Set([...(i.tags || []), ...body.tags])];
       return [202, []];
     }
-    if (p === '/qualityprofile') return [200, [{id: 1, name: 'Any'}, {id: 4, name: 'HD-1080p'}]];
+    if (p === '/qualityprofile') return [200, app === 'lidarr' ? [{id: 1, name: 'Any'}, {id: 3, name: 'Standard'}] : [{id: 1, name: 'Any'}, {id: 4, name: 'HD-1080p'}]];
+    if (p === '/metadataprofile' && app === 'lidarr') return [200, [{id: 2, name: 'None'}, {id: 1, name: 'Standard'}]];
     if (['/downloadclient', '/rootfolder', '/applications', '/indexerproxy'].includes(list)) {
       store[list] ??= [];
       if (req.method === 'GET') return [200, store[list]];
@@ -111,7 +113,7 @@ let root, servers = [], seerrDown = false, aria2Calls = 0;
 const ARIA2_SECRET = 'a'.repeat(32);
 const QBT_PASSWORD = 'Zk3 p&Q+9%mx';
 const qbtLogins = [];
-const stores = {radarr: {}, sonarr: {}, prowlarr: {}, seerr: {radarr: [], sonarr: []}};
+const stores = {radarr: {}, sonarr: {}, lidarr: {}, prowlarr: {}, seerr: {radarr: [], sonarr: []}};
 
 function serve(port, handler) {
   return new Promise((resolve, reject) => {
@@ -199,9 +201,11 @@ before(async () => {
   }
   install('radarr', 'Radarr');
   install('sonarr', 'Sonarr');
+  install('lidarr', 'Lidarr');
   install('prowlarr', 'Prowlarr');
   await serve(7878, arr('radarr', 'v3', 'movieCategory', stores.radarr));
   await serve(8989, arr('sonarr', 'v3', 'tvCategory', stores.sonarr));
+  await serve(8686, arr('lidarr', 'v1', 'musicCategory', stores.lidarr));
   await serve(9696, arr('prowlarr', 'v1', 'category', stores.prowlarr));
   // qBittorrent's Web UI: everything, this phone included, must log in first.
   fs.mkdirSync(path.join(root, 'var/lib/qbittorrent'), {recursive: true});
@@ -239,10 +243,10 @@ after(() => {
 
 const fieldOf = (item, name) => item.fields.find(f => f.name === name)?.value;
 
-integration('link connects Radarr and Sonarr to qBittorrent and their library folders', async () => {
+integration('link connects Radarr, Sonarr and Lidarr to qBittorrent and their library folders', async () => {
   const {code, out} = await run(['link']);
   assert.equal(code, 0, out);
-  for (const [app, cat, value, folder] of [['radarr', 'movieCategory', 'radarr', '/media/Movies'], ['sonarr', 'tvCategory', 'tv-sonarr', '/media/Shows']]) {
+  for (const [app, cat, value, folder] of [['radarr', 'movieCategory', 'radarr', '/media/Movies'], ['sonarr', 'tvCategory', 'tv-sonarr', '/media/Shows'], ['lidarr', 'musicCategory', 'lidarr', '/media/Music']]) {
     const [client] = stores[app]['/downloadclient'];
     assert.equal(client.implementation, 'QBittorrent');
     assert.equal(client.name, 'qBittorrent');
@@ -259,10 +263,16 @@ integration('link connects Radarr and Sonarr to qBittorrent and their library fo
   }
 });
 
-integration('link gives Prowlarr both apps with their API keys and full sync', async () => {
+integration('Lidarr\'s folder carries the profiles new artists get, which Lidarr insists on', () => {
+  const [{name, defaultQualityProfileId, defaultMetadataProfileId, defaultMonitorOption}] = stores.lidarr['/rootfolder'];
+  assert.deepEqual({name, defaultQualityProfileId, defaultMetadataProfileId, defaultMonitorOption}, {name: 'Music', defaultQualityProfileId: 3, defaultMetadataProfileId: 1, defaultMonitorOption: 'all'});
+  assert.deepEqual(Object.keys(stores.radarr['/rootfolder'][0]).sort(), ['id', 'path', 'query'], 'Radarr gets the folder only');
+});
+
+integration('link gives Prowlarr all three apps with their API keys and full sync', async () => {
   const apps = stores.prowlarr['/applications'];
-  assert.deepEqual(apps.map(a => a.name), ['Radarr', 'Sonarr']);
-  for (const [a, port, app] of [[apps[0], 7878, 'radarr'], [apps[1], 8989, 'sonarr']]) {
+  assert.deepEqual(apps.map(a => a.name), ['Radarr', 'Sonarr', 'Lidarr']);
+  for (const [a, port, app] of [[apps[0], 7878, 'radarr'], [apps[1], 8989, 'sonarr'], [apps[2], 8686, 'lidarr']]) {
     assert.equal(a.syncLevel, 'fullSync');
     assert.equal(fieldOf(a, 'prowlarrUrl'), 'http://127.0.0.1:9696');
     assert.equal(fieldOf(a, 'baseUrl'), `http://127.0.0.1:${port}`);
@@ -271,8 +281,8 @@ integration('link gives Prowlarr both apps with their API keys and full sync', a
   assert.equal(fieldOf(stores.prowlarr['/downloadclient'][0], 'category'), 'prowlarr');
 });
 
-integration('link adds Movies and Shows libraries to Jellyfin', () => {
-  for (const [name, type] of [['Movies', 'movies'], ['Shows', 'tvshows']]) {
+integration('link adds Movies, Shows and Music libraries to Jellyfin', () => {
+  for (const [name, type] of [['Movies', 'movies'], ['Shows', 'tvshows'], ['Music', 'music']]) {
     const dir = path.join(root, 'var/lib/jellyfin/root/default', name);
     assert.equal(fs.readFileSync(path.join(dir, `${name}.mblink`), 'utf8'), `/media/${name}`);
     assert.ok(fs.existsSync(path.join(dir, `${type}.collection`)));
@@ -282,17 +292,17 @@ integration('link adds Movies and Shows libraries to Jellyfin', () => {
 
 integration('running link again changes nothing, and removed connections stay removed', async () => {
   stores.radarr['/rootfolder'].length = 0; // the user deleted Radarr's root folder
-  stores.prowlarr['/applications'].pop(); // and Sonarr in Prowlarr
-  const before = JSON.stringify([stores.radarr, stores.sonarr, stores.prowlarr]);
+  stores.prowlarr['/applications'].pop(); // and Lidarr in Prowlarr
+  const before = JSON.stringify([stores.radarr, stores.sonarr, stores.lidarr, stores.prowlarr]);
   fs.rmSync(path.join(root, 'var/lib/jellyfin/root/default/Shows'), {recursive: true});
   const {code} = await run(['link']);
   assert.equal(code, 0);
-  assert.equal(JSON.stringify([stores.radarr, stores.sonarr, stores.prowlarr]), before);
+  assert.equal(JSON.stringify([stores.radarr, stores.sonarr, stores.lidarr, stores.prowlarr]), before);
   assert.ok(!fs.existsSync(path.join(root, 'var/lib/jellyfin/root/default/Shows')), 'a library removed in Jellyfin is not recreated');
 });
 
 integration('passes started at the same moment add each connection once', async () => {
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     for (const k of Object.keys(stores[app])) stores[app][k].length = 0;
     for (const f of fs.readdirSync(path.join(root, 'var/lib', app))) if (f.startsWith('.homedroid-linked-')) fs.rmSync(path.join(root, 'var/lib', app, f));
   }
@@ -300,14 +310,14 @@ integration('passes started at the same moment add each connection once', async 
   for (const r of runs) assert.equal(r.code, 0, r.out);
   assert.equal(stores.radarr['/downloadclient'].length, 1);
   assert.equal(stores.sonarr['/rootfolder'].length, 1);
-  assert.equal(stores.prowlarr['/applications'].length, 2);
+  assert.equal(stores.prowlarr['/applications'].length, 3);
 });
 
 integration('aria2 is left alone until it is installed, then added beside qBittorrent', async () => {
   aria2Calls = 0;
   await run(['link']);
   assert.equal(aria2Calls, 0, 'no aria2c binary, no RPC call');
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     assert.deepEqual(stores[app]['/downloadclient'].map(c => c.name), ['qBittorrent']);
   }
 
@@ -316,7 +326,7 @@ integration('aria2 is left alone until it is installed, then added beside qBitto
   fs.writeFileSync(path.join(root, 'var/lib/aria2/aria2.conf'), `dir=/media/Downloads\nrpc-secret=${ARIA2_SECRET}\n`);
   const {code, out} = await run(['link']);
   assert.equal(code, 0, out);
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     const clients = stores[app]['/downloadclient'];
     assert.deepEqual(clients.map(c => c.name), ['qBittorrent', 'aria2'], app);
     const aria2 = clients[1];
@@ -330,9 +340,9 @@ integration('aria2 is left alone until it is installed, then added beside qBitto
     assert.ok(fs.existsSync(path.join(root, 'var/lib', app, '.homedroid-linked-aria2')));
   }
 
-  const before = JSON.stringify([stores.radarr, stores.sonarr, stores.prowlarr]);
+  const before = JSON.stringify([stores.radarr, stores.sonarr, stores.lidarr, stores.prowlarr]);
   await run(['link']);
-  assert.equal(JSON.stringify([stores.radarr, stores.sonarr, stores.prowlarr]), before, 'added once');
+  assert.equal(JSON.stringify([stores.radarr, stores.sonarr, stores.lidarr, stores.prowlarr]), before, 'added once');
 });
 
 test('the aria2 module is set up like the other torrent client', () => {
@@ -472,20 +482,20 @@ integration('keys lists every API key', async () => {
 test('every CPU an app is offered on has a pinned build', () => {
   const builds = [...script.matchAll(/^ {2}(\w+)\/(\w+)\)\s+v=[\d.]+; echo "(\S+) ([0-9a-f]{64})"/gm)];
   const arch = {arm64: 'aarch64', arm: 'armv7', amd64: 'x86_64'};
-  for (const id of ['prowlarr', 'radarr', 'sonarr']) {
+  for (const id of ['prowlarr', 'radarr', 'sonarr', 'lidarr']) {
     const app = catalog.find(a => a.id === id);
     const arches = app.arches?.length ? app.arches : Object.keys(arch);
     for (const a of arches) assert.ok(builds.some(b => b[1] === id && b[2] === arch[a]), `${id} on ${a}`);
     assert.deepEqual(app.run, ['/usr/local/lib/homedroid/media-stack', 'run', id]);
     assert.equal(app.storage.shared, 'Media', `${id} shares the media library with Jellyfin and qBittorrent`);
   }
-  for (const b of builds) assert.match(b[3], /^https:\/\/github\.com\/(Prowlarr|Radarr|Sonarr)\//);
+  for (const b of builds) assert.match(b[3], /^https:\/\/github\.com\/(Prowlarr|Radarr|Sonarr|Lidarr)\//);
 });
 
 test('app ports are unique and match the helper', () => {
   const ports = catalog.map(a => a.port);
   assert.equal(new Set(ports).size, ports.length);
-  for (const [id, port] of [['prowlarr', 9696], ['radarr', 7878], ['sonarr', 8989], ['seerr', 5055], ['aria2', 6800]]) {
+  for (const [id, port] of [['prowlarr', 9696], ['radarr', 7878], ['sonarr', 8989], ['lidarr', 8686], ['seerr', 5055], ['aria2', 6800]]) {
     assert.equal(catalog.find(a => a.id === id).port, port);
   }
 });
@@ -611,13 +621,13 @@ test('first login leaves an existing Sonarr account named sonarr alone', async (
 
 test('an existing qBittorrent connection made without a login gets the login, once', async () => {
   // Installs from before qBittorrent required a login have the connection with an empty username.
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     const [client] = stores[app]['/downloadclient'];
     for (const f of client.fields) if (f.name === 'username' || f.name === 'password') f.value = '';
   }
   const {code, out} = await run(['link']);
   assert.equal(code, 0, out);
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     const client = stores[app]['/downloadclient'].find(c => c.name === 'qBittorrent');
     assert.equal(fieldOf(client, 'username'), 'admin', app);
     assert.equal(fieldOf(client, 'password'), QBT_PASSWORD, app);
@@ -638,14 +648,14 @@ test('the helper only ever logs in with the stored qBittorrent password, and nev
   for (const l of qbtLogins) assert.deepEqual(l, {username: 'admin', password: QBT_PASSWORD}, 'no failed attempts that count toward a ban');
   const file = path.join(root, 'var/lib/qbittorrent/.homedroid-webui');
   fs.rmSync(file);
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) {
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) {
     stores[app]['/downloadclient'].length = 0;
     fs.rmSync(path.join(root, 'var/lib', app, '.homedroid-linked-qbittorrent'));
   }
   const seen = qbtLogins.length;
   await run(['link']);
   assert.equal(qbtLogins.length, seen, 'no password file, no login attempt');
-  for (const app of ['radarr', 'sonarr', 'prowlarr']) assert.equal(stores[app]['/downloadclient'].length, 0, 'qBittorrent is not connected without its login');
+  for (const app of ['radarr', 'sonarr', 'lidarr', 'prowlarr']) assert.equal(stores[app]['/downloadclient'].length, 0, 'qBittorrent is not connected without its login');
   fs.writeFileSync(file, QBT_PASSWORD);
 });
 

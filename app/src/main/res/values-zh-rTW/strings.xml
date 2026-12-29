@@ -795,9 +795,10 @@
     <string name="apps_jellyfin_description">把你的電影、影集和音樂串流到任何裝置。</string>
     <string name="apps_qbittorrent_description">種子下載工具，下載內容存入媒體庫。</string>
     <string name="apps_aria2_description">輕量種子下載工具，沒有自己的網頁。</string>
-    <string name="apps_prowlarr_description">為 Radarr 和 Sonarr 集中管理種子索引站。</string>
+    <string name="apps_prowlarr_description">為 Radarr、Sonarr 和 Lidarr 集中管理種子索引站。</string>
     <string name="apps_radarr_description">為你尋找、下載並整理電影。</string>
     <string name="apps_sonarr_description">留意新集數，自動下載並依影集歸檔。</string>
+    <string name="apps_lidarr_description">追蹤藝人，自動下載專輯並依藝人歸檔。</string>
     <string name="apps_seerr_description">尋找並申請電影和影集的友善頁面。</string>
     <string name="apps_homeassistant_description">管理燈光、感測器和裝置的智慧家庭中心。</string>
     <string name="apps_immich_description">透過 Immich 手機應用程式備份相片和影片。</string>

@@ -795,9 +795,10 @@
     <string name="apps_jellyfin_description">把你的电影、剧集和音乐播放到任何设备。</string>
     <string name="apps_qbittorrent_description">种子下载工具，下载内容存入媒体库。</string>
     <string name="apps_aria2_description">轻量种子下载工具，没有自己的网页。</string>
-    <string name="apps_prowlarr_description">为 Radarr 和 Sonarr 集中管理种子索引站。</string>
+    <string name="apps_prowlarr_description">为 Radarr、Sonarr 和 Lidarr 集中管理种子索引站。</string>
     <string name="apps_radarr_description">为你查找、下载并整理电影。</string>
     <string name="apps_sonarr_description">留意新剧集，自动下载并按剧集归档。</string>
+    <string name="apps_lidarr_description">关注艺人，自动下载专辑并按艺人归档。</string>
     <string name="apps_seerr_description">查找并申请电影和剧集的友好页面。</string>
     <string name="apps_homeassistant_description">管理灯光、传感器和设备的智能家居中心。</string>
     <string name="apps_immich_description">通过 Immich 手机应用备份照片和视频。</string>

@@ -233,7 +233,7 @@
   {
     "id": "prowlarr",
     "name": "Prowlarr",
-    "description": "Keeps your torrent indexers in one place and hands them to Radarr and Sonarr, so you add each site once. Connected to Radarr, Sonarr and qBittorrent automatically.",
+    "description": "Keeps your torrent indexers in one place and hands them to Radarr, Sonarr and Lidarr, so you add each site once. Connected to them and to qBittorrent automatically.",
     "port": 9696,
     "size": "≈ 230 MB",
     "install": "/usr/local/lib/homedroid/media-stack install prowlarr",

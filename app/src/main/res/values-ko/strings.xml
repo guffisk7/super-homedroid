@@ -773,9 +773,10 @@
     <string name="apps_jellyfin_description">영화, 드라마, 음악을 모든 기기로 스트리밍합니다.</string>
     <string name="apps_qbittorrent_description">토렌트 클라이언트. 내려받은 파일은 미디어 라이브러리에 저장됩니다.</string>
     <string name="apps_aria2_description">자체 웹 페이지가 없는 가벼운 토렌트 클라이언트.</string>
-    <string name="apps_prowlarr_description">Radarr와 Sonarr용 토렌트 인덱서를 한곳에서 관리합니다.</string>
+    <string name="apps_prowlarr_description">Radarr, Sonarr, Lidarr용 토렌트 인덱서를 한곳에서 관리합니다.</string>
     <string name="apps_radarr_description">영화를 찾아 내려받고 정리합니다.</string>
     <string name="apps_sonarr_description">새 에피소드를 확인해 내려받고 프로그램별로 정리합니다.</string>
+    <string name="apps_lidarr_description">아티스트를 팔로우해 앨범을 내려받고 아티스트별로 정리합니다.</string>
     <string name="apps_seerr_description">영화와 드라마를 찾아 요청하는 편리한 페이지.</string>
     <string name="apps_homeassistant_description">조명, 센서, 기기를 위한 홈 자동화 허브.</string>
     <string name="apps_immich_description">Immich 휴대폰 앱으로 사진과 동영상을 백업합니다.</string>

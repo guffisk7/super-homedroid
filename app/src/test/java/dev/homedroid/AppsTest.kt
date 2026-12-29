@@ -65,7 +65,7 @@ class AppsTest {
         assertNull(syncthing.noticePattern)
         assertEquals("/var/lib/syncthing/.initial-password", syncthing.noticeFields.single().path)
 
-        for (id in listOf("prowlarr", "radarr", "sonarr")) {
+        for (id in listOf("prowlarr", "radarr", "sonarr", "lidarr")) {
             val u = byId.getValue(id).update
             assertEquals("homedroid", byId.getValue(id).connection?.username)
             assertEquals("stamp", u.kind)

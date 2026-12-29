@@ -77,22 +77,23 @@ async function install(k, id) {
   const t = Date.now();
   if (!(await find(k, id)).installed) { await k.api(`modules/${id}/install`, {}); await k.job(`installing ${id}`, 30); }
   const url = await door(k, id);
-  await k.until(`${id} answers`, 300, async () => { const r = await fetch(url + '/', {redirect: 'manual'}); if (r.status < 400) return true; throw new Error(`HTTP ${r.status}`); });
+  await k.until(`${id} answers`, 300, async () => { const r = await fetch(url + '/', {redirect: 'manual'}); if (r.status < 400 || r.status === 401) return true; throw new Error(`HTTP ${r.status}`); });
   const m = await find(k, id);
   console.log(`ok   ${id}: installed and answers after ${Math.round((Date.now() - t) / 1000)} s (${m.restarts || 0} restarts)`);
 }
 
-/** Signs in to Radarr, Sonarr, Lidarr or Prowlarr with the login the dashboard shows, and returns its API. */
-async function arr(k, id) {
+/** The API of Radarr, Sonarr, Lidarr or Prowlarr, once the login the dashboard shows for it works; [keys] is what the helper says of all keys. */
+async function arr(k, id, keys) {
   const url = await door(k, id), v = ['prowlarr', 'lidarr'].includes(id) ? 'v1' : 'v3';
-  const key = await k.until(`signing in to ${id}`, 120, async () => {
+  await k.until(`signing in to ${id}`, 120, async () => {
     const c = await k.api(`modules/${id}/connection`);
     if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${c.password}`);
     const r = await fetch(`${url}/login`, {method: 'POST', redirect: 'manual', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams({username: c.username, password: c.password, rememberMe: 'on'}).toString()});
-    if (/loginFailed/.test(r.headers.get('location') || '')) throw new Error('its login is refused');
-    const cookie = (r.headers.get('set-cookie') || '').split(/, (?=\w+=)/).map(x => x.split(';')[0]).join('; ');
-    return (await (await fetch(`${url}/initialize.json`, {headers: {cookie}})).json()).apiKey;
+    if (r.status === 302 && !/loginFailed/.test(r.headers.get('location') || '')) return true;
+    throw new Error(`its login is refused (${r.status})`);
   });
+  const key = new RegExp(`${id}: ([0-9a-f]{32})`, 'i').exec(keys)?.[1];
+  if (!key) throw new Error(`no API key for ${id}`);
   if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${key}`);
   return async (path, body, method = body ? 'POST' : 'GET') => {
     const r = await fetch(`${url}/api/${v}${path}`, {method, headers: {'X-Api-Key': key, 'Content-Type': 'application/json'}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120_000)});
@@ -169,7 +170,7 @@ export async function checkMedia(k) {
       try { await install(k, id); } catch (e) { try { console.log((await k.api(`services/${id}/logs`)).lines.slice(-40).join('\n')); } catch { /* it never ran */ } throw e; }
     });
     const up = ids.filter(id => !failed.includes(id));
-    await part('signing in', async () => { for (const id of ['prowlarr', ...up]) apps[id] = await arr(k, id); });
+    await part('signing in', async () => { const keys = await inPhone(k, '/usr/local/lib/homedroid/media-stack keys'); for (const id of ['prowlarr', ...up]) { apps[id] = await arr(k, id, keys); console.log(`ok   ${id}: takes the login shown in the dashboard`); } });
     if (!await part('connections', () => connected(k, apps, up))) return failed;
     console.log(`info memory in MB: ${k.tryShell('ps -A -o NAME,RSS').split('\n').map(l => /^(Radarr|Sonarr|Lidarr|Prowlarr|qbittorrent-nox)\s+(\d+)/.exec(l.trim())).filter(Boolean).map(x => `${x[1]} ${Math.round(x[2] / 1024)}`).join(', ')}`);
     if (process.env.TRY) await part('the other build', async () => {

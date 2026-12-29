@@ -798,9 +798,10 @@
     <string name="apps_jellyfin_description">Transmite tus películas, series y música a cualquier dispositivo.</string>
     <string name="apps_qbittorrent_description">Cliente de torrents. Las descargas van a la biblioteca multimedia.</string>
     <string name="apps_aria2_description">Cliente de torrents ligero, sin página web propia.</string>
-    <string name="apps_prowlarr_description">Reúne tus indexadores de torrents para Radarr y Sonarr.</string>
+    <string name="apps_prowlarr_description">Reúne tus indexadores de torrents para Radarr, Sonarr y Lidarr.</string>
     <string name="apps_radarr_description">Busca, descarga y organiza películas por ti.</string>
     <string name="apps_sonarr_description">Vigila los episodios nuevos, los descarga y los ordena por serie.</string>
+    <string name="apps_lidarr_description">Sigue a artistas, descarga sus álbumes y los ordena por artista.</string>
     <string name="apps_seerr_description">Una página sencilla para encontrar y pedir películas y series.</string>
     <string name="apps_homeassistant_description">Centro de domótica para tus luces, sensores y dispositivos.</string>
     <string name="apps_immich_description">Copia de fotos y vídeos con las apps de Immich.</string>

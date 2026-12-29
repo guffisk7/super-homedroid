@@ -798,9 +798,10 @@
     <string name="apps_jellyfin_description">Deine Filme, Serien und Musik auf jedem Gerät.</string>
     <string name="apps_qbittorrent_description">Torrent-Client. Downloads landen in der Medienbibliothek.</string>
     <string name="apps_aria2_description">Schlanker Torrent-Client ohne eigene Webseite.</string>
-    <string name="apps_prowlarr_description">Sammelt deine Torrent-Indexer für Radarr und Sonarr an einem Ort.</string>
+    <string name="apps_prowlarr_description">Sammelt deine Torrent-Indexer für Radarr, Sonarr und Lidarr an einem Ort.</string>
     <string name="apps_radarr_description">Findet, lädt und sortiert Filme für dich.</string>
     <string name="apps_sonarr_description">Achtet auf neue Folgen, lädt sie und sortiert sie nach Serie.</string>
+    <string name="apps_lidarr_description">Folgt Interpreten, lädt ihre Alben und sortiert sie nach Interpret.</string>
     <string name="apps_seerr_description">Eine einfache Seite, um Filme und Serien zu finden und zu wünschen.</string>
     <string name="apps_homeassistant_description">Zentrale für dein Smart Home: Lampen, Sensoren und Geräte.</string>
     <string name="apps_immich_description">Sichert Fotos und Videos mit den Immich-Apps.</string>
