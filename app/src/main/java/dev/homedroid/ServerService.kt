@@ -170,6 +170,11 @@ class ServerService : Service() {
             try { s.installer.submit<String?> { s.runDeployJob(id, true) } } catch (_: java.util.concurrent.RejectedExecutionException) { null }
         }
 
+        /** Queues the installation of [id] whose error (or null) can be waited for; null if the service is off. */
+        fun installJob(id: String): java.util.concurrent.Future<String?>? = current?.let { s ->
+            try { s.installer.submit<String?> { s.runJob(id, ACTION_INSTALL, false, false) } } catch (_: java.util.concurrent.RejectedExecutionException) { null }
+        }
+
         fun deploy(ctx: Context, id: String) = startDeployJob(ctx, ACTION_DEPLOY, id)
 
         fun undeploy(ctx: Context, id: String) = startDeployJob(ctx, ACTION_UNDEPLOY, id)
@@ -586,10 +591,11 @@ class ServerService : Service() {
         }
     }
 
-    private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean) {
+    /** Runs one job on an app and returns what went wrong, or null. */
+    private fun runJob(id: String?, action: String, deleteData: Boolean, deleteLibrary: Boolean): String? {
         val paths = Paths(this)
         val apps = Apps(this, paths)
-        val app = apps.catalog.firstOrNull { it.id == id } ?: return
+        val app = apps.catalog.firstOrNull { it.id == id } ?: return "No app $id"
         val alpine = Alpine(this, paths)
         val install = action == ACTION_INSTALL
         Jobs.begin(
@@ -661,6 +667,7 @@ class ServerService : Service() {
             }
             ACTION_INSTALL, ACTION_UNINSTALL, ACTION_CLEAR -> AppUpdates.invalidate(app.id)
         }
+        return error
     }
 
     /**

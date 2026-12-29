@@ -43,6 +43,7 @@ class Dashboard(private val ctx: Context) {
     private val network = NetworkTools(ctx, paths)
     private val ai = Ai(ctx)
     private val solver = Solver(ctx, cfg)
+    private val media = Media(ctx, cfg, paths, apps, alpine) { appState(JSONObject(), it).optString("state") }
     private val wol = WakeOnLan(ctx, cfg)
     private val ir = IrBlaster(ctx, cfg)
     private val batteryGuard = BatteryGuard(ctx, cfg)
@@ -281,6 +282,10 @@ class Dashboard(private val ctx: Context) {
         if (r.method == "GET" && r.path.startsWith("/module-icons/")) {
             return pngAsset("module-icons", r.path.removePrefix("/module-icons/"))
         }
+        // The torrent file of the free film on the Media page: Radarr fetches it like one from a search site.
+        if (r.method == "GET" && r.path == MediaCore.DEMO_PATH && LoopbackTrustCore.isLoopback(r.remote)) {
+            return Response(200, ctx.assets.open(MediaCore.DEMO_FILE).use { it.readBytes() }, "application/x-bittorrent")
+        }
         if (r.path.startsWith("/desktop/v1/")) return DesktopLink.get(ctx).handle(r)
         // MCP clients use their own token, not a dashboard session.
         if (r.path == "/mcp" || r.path.startsWith("/mcp/")) return mcp.handle(r)
@@ -409,6 +414,7 @@ class Dashboard(private val ctx: Context) {
             seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
+            seg.firstOrNull() == "media" -> media.handle(r, seg.drop(1))
             seg.firstOrNull() == "wol" -> wol.handle(r, seg.drop(1))
             seg.firstOrNull() == "ir" -> ir.handle(r, seg.drop(1))
             seg.firstOrNull() == "battery-guard" -> batteryGuard.handle(r, seg.drop(1), peer != null)
