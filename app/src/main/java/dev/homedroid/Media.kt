@@ -276,7 +276,9 @@ class Media(
 
     private fun order(kind: MediaCore.Kind, hit: JSONObject, episodes: String, search: Boolean): JSONObject {
         val metadata = if (kind == MediaCore.Kind.MUSIC) list(kind.app, "v1/metadataprofile").let { l -> (l.firstOrNull { it.optString("name") == "Standard" } ?: l.firstOrNull())?.getInt("id") } else null
-        val body = MediaCore.order(kind, hit, readyProfile(kind), metadata, folder(kind), episodes)
+        // The free film comes in a small size on purpose, which the chosen quality may not take: Radarr's own "Any" does.
+        val profile = (if (search) null else list(kind.app, "${kind.api}/qualityprofile").firstOrNull { it.optString("name") == "Any" }?.getInt("id")) ?: readyProfile(kind)
+        val body = MediaCore.order(kind, hit, profile, metadata, folder(kind), episodes)
         if (!search) body.getJSONObject("addOptions").put("searchForMovie", false)
         return one(kind.app, "POST", kind.path, body, LOOKUP_MS)
     }

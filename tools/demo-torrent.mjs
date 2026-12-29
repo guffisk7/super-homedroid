@@ -9,9 +9,9 @@
 import {createHash} from 'node:crypto';
 import {readFile, writeFile} from 'node:fs/promises';
 
-const FILM = 'https://download.blender.org/peach/bigbuckbunny_movies/big_buck_bunny_720p_h264.mov';
-const NAME = 'Big.Buck.Bunny.2008.720p.WEB-DL.H.264-Blender.mov';
-const PIECE = 1 << 20;
+const FILM = 'https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_640x360.m4v';
+const NAME = 'Big.Buck.Bunny.2008.360p.WEB-DL.H.264-Blender.m4v';
+const PIECE = 1 << 19;
 const OUT = new URL('../app/src/main/assets/big-buck-bunny.torrent', import.meta.url);
 
 const str = b => { b = Buffer.isBuffer(b) ? b : Buffer.from(b); return Buffer.concat([Buffer.from(`${b.length}:`), b]); };

@@ -241,7 +241,7 @@ object MediaCore {
     const val DEMO_REF = "10378"
     const val DEMO_FILE = "big-buck-bunny.torrent"
     const val DEMO_PATH = "/demo/$DEMO_FILE"
-    const val DEMO_NAME = "Big.Buck.Bunny.2008.720p.WEB-DL.H.264-Blender"
+    const val DEMO_NAME = "Big.Buck.Bunny.2008.360p.WEB-DL.H.264-Blender"
 
     fun demoRelease(dashboardPort: Int, now: String): JSONObject = JSONObject().put("title", DEMO_NAME).put("protocol", "torrent")
         .put("downloadUrl", "http://127.0.0.1:$dashboardPort$DEMO_PATH").put("publishDate", now)
