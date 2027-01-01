@@ -3680,7 +3680,7 @@ const DASH_ROWS = [
   ['Not everything was set up.', 'Nem tudo foi configurado.', 'لم يكتمل إعداد كل شيء.', 'Настроено не всё.', 'Nicht alles wurde eingerichtet.'],
   ['Try again', 'Tentar de novo', 'أعد المحاولة', 'Повторить', 'Erneut versuchen'],
   ['This phone doesn’t know where to look yet. Add the search sites you may use in Prowlarr, and everything here uses them.', 'Este celular ainda não sabe onde procurar. Adicione no Prowlarr os sites de busca que você pode usar, e tudo aqui os usará.', 'لا يعرف هذا الهاتف أين يبحث بعد. أضف في Prowlarr مواقع البحث التي يحق لك استخدامها، وسيستخدمها كل شيء هنا.', 'Телефон пока не знает, где искать. Добавьте в Prowlarr поисковые сайты, которыми вправе пользоваться: здесь всё будет искать через них.', 'Dieses Handy weiß noch nicht, wo es suchen soll. Füge in Prowlarr die Suchseiten hinzu, die du nutzen darfst; alles hier verwendet sie.'],
-  ['<b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0, from the Internet Archive.', '<b>Experimente com um filme livre.</b> Big Buck Bunny (62 MB) passa por todas as etapas, do pedido à reprodução. © 2008 Blender Foundation, CC BY 3.0, do Internet Archive.', '<b>جرّب بفيلم مجاني.</b> يمر Big Buck Bunny (62 MB) بكل الخطوات، من الطلب إلى التشغيل. © 2008 Blender Foundation، CC BY 3.0، من Internet Archive.', '<b>Попробуйте на свободном фильме.</b> Big Buck Bunny (62 MB) пройдёт все шаги, от запроса до просмотра. © 2008 Blender Foundation, CC BY 3.0, из Internet Archive.', '<b>Probiere es mit einem freien Film.</b> Big Buck Bunny (62 MB) geht jeden Schritt, vom Wunsch bis zum Abspielen. © 2008 Blender Foundation, CC BY 3.0, aus dem Internet Archive.'],
+  ['<b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0.', '<b>Experimente com um filme livre.</b> Big Buck Bunny (62 MB) passa por todas as etapas, do pedido à reprodução. © 2008 Blender Foundation, CC BY 3.0.', '<b>جرّب بفيلم مجاني.</b> يمر Big Buck Bunny (62 MB) بكل الخطوات، من الطلب إلى التشغيل. © 2008 Blender Foundation، CC BY 3.0.', '<b>Попробуйте на свободном фильме.</b> Big Buck Bunny (62 MB) пройдёт все шаги, от запроса до просмотра. © 2008 Blender Foundation, CC BY 3.0.', '<b>Probiere es mit einem freien Film.</b> Big Buck Bunny (62 MB) geht jeden Schritt, vom Wunsch bis zum Abspielen. © 2008 Blender Foundation, CC BY 3.0.'],
   ['Get the film', 'Obter o filme', 'احصل على الفيلم', 'Получить фильм', 'Film holen'],
   ['%1 of %2 episodes', '%1 de %2 episódios', '%1 من %2 حلقة', 'Серий: %1 из %2', '%1 von %2 Folgen'],
   ['%1 of %2 tracks', '%1 de %2 faixas', '%1 من %2 مقطوعة', 'Композиций: %1 из %2', '%1 von %2 Titeln'],
@@ -3724,6 +3724,12 @@ const DASH_ROWS = [
   ['It leaves this list. The files stay in your library.', 'Sai desta lista. Os arquivos continuam na sua biblioteca.', 'يُزال من هذه القائمة. تبقى الملفات في مكتبتك.', 'Исчезнет из списка. Файлы останутся в библиотеке.', 'Es verschwindet aus dieser Liste. Die Dateien bleiben in deiner Bibliothek.'],
   ['The phone stops looking for it and stops its download. Files that are already in your library stay.', 'O celular para de procurar e interrompe o download. O que já está na sua biblioteca continua lá.', 'يتوقف الهاتف عن البحث عنه وعن تنزيله. تبقى الملفات الموجودة في مكتبتك.', 'Телефон перестанет искать и остановит загрузку. Файлы, которые уже в библиотеке, останутся.', 'Das Handy sucht nicht weiter und bricht den Download ab. Was schon in deiner Bibliothek ist, bleibt.'],
   ['Saved. %1 isn’t answering and gets it later', 'Salvo. %1 não está respondendo e recebe depois', 'تم الحفظ. لا يستجيب %1 وسيحصل عليها لاحقًا', 'Сохранено. %1 не отвечает и получит это позже', 'Gespeichert. %1 antwortet nicht und bekommt es später'],
+// Media page: how long a download takes
+  ['less than a minute left', 'falta menos de um minuto', 'بقي أقل من دقيقة', 'осталось меньше минуты', 'noch weniger als eine Minute'],
+  ['%1 min left', 'faltam %1 min', 'بقي %1 د', 'осталось %1 мин', 'noch %1 Min.'],
+  ['%1 h %2 min left', 'faltam %1 h %2 min', 'بقي %1 س %2 د', 'осталось %1 ч %2 мин', 'noch %1 Std. %2 Min.'],
+  ['more than a day left', 'falta mais de um dia', 'بقي أكثر من يوم', 'осталось больше суток', 'noch mehr als ein Tag'],
+  ['nobody is sending it right now', 'ninguém está enviando agora', 'لا أحد يرسله الآن', 'сейчас никто не раздаёт', 'gerade sendet es niemand'],
 // ---- rows end
 ];
 /** The dashboard language: the saved choice (localStorage hd.lang) or the browser's, if a catalogue exists for it. */
@@ -12244,13 +12250,20 @@ function mdFirstPick(s) {
   for (const pick of [can, ['movie', 'music'], ['movie'], ['music']]) if (s.plans[mdKey(pick)]?.fits === 'ok') return pick;
   return can.includes('movie') ? ['movie'] : can.slice(0, 1);
 }
+/** How long a download still takes, or nothing when that isn't known. */
+function mdLeft(sec) {
+  if (!(sec > 0)) return '';
+  const min = Math.ceil(sec / 60);
+  return sec < 60 ? t('less than a minute left') : min < 60 ? t('%1 min left', min) : min < 1440 ? t('%1 h %2 min left', Math.floor(min / 60), min % 60) : t('more than a day left');
+}
 /** One line for a title, in the page's language. */
 function mdSays(i) {
   const parts = i.kind === 'show' && i.all ? t('%1 of %2 episodes', i.have, i.all) : i.kind === 'music' && i.all && i.have && i.have < i.all ? t('%1 of %2 tracks', i.have, i.all) : '';
   const say = i.stage === 'ready' ? t('Ready to play') : i.stage === 'filing' ? t('Filing it in your library') : i.stage === 'downloading' ? t('Downloading: %1', (i.percent || 0) + '%')
     : i.stage === 'stuck' ? t('Needs your help: %1', i.why || '') : i.stage === 'source' ? t('Waiting for a place to look') : i.stage === 'later' ? t('Not out yet. The phone gets it once it is.')
     : i.stage === 'waiting' ? t('Nothing found yet. The phone keeps looking.') : i.stage === 'away' ? t('Its app isn’t answering right now') : t('Looking for it');
-  return [say, i.stage === 'stuck' || i.stage === 'later' ? '' : parts].filter(Boolean).join(' · ');
+  const pace = i.stage !== 'downloading' ? [] : i.stalled ? [t('nobody is sending it right now')] : [i.speed > 0 ? rate(Math.round(i.speed)) : '', mdLeft(i.seconds)].map(s => s.replace(/ /g, '\u00a0')); // each in one piece
+  return [say, ...pace, i.stage === 'stuck' || i.stage === 'later' ? '' : parts].filter(Boolean).join(' · ');
 }
 /** The way of a title in four steps: found, downloaded, filed, ready. */
 function mdSteps(i) {
@@ -12305,7 +12318,7 @@ function mdProgress(x) {
 }
 const mdFailed = x => `<div class="notice wrap" style="margin-bottom:12px">${icon('alert')}<span>Not everything was set up.${x.failed.map(f => `<br><b translate="no">${esc(f.name)}</b>: <span translate="no">${esc(f.error)}</span>`).join('')}</span><button class="btn sm" data-act="mdRetry">Try again</button></div>`;
 const mdNoSource = () => `<div class="notice wrap" style="margin-bottom:12px">${icon('search')}<span>This phone doesn’t know where to look yet. Add the search sites you may use in Prowlarr, and everything here uses them.</span><a class="btn sm" href="${esc(appUrl(mdApp('prowlarr').port))}" target="_blank" rel="noopener">${icon('external')}Open Prowlarr</a></div>`;
-const mdFreeFilm = (s, ready) => !ready.includes('movie') || s.items.some(i => i.demo) || s.items.length && s.sources !== 0 ? '' : `<div class="notice info wrap" style="margin-bottom:12px">${icon('play')}<span><b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0, from the Internet Archive.</span><button class="btn sm" data-act="mdDemo">Get the film</button></div>`;
+const mdFreeFilm = (s, ready) => !ready.includes('movie') || s.items.some(i => i.demo) || s.items.length && s.sources !== 0 ? '' : `<div class="notice info wrap" style="margin-bottom:12px">${icon('play')}<span><b>Try it with a free film.</b> Big Buck Bunny (62 MB) takes every step, from asking to playing. © 2008 Blender Foundation, CC BY 3.0.</span><button class="btn sm" data-act="mdDemo">Get the film</button></div>`;
 function mdPlayUrl(i) {
   const music = mdApp('navidrome'), a = i.kind === 'music' && music?.installed ? music : mdApp('jellyfin');
   if (!a?.installed) return null;

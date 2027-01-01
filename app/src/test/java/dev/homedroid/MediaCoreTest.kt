@@ -123,6 +123,30 @@ class MediaCoreTest {
         assertEquals("a show whose episodes aren't known yet isn't complete", "searching", stage("""{}""", kind = Kind.SHOW).getString("stage"))
     }
 
+    @Test fun readsTheTimesTheAppsWrite() {
+        assertEquals(492L, MediaCore.seconds("00:08:12"))
+        assertEquals(93_784L, MediaCore.seconds("1.02:03:04"))
+        assertEquals(59L, MediaCore.seconds("00:00:59.1234567"))
+        assertEquals(0L, MediaCore.seconds("00:00:00"))
+        for (none in listOf(null, "", "null", "soon", "8:12", "-00:08:12")) assertNull("$none", MediaCore.seconds(none))
+    }
+
+    @Test fun saysHowFastADownloadIsAndHowLongItTakes() {
+        fun item(left: Long, time: String?, status: String = "downloading") = """{"status":"$status","size":100000,"sizeleft":$left${time?.let { ""","timeleft":"$it"""" } ?: ""}}"""
+        val one = stage("""{"hasFile":false}""", listOf(item(60_000, "00:01:00")))
+        assertEquals(1000L, one.getLong("speed"))
+        assertEquals(60L, one.getLong("seconds"))
+        // Three episodes: one runs, one runs slowly, one waits its turn, and all of them have to arrive.
+        val show = stage("""{"statistics":{"episodeFileCount":0,"episodeCount":3}}""", listOf(item(60_000, "00:01:00"), item(50_000, "00:01:40"), item(100_000, null, "queued")), kind = Kind.SHOW)
+        assertEquals(1500L, show.getLong("speed"))
+        assertEquals(140L, show.getLong("seconds"))
+        val unknown = stage("""{"hasFile":false}""", listOf(item(100_000, null, "queued")))
+        for (k in listOf("speed", "seconds", "stalled")) assertFalse(k, unknown.has(k))
+        assertTrue(stage("""{"hasFile":false}""", listOf(item(100_000, null, "warning"))).getBoolean("stalled"))
+        assertFalse("one that still moves isn't stalled", stage("""{"hasFile":false}""", listOf(item(100_000, null, "warning"), item(60_000, "00:01:00"))).has("stalled"))
+        assertFalse("nothing is left to send", stage("""{"hasFile":false}""", listOf(item(0, "00:00:00"))).has("speed"))
+    }
+
     @Test fun saysInTheAppsWordsWhatADownloadNeeds() {
         val s = stage("""{"hasFile":false}""", listOf("""{"status":"completed","trackedDownloadState":"importBlocked","trackedDownloadStatus":"warning","statusMessages":[{"title":"x","messages":["No files found are eligible for import"]}]}"""))
         assertEquals("stuck", s.getString("stage"))
@@ -241,13 +265,13 @@ class MediaCoreTest {
         assertEquals("http://127.0.0.1:8800/demo/big-buck-bunny.torrent", r.getString("downloadUrl"))
     }
 
-    /** The torrent of the free film names no tracker and no other machines, only the Internet Archive, which keeps the film. */
-    @Test fun theFreeFilmComesFromOnePlace() {
+    /** The torrent of the free film names no tracker and no other machines, only our release page and the Internet Archive. */
+    @Test fun theFreeFilmComesFromTwoPlacesWeKnow() {
         val t = java.io.File("src/main/assets/${MediaCore.DEMO_FILE}").readBytes().toString(Charsets.ISO_8859_1)
-        assertTrue("https://archive.org/download/BigBuckBunny_124/" in t)
+        assertEquals(listOf("https://github.com/guffisk7/super-homedroid/releases/download/", "https://archive.org/download/BigBuckBunny_124/"),
+            Regex("https?://").findAll(t).map { m -> listOf("https://github.com/guffisk7/super-homedroid/releases/download/", "https://archive.org/download/BigBuckBunny_124/").firstOrNull { t.startsWith(it, m.range.first) } }.toList())
         assertFalse("announce" in t)
         assertFalse("nodes" in t)
         assertTrue("7:privatei1e" in t)
-        assertEquals(1, Regex("https?://").findAll(t).count())
     }
 }

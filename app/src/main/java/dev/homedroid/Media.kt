@@ -304,6 +304,7 @@ class Media(
     }
 
     private fun again(i: Item): Response {
+        if (free(i)) return demo()
         command(i.kind, i.app)
         // Counts as asked for now, so the page says "searching" again.
         synchronized(lock) { items.replaceAll { if (it === i) Item(i.kind, i.ref, i.title, i.year, i.by, i.poster, i.app, System.currentTimeMillis(), false) else it }; shownAt = 0 }

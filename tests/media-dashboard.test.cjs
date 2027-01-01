@@ -12,7 +12,7 @@ const a = html.indexOf('// ---- Media helpers'), b = html.indexOf('// ---- End m
 const page = html.slice(html.indexOf('// ---- Media ---'), html.indexOf('// ---- End media ---'));
 const names = src => [...src.matchAll(/^(?:async )?(?:function|const) (\w+)/gm)].map(m => m[1]).join(',');
 const ctx = vm.createContext({t: (s, ...v) => s.replace(/%(\d)/g, (m, i) => v[i - 1] ?? m)});
-vm.runInContext(html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
+vm.runInContext(html.match(/^const rate = .*$/m)[0] + '\n' + html.slice(a, b) + `\nthis.api = {${names(html.slice(a, b))}};`, ctx);
 const M = ctx.api, plain = x => JSON.parse(JSON.stringify(x));
 const state = (over = {}) => ({kinds: ['movie', 'show', 'music'].map(id => ({id, available: true, chosen: false, ready: false})), plans: {}, ...over});
 
@@ -47,6 +47,19 @@ test('says how far a title is, with its episodes or tracks', () => {
   assert.equal(M.mdSays({kind: 'music', stage: 'ready', have: 10, all: 10}), 'Ready to play');
   assert.equal(M.mdSays({kind: 'music', stage: 'waiting', have: 4, all: 10}), 'Nothing found yet. The phone keeps looking. · 4 of 10 tracks');
   assert.equal(M.mdSays({kind: 'movie', stage: 'stuck', why: 'No files found', have: 0, all: 1}), 'Needs your help: No files found');
+});
+
+test('says how fast a download is and how long it takes', () => {
+  const says = o => M.mdSays({kind: 'movie', stage: 'downloading', percent: 42, have: 0, all: 1, ...o}).replace(/\u00a0/g, ' ');
+  assert.equal(says({speed: 1887437, seconds: 492}), 'Downloading: 42% · 1.8 MB/s · 9 min left');
+  assert.equal(says({speed: 71680, seconds: 59}), 'Downloading: 42% · 70 KB/s · less than a minute left');
+  assert.equal(says({speed: 71680, seconds: 3600}), 'Downloading: 42% · 70 KB/s · 1 h 0 min left');
+  assert.equal(says({speed: 71680, seconds: 3541}), 'Downloading: 42% · 70 KB/s · 1 h 0 min left', 'never 60 minutes');
+  assert.equal(says({speed: 12, seconds: 200000}), 'Downloading: 42% · 12 B/s · more than a day left');
+  assert.equal(says({stalled: true}), 'Downloading: 42% · nobody is sending it right now');
+  assert.equal(says({kind: 'show', all: 10, have: 3, speed: 1048576, seconds: 120}), 'Downloading: 42% · 1.0 MB/s · 2 min left · 3 of 10 episodes');
+  assert.equal(M.mdSays({kind: 'movie', stage: 'filing', speed: 5, seconds: 5}), M.mdSays({kind: 'movie', stage: 'filing'}), 'only while it downloads');
+  for (const bad of ['<b>', null, -1, NaN]) assert.equal(says({speed: bad, seconds: bad}), 'Downloading: 42%');
 });
 
 test('draws the way of a title in four steps', () => {

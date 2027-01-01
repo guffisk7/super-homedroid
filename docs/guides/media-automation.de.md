@@ -21,13 +21,13 @@ Anfrage noch nicht erschienen waren.
 3. Drücke **Alles einrichten**. Die Seite installiert die Apps nacheinander und verbindet sie. Das dauert ein paar
    Minuten; die Seite kannst du solange schließen.
 4. Drücke **Film holen**, um es in Aktion zu sehen: Big Buck Bunny, ein Kurzfilm, der frei geteilt werden darf (62 MB,
-   © 2008 Blender Foundation, CC BY 3.0, aus dem Internet Archive), geht jeden Schritt.
+   © 2008 Blender Foundation, CC BY 3.0), geht jeden Schritt.
 5. Öffne **Jellyfin** und **Navidrome** einmal und lege dort deine Logins an. Die Bibliotheken sind schon da.
 6. Füge in **Prowlarr** die Suchseiten hinzu, die du nutzen darfst (Indexers → Add Indexer). Super Homedroid bringt keine
    mit.
 
-Ab dann genügt das Suchfeld. Bei jedem Titel steht, ob er gesucht, geladen, einsortiert oder bereit ist. Bei einer Serie
-wählst du die neueste Staffel, alle Folgen oder ab jetzt nur neue.
+Ab dann genügt das Suchfeld. Bei jedem Titel steht, ob er gesucht, geladen, einsortiert oder bereit ist, und beim
+Laden auch, wie schnell es geht und wie lange es noch dauert. Bei einer Serie wählst du die neueste Staffel, alle Folgen oder ab jetzt nur neue.
 
 Die **Qualität** hat drei Stufen, die für Filme, Serien und Musik gelten:
 

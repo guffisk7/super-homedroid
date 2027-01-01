@@ -112,8 +112,8 @@ object MediaCore {
     /**
      * How far a title is. [o] is what its app says about it, [queue] its downloads there, [sources] how many search
      * sites Prowlarr has (null when that isn't known) and [age] how long ago it was asked for. The stages: "ready",
-     * "stuck" (with the app's own words in "why"), "filing", "downloading" (with "percent"), "source" (there is no
-     * search site), "later" (not out yet), "waiting" (nothing found so far) and "searching".
+     * "stuck" (with the app's own words in "why"), "filing", "downloading" (with "percent" and what [pace] adds),
+     * "source" (there is no search site), "later" (not out yet), "waiting" (nothing found so far) and "searching".
      */
     fun stage(kind: Kind, o: JSONObject, queue: List<JSONObject>, sources: Int?, age: Long): JSONObject {
         val (have, all) = files(kind, o)
@@ -123,7 +123,7 @@ object MediaCore {
             problem != null -> out.put("stage", "stuck").put("why", problem)
             queue.isNotEmpty() && queue.all { it.optString("trackedDownloadState") in setOf("importPending", "importing", "imported") || it.optString("status") == "completed" } ->
                 out.put("stage", "filing")
-            queue.isNotEmpty() -> out.put("stage", "downloading").put("percent", percent(queue))
+            queue.isNotEmpty() -> pace(queue, out.put("stage", "downloading").put("percent", percent(queue)))
             all > 0 && have >= all -> out.put("stage", "ready")
             sources == 0 -> out.put("stage", "source")
             kind == Kind.MOVIE && o.has("isAvailable") && !o.optBoolean("isAvailable") -> out.put("stage", "later")
@@ -146,6 +146,27 @@ object MediaCore {
         val size = queue.sumOf { it.optDouble("size", 0.0) }
         val left = queue.sumOf { it.optDouble("sizeleft", 0.0) }
         return if (size <= 0) 0 else ((size - left) * 100 / size).toInt().coerceIn(0, 100)
+    }
+
+    /** Seconds in a time as the apps write it, "00:08:12" or "1.02:03:04" with days; null when they don't know it. */
+    fun seconds(time: String?): Long? {
+        val m = Regex("(?:(\\d{1,5})\\.)?(\\d{1,2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?").matchEntire(time.orEmpty()) ?: return null
+        val (d, h, min, s) = m.destructured
+        return (d.toLongOrNull() ?: 0) * 86_400 + h.toLong() * 3600 + min.toLong() * 60 + s.toLong()
+    }
+
+    /**
+     * Adds to [out] how fast the downloads of a title run together ("speed", in bytes a second) and how long they will
+     * take ("seconds"), from the time the app gives for each; or "stalled" when nobody is sending any of them.
+     */
+    private fun pace(queue: List<JSONObject>, out: JSONObject): JSONObject {
+        val open = queue.filter { it.optDouble("sizeleft", 0.0) > 0 }
+        val speed = open.sumOf { q -> seconds(q.optString("timeleft"))?.takeIf { it > 0 }?.let { q.optDouble("sizeleft") / it } ?: 0.0 }
+        return when {
+            speed >= 1 -> out.put("speed", speed.toLong()).put("seconds", (open.sumOf { it.optDouble("sizeleft") } / speed).toLong().coerceAtLeast(1))
+            open.any { it.optString("status") == "warning" } -> out.put("stalled", true)
+            else -> out
+        }
     }
 
     // --- quality ---------------------------------------------------------------------------------
@@ -236,7 +257,8 @@ object MediaCore {
 
     /**
      * Big Buck Bunny (© 2008 Blender Foundation, CC BY 3.0): its number at TMDb, and the release Radarr is handed.
-     * The torrent file is ours (assets/[DEMO_FILE]) and only points at the Internet Archive, which keeps the film.
+     * The torrent file is ours (assets/[DEMO_FILE]) and only points at the copy on our release page and at the one the
+     * Internet Archive keeps.
      */
     const val DEMO_REF = "10378"
     const val DEMO_FILE = "big-buck-bunny.torrent"

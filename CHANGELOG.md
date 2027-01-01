@@ -2,6 +2,14 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.2.1 (2027-01-01)
+
+- The Media page shows how fast a download is and how long it still takes, and says when nobody is sending it.
+- The free film arrives faster. It now comes from this project's release page and from the Internet Archive together, and
+  from either one when the other doesn't answer. Until now it came from the Internet Archive alone, which took 16 minutes
+  in a test.
+- "Look again" for the free film fetches it once more, also without a search site.
+
 ## 0.2.0 (2026-12-29)
 
 - New: **Media**. Type a movie, a show or an album and watch it go from searching to downloading to ready to play, in the

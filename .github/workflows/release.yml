@@ -119,6 +119,8 @@ jobs:
             cp "$apk" "dist/super-homedroid-$version-$abi.apk"
           done
           cp native/out/llama-runtime-*.tar.gz dist/
+          # The Media page's free film, in the one release that carries it. Without it phones take the Internet Archive's.
+          node tools/demo-torrent.mjs --film dist || echo "::warning::The free film is not among the files"
           node tools/sbom.mjs > "dist/super-homedroid-$version.cdx.json"
           ls -l dist
 
@@ -162,7 +164,7 @@ jobs:
             certs=$("$signer" verify --print-certs "$apk" | grep "SHA-256 digest" | grep -v "public key")
             [ "$(printf '%s\n' "$certs" | sort -u | grep -c .)" = 1 ] && printf '%s' "$certs" | grep -q "SHA-256 digest: $want" || { echo "$apk is not signed with the release key alone" >&2; printf '%s\n' "$certs"; exit 1; }
           done
-          (cd dist && sha256sum -- *.apk *.tar.gz *.cdx.json > SHA256SUMS && cat SHA256SUMS)
+          (cd dist && shopt -s nullglob && sha256sum -- *.apk *.tar.gz *.cdx.json *.mp4 > SHA256SUMS && cat SHA256SUMS)
           echo "signer=$(echo "$want" | tr a-f A-F | sed 's/../&:/g; s/:$//')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

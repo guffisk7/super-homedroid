@@ -19,11 +19,12 @@ weren't out yet when you asked.
 3. Press **Set it up**. The page installs the apps one after the other and connects them. This takes a few minutes, and
    you can close the page meanwhile.
 4. Press **Get the film** to see it work: Big Buck Bunny, a short film that is free to share (62 MB, © 2008 Blender
-   Foundation, CC BY 3.0, from the Internet Archive), takes every step.
+   Foundation, CC BY 3.0), takes every step.
 5. Open **Jellyfin** and **Navidrome** once and create your logins there. The libraries are waiting.
 6. Add the search sites you may use in **Prowlarr** (Indexers → Add Indexer). Super Homedroid comes with none.
 
-From then on the search box is all you need. Each title shows whether it is being looked for, downloaded, filed or ready.
+From then on the search box is all you need. Each title shows whether it is being looked for, downloaded, filed or ready,
+and a download also shows its speed and the time left.
 For a show you choose the latest season, all episodes, or only new ones from now on.
 
 **Quality** has three steps, and they apply to movies, shows and music:

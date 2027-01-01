@@ -138,7 +138,7 @@ async function arrives(k, ref, seconds) {
   return k.until('it is ready to play', seconds, async () => {
     const i = (await k.api('media')).items.find(x => x.ref === ref);
     if (!i) throw new Error('it is not on the list');
-    const now = [i.stage, i.stage === 'downloading' ? `${i.percent}%` : '', i.all > 1 ? `${i.have} of ${i.all}` : '', i.why || ''].filter(Boolean).join(' ');
+    const now = [i.stage, i.stage === 'downloading' ? `${i.percent}%${i.speed ? ` ${Math.round(i.speed / 1024)} KB/s ${i.seconds} s left` : ''}` : '', i.all > 1 ? `${i.have} of ${i.all}` : '', i.why || ''].filter(Boolean).join(' ');
     if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step.slice(0, 250)}`); }
     if (i.stage === 'ready') return Math.round((Date.now() - t) / 1000);
     throw new Error(step);
@@ -201,6 +201,7 @@ async function show(k) {
 async function players(k) {
   const user = 'test', password = crypto.randomBytes(12).toString('hex');
   if (process.env.GITHUB_ACTIONS) console.log(`::add-mask::${password}`);
+  else console.log(`      the login this test makes for Jellyfin and Navidrome: ${user} / ${password}`);
   const jf = await door(k, 'jellyfin'), who = 'MediaBrowser Client="test", Device="test", DeviceId="test", Version="1"';
   const call = async (path, body, token) => {
     const r = await fetch(jf + path, {method: body === undefined ? 'GET' : 'POST', headers: {'Content-Type': 'application/json', Authorization: who + (token ? `, Token="${token}"` : '')}, body: body && JSON.stringify(body)}), text = await r.text();

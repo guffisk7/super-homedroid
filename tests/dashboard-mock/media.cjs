@@ -51,9 +51,9 @@ function state(m, p) {
 /** Moves a title on by one step each time, as far as it gets: without a search site only the free film arrives. */
 function follow(m, i, ctx) {
   const go = i.demo || m.sources > 0;
-  Object.assign(i, {stage: go ? 'searching' : 'source', percent: undefined, have: 0});
+  Object.assign(i, {stage: go ? 'searching' : 'source', percent: undefined, speed: undefined, seconds: undefined, have: 0});
   if (!go) return;
-  const steps = [{stage: 'downloading', percent: 20}, {stage: 'downloading', percent: 70}, {stage: 'filing', percent: undefined}, {stage: 'ready', have: i.all}];
+  const steps = [{stage: 'downloading', percent: 20, speed: 1_940_000, seconds: 26}, {stage: 'downloading', percent: 70, speed: 2_310_000, seconds: 9}, {stage: 'filing', percent: undefined, speed: undefined, seconds: undefined}, {stage: 'ready', have: i.all}];
   const next = () => { const s = steps.shift(); if (!s || !m.items.includes(i)) return; Object.assign(i, s); ctx.later(next, ctx.stepMs); };
   ctx.later(next, ctx.stepMs);
 }
