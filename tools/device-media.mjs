@@ -71,20 +71,36 @@ const doors = {};
 /** The page of app [id] from this computer. */
 const door = async (k, id) => `http://127.0.0.1:${doors[id] ||= k.forward((await find(k, id)).port)}`;
 
+/** What the phone's install log says about installs that failed: the last lines of each. */
+async function whyFailed(k) {
+  const log = (await k.api('job')).log || [], out = [];
+  log.forEach((l, i) => { if (/── failed/.test(l)) { let a = i; while (a > 0 && !/── (Installing|Updating) /.test(log[a])) a--; out.push(...log.slice(Math.max(a, i - 12), i + 1)); } });
+  if (out.length) console.log(`     the install log:\n${out.map(l => `       ${l.slice(0, 260)}`).join('\n')}`);
+}
+
 /** One tap: the whole set, as the page installs it. */
 async function setUp(k) {
   const before = await k.api('media'), all = 'movie,show,music', plan = before.plans[all], t = Date.now();
   console.log(`     the page says: ${plan.missing.join(', ')}; ${plan.diskMb} MB of storage, ${plan.ramMb} MB of memory, ${plan.fits}`);
+  await whyFailed(k);
   await k.api('media/install', {kinds: all});
-  let step = '';
+  let step = '', back = null;
   const s = await k.until('the set is installed', 2400, async () => {
     const m = await k.api('media');
     if (!m.setup) return m;
     const now = m.setup.app ? `${m.setup.app} (${m.setup.done + 1} of ${m.setup.all})` : 'connecting';
     if (now !== step) { step = now; console.log(`     ${Math.round((Date.now() - t) / 1000)} s: ${step}`); }
+    // The network goes away for a moment while something is downloaded. The set has to arrive all the same.
+    if (k.cut && back === null && /^Prowlarr/.test(step)) { k.shell('svc wifi disable; svc data disable'); back = Date.now() + 12_000; console.log('     the network is off'); }
+    if (back && Date.now() > back) { back = 0; k.shell('svc wifi enable; svc data enable'); console.log('     the network is on again'); }
     if (!m.setup.running) throw Object.assign(new Error(m.setup.failed.map(f => `${f.name}: ${f.error}`).join('; ')), {final: true});
     throw new Error(step);
   });
+  if (k.cut) {
+    const again = ((await k.api('job')).log || []).filter(l => /Trying again in/.test(l)).length;
+    if (!again) throw new Error('nothing had to be tried again although the network was off');
+    console.log(`ok   the network went away for 12 s while it installed; ${again} more ${again > 1 ? 'tries' : 'try'} and it went on`);
+  }
   const down = s.apps.filter(a => a.state !== 'running');
   if (down.length) throw new Error(`not running: ${down.map(a => `${a.id} ${a.state}`).join(', ')}`);
   console.log(`ok   one tap installs and connects ${s.apps.length} apps in ${Math.round((Date.now() - t) / 1000)} s`);
@@ -233,12 +249,24 @@ async function players(k) {
   console.log(`ok   Navidrome plays the same folder and shows ${name}`);
 }
 
+/** Whether a phone with these [apps] and this answer of api/media holds only what this chain leaves behind, or nothing at all. */
+export function leftBehind(apps, media) {
+  if (!apps.length && !media.items.length) return true;
+  const set = new Set(media.apps.map(a => a.id));
+  return apps.every(id => set.has(id)) && media.sources === 1 && media.items.some(i => i.title === ALBUM.album && i.by === ALBUM.artist)
+    && media.items.every(i => i.demo || i.title === ALBUM.album && i.by === ALBUM.artist);
+}
+
 /** Runs the chain. Returns the names of what failed. */
 export async function checkMedia(k) {
   const failed = [], apps = {}, web = await site(), ids = ['radarr', 'sonarr', 'lidarr'];
   const part = async (name, f) => { try { return await f() ?? true; } catch (e) { failed.push(name); console.log(`FAIL ${name}: ${e.message}`); return false; } };
   try {
-    if (!await part('one tap', () => setUp(k))) for (const id of ['prowlarr', ...ids]) try { console.log((await k.api(`services/${id}/logs`)).lines.slice(-25).join('\n')); } catch { /* it never ran */ }
+    if (!await part('one tap', () => setUp(k))) {
+      if (k.cut) k.tryShell('svc wifi enable; svc data enable');
+      await whyFailed(k).catch(() => {});
+      for (const id of ['prowlarr', ...ids]) try { console.log((await k.api(`services/${id}/logs`)).lines.slice(-25).join('\n')); } catch { /* it never ran */ }
+    }
     await part('signing in', async () => { const keys = await inPhone(k, '/usr/local/lib/homedroid/media-stack keys'); if (!/prowlarr: /i.test(keys)) throw new Error(`the keys: ${keys.slice(0, 600)}`); for (const id of ['prowlarr', ...ids]) { apps[id] = await arr(k, id, keys); console.log(`ok   ${id}: takes the login shown in the dashboard`); } });
     if (!await part('connections', () => connected(k, apps, ids))) return failed;
     const memory = k.tryShell('ps -A -o NAME,RSS').split('\n').map(l => /^(Radarr|Sonarr|Lidarr|Prowlarr|qbittorrent-nox|jellyfin|navidrome)\s+(\d+)/.exec(l.trim())).filter(Boolean).map(x => [x[1], Math.round(x[2] / 1024)]);

@@ -2,8 +2,8 @@
 // store apps through the dashboard's API. Unlike tools/store-smoke.mjs this is real Android: its kernel, its
 // seccomp filter, its file permissions. It needs no root and only adb, curl and Node.
 //
-// It REMOVES Super Homedroid with all its data first: never point it at a phone whose copy is in use. Nothing
-// else on the phone is changed, and only the app's own screens and log lines are kept.
+// It REMOVES Super Homedroid with all its data first, except with MODE=update or KEEP=1: never point it at a phone whose copy is in
+// use. Nothing else on the phone is changed, and only the app's own screens and log lines are kept.
 //
 //   node tools/device-smoke.mjs <folder for screenshots and logs> [id ...]
 //
@@ -13,13 +13,17 @@
 //   IDLE_MIN     minutes with the screen off before checking that everything still runs (default 5, 0 skips it)
 //                With a PIN on the phone this is skipped, because nobody could start the next check after it.
 //   UNLOCK_MIN   minutes to wait for someone to unlock a phone with a PIN (default 0)
+//   KEEP         1: install over the copy that is there and go on with what it holds, as after a test that stopped half way
+//   CUT          1: with MODE=media, switch the network off for a moment during the setup (an emulator always does)
 //   PARTS        1: also try the programs inside the app on this phone's processor: Tailscale, SSH, FFmpeg and a small
 //                AI model, which the phone downloads (470 MB, over Wi-Fi only) and deletes again
 //   MODE         smoke (default); screens: the settings screens and Android's deepest sleep; apps: the Apps screen in every language,
 //                with the first of the apps installed; unplug: install the apps, start
 //                writing down the battery and stop there, for pulling the cable; replug: read what was written;
 //                media: the Media page: one tap for the whole set, then a film and an album up to where they can be played;
-//                peek: only look whether it is still being written
+//                peek: only look whether it is still being written;
+//                update: install over the copy that is there, which keeps its data, and wait until all of it runs again.
+//                Ends with 0 when that copy holds nothing but what MODE=media leaves behind, and with 5 when it holds more
 //   ANDROID_SERIAL   which device, when several are connected
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -28,7 +32,7 @@ import {load} from './store.mjs';
 import {fetch} from './device-http.mjs';
 import {LOGINS, WORKS} from './store-logins.mjs';
 import {checkClosed, checkHttpsOnly, checkSecurity, checkVaultwarden, secure} from './device-security.mjs';
-import {checkMedia} from './device-media.mjs';
+import {checkMedia, leftBehind} from './device-media.mjs';
 import {checkParts} from './device-parts.mjs';
 import {androidsNotes, appsScreens, deepSleep, peekRecorder, report, settingsScreens, startRecorder, stopRecorder} from './device-modes.mjs';
 
@@ -187,6 +191,25 @@ async function vitals(when) {
 }
 
 const DONE = Symbol('done'); // the other modes end early
+const version = () => /versionName=(\S+)/.exec(tryShell(`dumpsys package ${PKG}`))?.[1] || '';
+let inUse = false;
+/** After installing over version [from]: everything that was installed runs again. */
+async function afterUpdate(from) {
+  console.log(`ok   ${from ? `updated from ${from} to ${version()}, and the data is still there` : `installed ${version()}: there was no copy before`}`);
+  const here = async () => (await api('modules')).apps.filter(a => a.installed && a.kind !== 'core'), t = Date.now();
+  await until('all its apps run again', 900, async () => {
+    const off = (await here()).filter(a => a.enabled && a.state !== 'running');
+    if (off.length) throw new Error(off.map(a => `${a.id} ${a.state}`).join(', '));
+    return true;
+  });
+  const apps = (await here()).map(a => a.id);
+  // The apps themselves take a little longer to answer than their programs to run.
+  const media = await until('the Media page', 300, async () => { const m = await api('media'); if (m.items.some(i => i.stage === 'away') || apps.includes('prowlarr') && m.sources === null) throw new Error('its apps do not answer yet'); return m; });
+  const titles = media.items.map(i => `${i.title}: ${i.stage}`);
+  console.log(`ok   everything runs again after ${Math.round((Date.now() - t) / 1000)} s: ${apps.join(', ') || 'no apps'}; on the Media page: ${titles.join(', ') || 'nothing'}`);
+  inUse = !leftBehind(apps, media);
+  console.log(`info this copy ${inUse ? 'holds more than' : 'holds only'} what this test left behind`);
+}
 const wanted = load().filter(m => !ids.length || ids.includes(m.id)), failed = [];
 fs.mkdirSync(out, {recursive: true});
 /** Undoes a forced sleep: safe to call at any time. */
@@ -222,8 +245,9 @@ try {
     throw DONE;
   }
   const apk = process.env.APK || await (await import('./fetch-apk.mjs')).fetchApk(abi);
-  if (tryShell(`pm path ${PKG}`).trim()) { adb('uninstall', PKG); console.log('info removed the copy that was installed'); }
-  try { adb('install', '-g', apk); } catch (e) {
+  const before = tryShell(`pm path ${PKG}`).trim() && version(), update = MODE === 'update', keep = update || process.env.KEEP === '1';
+  if (before && !keep) { adb('uninstall', PKG); console.log('info removed the copy that was installed'); }
+  try { adb('install', ...(keep ? ['-r'] : []), '-g', apk); } catch (e) {
     const said = `${e.stdout || ''}${e.stderr || ''}`;
     if (said.includes('USER_RESTRICTED')) throw new Error('the phone refused the install: on Xiaomi, turn on "Install via USB" and "USB debugging (Security settings)" in Developer options');
     throw new Error(`install: ${said.trim().slice(-300)}`);
@@ -234,13 +258,14 @@ try {
   stayOn = shell('settings get global stay_on_while_plugged_in').trim();
   shell('svc power stayon true');
   await startServer();
+  if (update) { await afterUpdate(before); await vitals('after the update'); throw DONE; }
   await sleep(3000); shot('home'); await vitals('server only');
   const first = await api('modules');
   console.log(`ok   the server runs: ${first.apps.length} apps, ${first.apps.filter(a => a.store).length} from the store (list ${first.store.serial}, online ${first.store.online})`);
   if (first.apps.filter(a => a.store).length !== load().length) throw new Error('some store apps are missing');
 
   const ahead = Number(shell('date +%s')) * 1000 - Date.now(); kit.clock = () => Date.now() + ahead;
-  if (MODE === 'media') { failed.push(...await checkMedia(kit)); await vitals('all media apps running'); throw DONE; }
+  if (MODE === 'media') { kit.cut = EMULATOR || process.env.CUT === '1'; failed.push(...await checkMedia(kit)); await vitals('all media apps running'); throw DONE; }
   if (MODE !== 'smoke') {
     if (MODE === 'screens') { const night = shell('cmd uimode night').trim().split(' ').pop(); try { await settingsScreens(kit); } finally { tryShell(`cmd uimode night ${night}`); } await startServer(); }
     for (const m of wanted) await add(m);
@@ -373,3 +398,4 @@ if (since) {
   if (failed.length && killed.length) console.log(`info Android ended processes of the app:\n${killed.join('\n')}`);
 }
 if (failed.length) { console.error(`Failed: ${[...new Set(failed)].join(', ')}`); process.exit(1); }
+if (inUse) process.exit(5);

@@ -94,7 +94,7 @@ test('wget shim reports bytes of the output file and total from Content-Length',
   assert.equal(fs.statSync(out).size, 4096);
   const log = fs.readFileSync(path.join(t.root, 'wget.log'), 'utf8');
   assert.match(log, /--spider -S -q https:\/\/example.test\/a.tgz/);
-  assert.match(log, /wget args: -q -O \S+ https:\/\/example.test\/a.tgz/);
+  assert.match(log, /wget args: -T 60 -q -O \S+ https:\/\/example.test\/a.tgz/, 'a download that stands still ends');
 });
 
 test('wget shim understands -qO and keeps the real exit code', () => {

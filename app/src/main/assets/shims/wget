@@ -3,7 +3,8 @@
 # while an install or update job runs (HOMEDROID_JOB=1). For "wget [-q] -O file URL" it also reports
 # how many bytes of file exist, once a second, as "@@homedroid-progress bytes <done> <total>" on
 # stderr (total 0 when the server sends no Content-Length); Super Homedroid shows that as a progress bar and
-# drops the lines from the log. Arguments, output and exit status are those of the real wget.
+# drops the lines from the log. A download that stands still for a minute is given up (busybox would wait for 15), so that
+# the install can try again. Otherwise arguments, output and exit status are those of the real wget.
 PATH=${PATH#"${0%/*}":}
 [ -n "$HOMEDROID_JOB" ] || exec wget "$@"
 out= url= prev=
@@ -17,8 +18,8 @@ for a in "$@"; do
   prev=$a
 done
 { [ -n "$out" ] && [ "$out" != - ] && [ -n "$url" ]; } || exec wget "$@"
-total=$(wget --spider -S -q "$url" 2>&1 | sed -n 's/^ *[Cc]ontent-[Ll]ength: *\([0-9][0-9]*\).*/\1/p' | tail -n 1)
-wget "$@" &
+total=$(wget -T 20 --spider -S -q "$url" 2>&1 | sed -n 's/^ *[Cc]ontent-[Ll]ength: *\([0-9][0-9]*\).*/\1/p' | tail -n 1)
+wget -T 60 "$@" &
 pid=$!
 trap 'kill "$pid" 2>/dev/null; exit 143' INT TERM
 while kill -0 "$pid" 2>/dev/null; do

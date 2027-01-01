@@ -614,8 +614,7 @@ class ServerService : Service() {
                 withAppStopped(app) {
                     wipe(app, apps, alpine, deleteLibrary)
                     // Recreates the default settings the install script writes.
-                    val rc = alpine.run(app.install, Jobs::line, progress = true)
-                    if (rc == 0) null else "install script exited with $rc"
+                    runInstall(app, alpine)
                 }.also { if (app.authSetup != null) dropTailscaleRoute(app, paths) }
             } else if (action == ACTION_UPDATE) {
                 if (!apps.isInstalled(app)) throw java.io.IOException("${app.name} isn't installed")
@@ -850,12 +849,26 @@ class ServerService : Service() {
             alpine.prepareRootfs(dir)
             if (app.custom) checkCustomImage(app, dir)?.let { return it }
         }
-        val rc = alpine.run(app.install, Jobs::line, progress = true)
-        if (rc == 0) {
+        val error = runInstall(app, alpine)
+        if (error == null) {
             apps.markInstalled(app, true)
             for (key in current.images.keys - app.images.keys) alpine.removeGuestHost(apps.imageDir(current, key))
         }
-        return if (rc == 0) null else "install script exited with $rc"
+        return error
+    }
+
+    /** Runs [app]'s install script, again when the network let it down; returns what went wrong, or null. */
+    private fun runInstall(app: AppDef, alpine: Alpine): String? {
+        for (tries in 1..InstallCore.TRIES) {
+            val said = ArrayDeque<String>()
+            val rc = alpine.run(app.install, { Jobs.line(it); said.addLast(it); if (said.size > InstallCore.LINES) said.removeFirst() }, progress = true)
+            if (rc == 0) return null
+            if (tries == InstallCore.TRIES || stopping || !InstallCore.passing(said)) return InstallCore.reason(said) ?: "install script exited with $rc"
+            Jobs.clearProgress()
+            Jobs.line("The network let this down. Trying again in ${InstallCore.waitMs(tries) / 1000} s (${tries + 1} of ${InstallCore.TRIES})")
+            Thread.sleep(InstallCore.waitMs(tries))
+        }
+        return null
     }
 
     /** Why a custom container's image cannot be started, or null; also notes variables that had to be dropped. */
