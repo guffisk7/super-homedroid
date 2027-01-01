@@ -2,6 +2,14 @@
 
 Changes in Homedroid before the fork are in [docs/CHANGELOG-homedroid.md](docs/CHANGELOG-homedroid.md).
 
+## 0.2.2 (2027-01-01)
+
+- Installing and updating apps copes with a bad moment of the network: a download that breaks off is tried again, twice at
+  most, and one that stands still is given up after a minute instead of 15. Until now a single break ended the install, and
+  the one-tap setup of the Media page was left incomplete until you pressed "Try again".
+- When an install fails, the message says why, such as "Download failed" with the address, instead of "install script exited
+  with 1".
+
 ## 0.2.1 (2027-01-01)
 
 - The Media page shows how fast a download is and how long it still takes, and says when nobody is sending it.
