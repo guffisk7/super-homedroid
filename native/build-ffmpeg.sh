@@ -28,7 +28,14 @@ if (($#)); then abis=("$@"); else abis=(arm64-v8a armeabi-v7a x86_64); fi
 mkdir -p "$work"
 cd "$work"
 tarball="ffmpeg-$FFMPEG_VERSION.tar.xz"
-[[ -f "$tarball" ]] || curl -fsSL -o "$tarball" "https://ffmpeg.org/releases/$tarball"
+# ffmpeg.org doesn't always answer. Gentoo and Debian keep the same file, and the checksum below decides either way.
+if [[ ! -f "$tarball" ]]; then
+  for url in "https://ffmpeg.org/releases/$tarball" "https://distfiles.gentoo.org/distfiles/$(printf %s "$tarball" | b2sum | cut -c1-2)/$tarball" \
+    "https://deb.debian.org/debian/pool/main/f/ffmpeg/ffmpeg_$FFMPEG_VERSION.orig.tar.xz"; do
+    curl -fsSL --retry 2 --retry-all-errors --connect-timeout 20 --max-time 600 -o "$tarball.part" "$url" && mv "$tarball.part" "$tarball" && break
+    echo "not from $url" >&2
+  done
+fi
 echo "$FFMPEG_SHA256  $tarball" | sha256sum -c --quiet
 if [[ ! -d "ffmpeg-$FFMPEG_VERSION" ]]; then
   tar -xJf "$tarball"
