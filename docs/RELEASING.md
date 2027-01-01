@@ -31,6 +31,9 @@ And two-factor authentication on the account that owns it: whoever gets into tha
 4. Push the tag `v<version>`, or publish an empty release with that new tag on GitHub: the workflow adds the files
    and the notes. GitHub Actions builds, signs and publishes the release.
 
+Keep release 0.2.1 and its files: `big-buck-bunny-360p.mp4` there is the free film of the Media page, which every later
+version loads from that address too. Without it phones only have the slower copy at the Internet Archive.
+
 Android asks for the app to be registered with Google once: see [google-registration.md](google-registration.md).
 
 [UPSTREAM.md](UPSTREAM.md) explains how new Homedroid releases are merged.
